@@ -341,7 +341,7 @@ export default function ProfilePage() {
                   style={{
                     display: "flex", alignItems: "center", gap: "6px",
                     fontSize: "12px", fontWeight: 500,
-                    color: selectedMembers.length > 0 ? "#e96c50" : "#78716c",
+                    color: selectedMembers.length > 0 ? "var(--accent)" : "var(--muted-body)",
                     background: "none", border: "none", cursor: "pointer", padding: "2px 0",
                   }}
                 >
@@ -358,22 +358,22 @@ export default function ProfilePage() {
                 {visibilityOpen && (
                   <div style={{
                     marginTop: "8px", padding: "10px 12px", borderRadius: "10px",
-                    background: "#fafaf9", border: "1px solid #e7e5e4",
+                    background: "var(--surface)", border: "1px solid var(--border-subtle)",
                     maxHeight: "160px", overflowY: "auto",
                   }}>
-                    <p style={{ fontSize: "11px", color: "#a8a29e", marginBottom: "8px" }}>
+                    <p style={{ fontSize: "11px", color: "var(--muted)", marginBottom: "8px" }}>
                       Leave all unchecked to share with everyone. Check specific members to restrict.
                     </p>
                     {trustUnits.length > 0 && (
-                      <div style={{borderBottom:"1px solid #e7e5e4",paddingBottom:"8px",marginBottom:"8px"}}>
-                        <p style={{fontSize:"11px",fontWeight:700,color:"#7c3aed",marginBottom:"6px",textTransform:"uppercase",letterSpacing:"0.04em"}}>
+                      <div style={{borderBottom:"1px solid var(--border-subtle)",paddingBottom:"8px",marginBottom:"8px"}}>
+                        <p style={{fontSize:"11px",fontWeight:700,color:"var(--accent)",marginBottom:"6px",textTransform:"uppercase",letterSpacing:"0.04em"}}>
                           Trust Units
                         </p>
                         {trustUnits.map((unit) => {
                           const ids = trustUnitMemberIds(unit);
                           const checked = sameMembers(selectedMembers, ids);
                           return (
-                            <label key={unit.id} style={{ display:"flex", alignItems:"center", gap:"8px", padding:"4px 0", cursor:"pointer", fontSize:"13px", color:"#44403c" }}>
+                            <label key={unit.id} style={{ display:"flex", alignItems:"center", gap:"8px", padding:"4px 0", cursor:"pointer", fontSize:"13px", color:"var(--muted-body)" }}>
                               <input
                                 type="checkbox"
                                 checked={checked}
@@ -381,7 +381,7 @@ export default function ProfilePage() {
                                   setSelectedMembers(e.target.checked ? ids : []);
                                 }}
                               />
-                              <span style={{fontWeight:700,color:"#1c1917"}}>TU - {trustUnitTitle(unit)}</span>
+                              <span style={{fontWeight:700,color:"var(--ink)"}}>TU - {trustUnitTitle(unit)}</span>
                             </label>
                           );
                         })}
@@ -390,7 +390,7 @@ export default function ProfilePage() {
                     {membersList
                       .filter((m) => m.id !== user.id)
                       .map((member) => (
-                        <label key={member.id} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "4px 0", cursor: "pointer", fontSize: "13px", color: "#44403c" }}>
+                        <label key={member.id} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "4px 0", cursor: "pointer", fontSize: "13px", color: "var(--muted-body)" }}>
                           <input
                             type="checkbox"
                             checked={selectedMembers.includes(member.id)}
@@ -497,12 +497,12 @@ export default function ProfilePage() {
                   onClick={() => setPostsShown((n) => n + 5)}
                   style={{
                     width: "100%", padding: "10px",
-                    background: "none", border: "1px solid #e7e5e4",
+                    background: "none", border: "1px solid var(--border-subtle)",
                     borderRadius: "12px", cursor: "pointer",
-                    fontSize: "13px", fontWeight: 500, color: "#78716c",
+                    fontSize: "13px", fontWeight: 500, color: "var(--muted-body)",
                     transition: "background 0.12s",
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = "#fafaf9"; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = "var(--surface)"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = "none"; }}
                 >
                   Show more ({profile.posts.length - postsShown} remaining)
@@ -556,9 +556,9 @@ export default function ProfilePage() {
                   <div
                     style={{
                       width:"300px", borderRadius:"14px", overflow:"hidden",
-                      background:"#f5f4f0", cursor:"pointer",
+                      background:"var(--border-subtle)", cursor:"pointer",
                       boxShadow:"0 1px 4px rgba(0,0,0,0.07)",
-                      border:"1px solid #ece9e3",
+                      border:"1px solid var(--border-subtle)",
                     }}
                     onClick={() => setLightboxPhoto(photo)}
                   >
@@ -568,7 +568,7 @@ export default function ProfilePage() {
                       style={{ width:"100%", height:"auto", display:"block", maxHeight:"400px", objectFit:"cover" }}
                     />
                     {photo.caption && (
-                      <div style={{ padding:"8px 12px", fontSize:"12px", color:"#78716c" }}>
+                      <div style={{ padding:"8px 12px", fontSize:"12px", color:"var(--muted-body)" }}>
                         {photo.caption}
                       </div>
                     )}

@@ -170,8 +170,8 @@ export default async function TreePage() {
       <TreePageClient rail={railProps}>
         <div className="app-page-body">
           <TrustCirclesPageSection trustUnits={trustUnits as never} currentUserId={currentUser.id} />
-          <div style={{ textAlign: "center", padding: "48px 0", color: "#a8a29e", fontSize: "14px" }}>
-            <TreePine style={{ width: 40, height: 40, margin: "0 auto 12px", color: "#d6d3d1" }} />
+          <div style={{ textAlign: "center", padding: "48px 0", color: "var(--muted)", fontSize: "14px" }}>
+            <TreePine style={{ width: 40, height: 40, margin: "0 auto 12px", color: "var(--border-muted)" }} />
             <p>No members yet — invite your family!</p>
           </div>
         </div>

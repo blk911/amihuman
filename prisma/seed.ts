@@ -27,7 +27,7 @@ async function main() {
       emailVerified: true,
       profile: {
         create: {
-          bio: "Founder of AMIHUMAN.NET. Welcome, everyone!",
+          bio: "Founder of All My Gurls. Welcome, everyone!",
           familyRole: "parent",
           location: "Denver, CO",
           isPublicInTree: true,

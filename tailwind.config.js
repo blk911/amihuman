@@ -6,6 +6,9 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        display: ["var(--font-display)", "Georgia", "serif"],
+      },
       keyframes: {
         testimonialMarquee: {
           "0%": { transform: "translateX(0)" },

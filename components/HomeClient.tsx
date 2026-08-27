@@ -65,10 +65,10 @@ async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
 }
 
 const CARDS = [
-  { id:"sign-in",    icon:LogIn, label:"Sign In",          sub:"Already a member? Welcome back to your family.",           bg:"rgba(255,255,255,0.92)", border:"rgba(124,58,237,0.28)",   hoverBg:"rgba(250,245,255,0.98)" },
-  { id:"invite",     icon:Mail,  label:"I Have an Invite", sub:"Got an invite from family? Start here.",                   bg:"rgba(255,255,255,0.9)", border:"rgba(234,88,12,0.35)",    hoverBg:"rgba(255,247,237,0.97)" },
-  { id:"waitlist",   icon:Users, label:"Need an Invite?",  sub:"Not in the network yet? Get on the list — we'll reach out.", bg:"rgba(255,255,255,0.88)", border:"rgba(219,39,119,0.32)", hoverBg:"rgba(253,242,248,0.97)" },
-  { id:"send-invite",icon:Send,  label:"Send an Invite",   sub:"Already a member? Invite someone into your family tree.",   bg:"rgba(255,255,255,0.9)", border:"rgba(14,165,233,0.32)", hoverBg:"rgba(240,249,255,0.98)" },
+  { id:"sign-in",    icon:LogIn, label:"Sign In",          sub:"Already a member? Welcome back to your family.",           bg:"rgba(255,253,249,0.92)", border:"rgba(194,68,122,0.28)",   hoverBg:"rgba(241,225,222,0.9)" },
+  { id:"invite",     icon:Mail,  label:"I Have an Invite", sub:"Got an invite from family? Start here.",                   bg:"rgba(255,253,249,0.9)", border:"rgba(201,161,92,0.4)",    hoverBg:"rgba(244,236,216,0.92)" },
+  { id:"waitlist",   icon:Users, label:"Need an Invite?",  sub:"Not in the network yet? Get on the list — we'll reach out.", bg:"rgba(255,253,249,0.88)", border:"rgba(166,103,42,0.35)", hoverBg:"rgba(245,235,220,0.92)" },
+  { id:"send-invite",icon:Send,  label:"Send an Invite",   sub:"Already a member? Invite someone into your family tree.",   bg:"rgba(255,253,249,0.9)", border:"rgba(59,110,143,0.3)", hoverBg:"rgba(234,241,245,0.94)" },
 ];
 
 function HomeModalShell({
@@ -96,7 +96,7 @@ function HomeModalShell({
       aria-labelledby={ariaLabelledBy}
       onClick={onBackdrop}
       style={{
-        position:"fixed", inset:0, background:"rgba(248,250,252,0.72)", zIndex:200,
+        position:"fixed", inset:0, background:"rgba(36,26,21,0.4)", zIndex:200,
         display:"flex", alignItems:"center", justifyContent:"center", padding:"20px", backdropFilter:"blur(4px)",
       }}
     >
@@ -104,8 +104,8 @@ function HomeModalShell({
         className="modal-card"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width:"100%", maxWidth, background:"white", borderRadius:"22px", padding:"40px",
-          boxShadow:"0 32px 80px rgba(124,58,237,0.25)", boxSizing:"border-box",
+          width:"100%", maxWidth, background:"var(--surface-elevated)", borderRadius:"22px", padding:"40px",
+          boxShadow:"0 32px 80px rgba(143,49,89,0.28)", boxSizing:"border-box",
           ...cardStyle,
         }}
       >
@@ -342,8 +342,8 @@ export function HomeClient() {
   };
 
   const inputStyle: React.CSSProperties = {
-    height:"46px", border:"1.5px solid #e5e7eb", borderRadius:"10px",
-    padding:"0 14px", fontSize:"15px", outlineColor:"#c026d3",
+    height:"46px", border:"1.5px solid var(--border-muted)", borderRadius:"10px",
+    padding:"0 14px", fontSize:"15px", outlineColor:"var(--accent)",
     width:"100%", boxSizing:"border-box",
   };
 
@@ -499,20 +499,20 @@ export function HomeClient() {
 
   // -- render --
   return (
-    <main style={{ minHeight:"100vh", background:"#fdf8ff" }}>
+    <main style={{ minHeight:"100vh", background:"var(--surface)" }}>
       <style>{`
         .home-card:hover { transform:translateY(-5px) !important; background:var(--hbg) !important; }
         .home-card { transition:transform 0.2s,background 0.2s,box-shadow 0.2s; }
-        .feat-card:hover { transform:translateY(-3px); box-shadow:0 20px 48px rgba(124,58,237,0.12) !important; }
+        .feat-card:hover { transform:translateY(-3px); box-shadow:0 20px 48px rgba(194,68,122,0.14) !important; }
         .feat-card { transition:transform 0.2s,box-shadow 0.2s; }
         /* Framed tray around hero CTAs only (does not affect nav / headline / body copy) */
         .hero-action-tray{
           border-radius:18px;
-          border:1px solid rgba(124,58,237,0.24);
-          background:rgba(255,255,255,0.78);
+          border:1px solid rgba(194,68,122,0.22);
+          background:rgba(255,253,249,0.8);
           backdrop-filter:blur(12px);
           -webkit-backdrop-filter:blur(12px);
-          box-shadow:0 12px 44px rgba(124,58,237,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
+          box-shadow:0 12px 44px rgba(194,68,122,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
           padding:14px 16px;
         }
         /* Hero CTAs: 4 equal cols inside the tray until narrow breakpoints */
@@ -531,7 +531,7 @@ export function HomeClient() {
           display:"flex",
           flexDirection:"column",
           padding:"22px 28px 80px",
-          color:"#1e1b4b",
+          color:"var(--ink)",
           backgroundImage:"url('/uploads/Index%20bkgrn%204.jpg')",
           backgroundSize:"cover",
           backgroundPosition:"center center",
@@ -541,14 +541,14 @@ export function HomeClient() {
 
         <nav style={{ position:"relative", zIndex:3, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <div style={{ display:"flex", alignItems:"center", gap:"11px" }}>
-            <div style={{ width:40, height:40, borderRadius:"12px", overflow:"hidden", border:"1px solid rgba(30,27,75,0.12)", boxShadow:"0 2px 8px rgba(124,58,237,0.08)" }}>
-              <img src="/images/amihuman-logo.png" alt="AMIHUMAN.NET" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+            <div style={{ width:40, height:40, borderRadius:"12px", overflow:"hidden", border:"1px solid rgba(36,26,21,0.12)", boxShadow:"0 2px 8px rgba(194,68,122,0.08)" }}>
+              <img src="/images/amihuman-logo.png" alt="All My Gurls" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
             </div>
-            <span style={{ fontSize:"20px", fontWeight:900, letterSpacing:"-0.5px" }}>AMIHUMAN.NET</span>
+            <span style={{ fontSize:"20px", fontWeight:900, letterSpacing:"-0.5px" }}>All My Gurls</span>
           </div>
           <div style={{ display:"flex", gap:"10px" }}>
-            <button onClick={() => setFaqOpen(true)} style={{ border:"1px solid rgba(124,58,237,0.35)", borderRadius:"999px", background:"rgba(255,255,255,0.85)", backdropFilter:"blur(8px)", color:"#4c1d95", fontSize:"14px", fontWeight:700, padding:"9px 22px", cursor:"pointer", boxShadow:"0 2px 12px rgba(124,58,237,0.08)" }}>FAQ</button>
-            <button onClick={() => setContactOpen(true)} style={{ border:"1px solid rgba(192,38,211,0.35)", borderRadius:"999px", background:"rgba(255,255,255,0.92)", backdropFilter:"blur(8px)", color:"#86198f", fontSize:"14px", fontWeight:700, padding:"10px 22px", cursor:"pointer", boxShadow:"0 2px 12px rgba(192,38,211,0.1)" }}>Contact</button>
+            <button onClick={() => setFaqOpen(true)} style={{ border:"1px solid rgba(194,68,122,0.35)", borderRadius:"999px", background:"rgba(255,253,249,0.85)", backdropFilter:"blur(8px)", color:"var(--accent-strong)", fontSize:"14px", fontWeight:700, padding:"9px 22px", cursor:"pointer", boxShadow:"0 2px 12px rgba(194,68,122,0.08)" }}>FAQ</button>
+            <button onClick={() => setContactOpen(true)} style={{ border:"1px solid rgba(201,161,92,0.4)", borderRadius:"999px", background:"rgba(255,253,249,0.92)", backdropFilter:"blur(8px)", color:"var(--gold-ink)", fontSize:"14px", fontWeight:700, padding:"10px 22px", cursor:"pointer", boxShadow:"0 2px 12px rgba(201,161,92,0.12)" }}>Contact</button>
           </div>
         </nav>
 
@@ -563,13 +563,13 @@ export function HomeClient() {
                 marginBottom:20,
                 padding:"14px 18px",
                 borderRadius:14,
-                background:"rgba(255,255,255,0.92)",
-                border:"1px solid rgba(124,58,237,0.28)",
-                boxShadow:"0 8px 28px rgba(124,58,237,0.1)",
+                background:"rgba(255,253,249,0.92)",
+                border:"1px solid rgba(194,68,122,0.28)",
+                boxShadow:"0 8px 28px rgba(194,68,122,0.1)",
                 boxSizing:"border-box",
               }}
             >
-              <p style={{ margin:"0 0 12px", fontWeight:800, fontSize:15, color:"#1e1b4b" }}>Your invite is in progress.</p>
+              <p style={{ margin:"0 0 12px", fontWeight:800, fontSize:15, color:"var(--ink)" }}>Your invite is in progress.</p>
               <div style={{ display:"flex", flexWrap:"wrap", gap:10, justifyContent:"center" }}>
                 <button
                   type="button"
@@ -578,7 +578,7 @@ export function HomeClient() {
                     padding:"10px 18px",
                     borderRadius:10,
                     border:"none",
-                    background:"linear-gradient(135deg,#7c3aed,#c026d3)",
+                    background:"linear-gradient(135deg,var(--accent),var(--gold))",
                     color:"white",
                     fontWeight:800,
                     fontSize:14,
@@ -593,9 +593,9 @@ export function HomeClient() {
                   style={{
                     padding:"10px 18px",
                     borderRadius:10,
-                    border:"1px solid #e7e5e4",
-                    background:"#fafafa",
-                    color:"#44403c",
+                    border:"1px solid var(--border-subtle)",
+                    background:"var(--surface)",
+                    color:"var(--muted-body)",
                     fontWeight:700,
                     fontSize:14,
                     cursor:"pointer",
@@ -606,15 +606,15 @@ export function HomeClient() {
               </div>
             </div>
           )}
-          <div className="exclusivity-pill" style={{ display:"inline-flex", flexDirection:"column", alignItems:"center", gap:"5px", padding:"15px 30px", borderRadius:"999px", background:"rgba(255,255,255,0.78)", border:"1px solid rgba(124,58,237,0.22)", fontSize:"20px", fontWeight:900, letterSpacing:"0.04em", marginBottom:"24px", backdropFilter:"blur(10px)", boxShadow:"0 10px 36px rgba(124,58,237,0.1)", textTransform:"uppercase", color:"#312e81" }}>
+          <div className="exclusivity-pill" style={{ display:"inline-flex", flexDirection:"column", alignItems:"center", gap:"5px", padding:"15px 30px", borderRadius:"999px", background:"rgba(255,253,249,0.78)", border:"1px solid rgba(194,68,122,0.22)", fontSize:"20px", fontWeight:900, letterSpacing:"0.04em", marginBottom:"24px", backdropFilter:"blur(10px)", boxShadow:"0 10px 36px rgba(194,68,122,0.1)", textTransform:"uppercase", color:"var(--accent-strong)" }}>
             <span>INVITATION ONLY &nbsp;|&nbsp; RELATIONSHIP-FIRST &nbsp;|&nbsp; COMPLETELY PRIVATE</span>
-            <span style={{ fontSize:"13px", letterSpacing:"0.12em", color:"#64748b" }}>NO ADS &nbsp;|&nbsp; NO BOTS &nbsp;|&nbsp; NO DATA MINING &nbsp;|&nbsp; EVER.</span>
+            <span style={{ fontSize:"13px", letterSpacing:"0.12em", color:"var(--muted-body)" }}>NO ADS &nbsp;|&nbsp; NO BOTS &nbsp;|&nbsp; NO DATA MINING &nbsp;|&nbsp; EVER.</span>
           </div>
-          <h1 className="hero-h" style={{ fontSize:"62px", fontWeight:900, lineHeight:1.03, letterSpacing:"-2.5px", margin:"0 0 18px", maxWidth:"720px", color:"#1e1b4b" }}>
+          <h1 className="hero-h font-display" style={{ fontSize:"62px", fontWeight:700, lineHeight:1.03, letterSpacing:"-1.5px", margin:"0 0 18px", maxWidth:"720px", color:"var(--ink)" }}>
             Your Private<br />Family{" "}
-            <span style={{ background:"linear-gradient(90deg,#fde68a,#fca5a5)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Network.</span>
+            <span style={{ background:"linear-gradient(90deg,var(--gold),var(--accent))", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Network.</span>
           </h1>
-          <p style={{ fontSize:"17px", lineHeight:1.7, color:"#475569", maxWidth:"560px", margin:"0 0 44px" }}>
+          <p style={{ fontSize:"17px", lineHeight:1.7, color:"var(--muted-body)", maxWidth:"560px", margin:"0 0 44px" }}>
             A private social network built exclusively for families. Invitation-only. Just the people who matter most. No strangers or bots. All conversations are private.
           </p>
 
@@ -640,14 +640,14 @@ export function HomeClient() {
                     else if (card.id === "send-invite") openSendInviteModal();
                     else openJoin("waitlist");
                   }}
-                  style={{ ["--hbg" as any]:card.hoverBg, background:card.bg, border:`1px solid ${card.border}`, borderRadius:"12px", padding:"10px 10px", cursor:"pointer", textAlign:"left", color:"#1e1b4b", backdropFilter:"blur(10px)", boxShadow:"0 4px 14px rgba(124,58,237,0.06)", minHeight:0, width:"100%", minWidth:0 }}
+                  style={{ ["--hbg" as any]:card.hoverBg, background:card.bg, border:`1px solid ${card.border}`, borderRadius:"12px", padding:"10px 10px", cursor:"pointer", textAlign:"left", color:"var(--ink)", backdropFilter:"blur(10px)", boxShadow:"0 4px 14px rgba(194,68,122,0.06)", minHeight:0, width:"100%", minWidth:0 }}
                 >
-                  <div style={{ width:28, height:28, borderRadius:"8px", background:"rgba(124,58,237,0.1)", color:"#6d28d9", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"8px", flexShrink:0 }}>
+                  <div style={{ width:28, height:28, borderRadius:"8px", background:"rgba(194,68,122,0.1)", color:"var(--accent-strong)", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"8px", flexShrink:0 }}>
                     <Icon style={{ width:14, height:14 }} strokeWidth={2.25} />
                   </div>
                   <div style={{ fontSize:"12px", fontWeight:800, marginBottom:"4px", letterSpacing:"-0.2px", lineHeight:1.25 }}>{card.label}</div>
-                  <div style={{ fontSize:"10px", lineHeight:1.4, color:"#64748b", display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical" as const, overflow:"hidden" }}>{card.sub}</div>
-                  <div style={{ marginTop:"8px", fontSize:"12px", color:"#a855f7", fontWeight:700 }}>→</div>
+                  <div style={{ fontSize:"10px", lineHeight:1.4, color:"var(--muted-body)", display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical" as const, overflow:"hidden" }}>{card.sub}</div>
+                  <div style={{ marginTop:"8px", fontSize:"12px", color:"var(--gold-ink)", fontWeight:700 }}>→</div>
                 </button>
               );
             })}
@@ -658,21 +658,21 @@ export function HomeClient() {
       <FaqModal open={faqOpen} onClose={() => setFaqOpen(false)} />
       <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
 
-      {/* -- WHY AMIHUMAN.NET -- */}
-      <section style={{ background:"#fdf8ff", padding:"96px 24px" }}>
+      {/* -- WHY ALL MY GURLS -- */}
+      <section style={{ background:"var(--surface)", padding:"96px 24px" }}>
         <div style={{ maxWidth:"940px", margin:"0 auto", textAlign:"center" }}>
-          <div style={{ fontSize:"11px", fontWeight:800, letterSpacing:"0.18em", color:"#c026d3", marginBottom:"12px" }}>WHY AMIHUMAN.NET</div>
-          <h2 style={{ fontSize:"36px", fontWeight:800, color:"#1e1b4b", letterSpacing:"-1px", margin:"0 0 48px" }}>Finally! The social network built on trust.<br />Designed for family.</h2>
+          <div style={{ fontSize:"11px", fontWeight:800, letterSpacing:"0.18em", color:"var(--gold-ink)", marginBottom:"12px" }}>WHY ALL MY GURLS</div>
+          <h2 className="font-display" style={{ fontSize:"36px", fontWeight:600, color:"var(--ink)", letterSpacing:"-0.5px", margin:"0 0 48px" }}>Finally! The social network built on trust.<br />Designed for family.</h2>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"24px", textAlign:"left" }}>
             {[
-              { title:"Your family. Your rules.", body:"You decide who gets in — and who doesn't. Every member is invited, verified, and personally connected. No random followers. No unknowns. Ever.", accent:"#7c3aed", bg:"#faf5ff", border:"#e9d5ff" },
-              { title:"No ads. No tracking. No selling your data.", body:"We don't monetize your family. Period. No ad feeds. No behavioral tracking. No third-party sharing. This is your space — not a product.", accent:"#db2777", bg:"#fff1f7", border:"#fbcfe8" },
-              { title:"A real network for real families.", body:"Posts, photos, timelines, and your family tree — all in one place. Private by default. Built for connection, not attention. Connections form trusted family units — not just followers.", accent:"#ea580c", bg:"#fff7ed", border:"#fed7aa" },
+              { title:"Your family. Your rules.", body:"You decide who gets in — and who doesn't. Every member is invited, verified, and personally connected. No random followers. No unknowns. Ever.", accent:"#C2447A", bg:"#F6DCE7", border:"#E8B8CC" },
+              { title:"No ads. No tracking. No selling your data.", body:"We don't monetize your family. Period. No ad feeds. No behavioral tracking. No third-party sharing. This is your space — not a product.", accent:"#C9A15C", bg:"#F7ECD8", border:"#E0BD86" },
+              { title:"A real network for real families.", body:"Posts, photos, timelines, and your family tree — all in one place. Private by default. Built for connection, not attention. Connections form trusted family units — not just followers.", accent:"#A6672A", bg:"#F5EBDC", border:"#E0B978" },
             ].map(({ title, body, accent, bg, border }) => (
-              <div key={title} className="feat-card" style={{ background:bg, border:`1px solid ${border}`, borderRadius:"18px", padding:"28px", boxShadow:"0 4px 20px rgba(124,58,237,0.06)" }}>
+              <div key={title} className="feat-card" style={{ background:bg, border:`1px solid ${border}`, borderRadius:"18px", padding:"28px", boxShadow:"0 4px 20px rgba(194,68,122,0.06)" }}>
                 <div style={{ width:10, height:10, borderRadius:"50%", background:accent, marginBottom:"18px", boxShadow:`0 0 12px ${accent}80` }} />
-                <h3 style={{ fontSize:"17px", fontWeight:800, color:"#1e1b4b", margin:"0 0 10px" }}>{title}</h3>
-                <p style={{ fontSize:"15px", lineHeight:1.75, color:"#6b7280", margin:0 }}>{body}</p>
+                <h3 className="font-display" style={{ fontSize:"17px", fontWeight:600, color:"var(--ink)", margin:"0 0 10px" }}>{title}</h3>
+                <p style={{ fontSize:"15px", lineHeight:1.75, color:"var(--muted-body)", margin:0 }}>{body}</p>
               </div>
             ))}
           </div>
@@ -680,34 +680,34 @@ export function HomeClient() {
       </section>
 
       {/* -- HOW IT WORKS -- */}
-      <section style={{ background:"linear-gradient(135deg,#fdf4ff,#fce7f3,#fff7ed)", padding:"96px 24px 72px" }}>
+      <section style={{ background:"linear-gradient(135deg,#FBF4F6,#F7ECD8,#F6DCE7)", padding:"96px 24px 72px" }}>
         <div style={{ maxWidth:"860px", margin:"0 auto", textAlign:"center" }}>
-          <div style={{ fontSize:"11px", fontWeight:800, letterSpacing:"0.18em", color:"#c026d3", marginBottom:"12px" }}>HOW IT WORKS</div>
-          <h2 style={{ fontSize:"36px", fontWeight:800, color:"#1e1b4b", letterSpacing:"-1px", margin:"0 0 52px" }}>Three steps to bring your family together.</h2>
+          <div style={{ fontSize:"11px", fontWeight:800, letterSpacing:"0.18em", color:"var(--gold-ink)", marginBottom:"12px" }}>HOW IT WORKS</div>
+          <h2 className="font-display" style={{ fontSize:"36px", fontWeight:600, color:"var(--ink)", letterSpacing:"-0.5px", margin:"0 0 52px" }}>Three steps to bring your family together.</h2>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"36px" }}>
             {[
-              { n:1, title:"Get invited",        body:"A family member sends you a personal invite. No invite? Join the waitlist — we'll reach out the moment someone adds you.", color:"#7c3aed" },
-              { n:2, title:"Verify you're family",body:"Confirm who invited you from a photo. Our identity gate means only real connections get in. Always.", color:"#db2777" },
-              { n:3, title:"Connect & share",    body:"Your profile, family tree, posts and photos — private to your family. No strangers ever.", color:"#ea580c" },
+              { n:1, title:"Get invited",        body:"A family member sends you a personal invite. No invite? Join the waitlist — we'll reach out the moment someone adds you.", color:"#C2447A" },
+              { n:2, title:"Verify you're family",body:"Confirm who invited you from a photo. Our identity gate means only real connections get in. Always.", color:"#C9A15C" },
+              { n:3, title:"Connect & share",    body:"Your profile, family tree, posts and photos — private to your family. No strangers ever.", color:"#A6672A" },
             ].map(({ n, title, body, color }) => (
               <div key={n}>
                 <div style={{ width:52, height:52, borderRadius:"50%", background:`linear-gradient(135deg,${color}ee,${color}99)`, color:"white", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"22px", fontWeight:900, margin:"0 auto 20px", boxShadow:`0 8px 24px ${color}40` }}>{n}</div>
-                <h3 style={{ fontSize:"17px", fontWeight:800, color:"#1e1b4b", margin:"0 0 10px" }}>{title}</h3>
-                <p style={{ fontSize:"14px", lineHeight:1.75, color:"#6b7280", margin:0 }}>{body}</p>
+                <h3 className="font-display" style={{ fontSize:"17px", fontWeight:600, color:"var(--ink)", margin:"0 0 10px" }}>{title}</h3>
+                <p style={{ fontSize:"14px", lineHeight:1.75, color:"var(--muted-body)", margin:0 }}>{body}</p>
               </div>
             ))}
           </div>
-          <div style={{ marginTop:"72px", padding:"48px 36px", borderRadius:"24px", background:"linear-gradient(135deg,#7c3aed,#c026d3,#e11d48)", boxShadow:"0 24px 64px rgba(124,58,237,0.3)" }}>
-            <h2 style={{ fontSize:"30px", fontWeight:900, color:"white", letterSpacing:"-0.8px", margin:"0 0 8px" }}>Ready to bring your family together?</h2>
-            <p style={{ fontSize:"16px", color:"rgba(255,255,255,0.72)", margin:"0 0 28px" }}>It starts with one invite.</p>
+          <div style={{ marginTop:"72px", padding:"48px 36px", borderRadius:"24px", background:"linear-gradient(135deg,#C2447A,#9C3868,#C9A15C)", boxShadow:"0 24px 64px rgba(194,68,122,0.3)" }}>
+            <h2 className="font-display" style={{ fontSize:"30px", fontWeight:700, color:"white", letterSpacing:"-0.4px", margin:"0 0 8px" }}>Ready to bring your family together?</h2>
+            <p style={{ fontSize:"16px", color:"rgba(255,255,255,0.78)", margin:"0 0 28px" }}>It starts with one invite.</p>
             <div style={{ display:"flex", gap:"12px", justifyContent:"center", flexWrap:"wrap" }}>
               <button onClick={openSignIn} style={{ padding:"13px 26px", border:"1px solid rgba(255,255,255,0.4)", borderRadius:"999px", background:"rgba(255,255,255,0.14)", color:"white", fontSize:"15px", fontWeight:700, cursor:"pointer", backdropFilter:"blur(6px)" }}>Sign In</button>
-              <button onClick={() => openJoin("waitlist")} style={{ padding:"13px 26px", border:"none", borderRadius:"999px", background:"white", color:"#7c3aed", fontSize:"15px", fontWeight:800, cursor:"pointer", boxShadow:"0 4px 20px rgba(0,0,0,0.15)" }}>Need an Invite? →</button>
+              <button onClick={() => openJoin("waitlist")} style={{ padding:"13px 26px", border:"none", borderRadius:"999px", background:"white", color:"var(--accent)", fontSize:"15px", fontWeight:800, cursor:"pointer", boxShadow:"0 4px 20px rgba(0,0,0,0.15)" }}>Need an Invite? →</button>
             </div>
           </div>
         </div>
-        <footer style={{ textAlign:"center", fontSize:"12px", color:"#9ca3af", marginTop:"64px" }}>
-          &copy; 2026 AMIHUMAN.NET &middot; Private family network &middot; No ads &middot; No data sold &middot; Ever.
+        <footer style={{ textAlign:"center", fontSize:"12px", color:"var(--muted)", marginTop:"64px" }}>
+          &copy; 2026 All My Gurls &middot; Private family network &middot; No ads &middot; No data sold &middot; Ever.
         </footer>
       </section>
 
@@ -715,46 +715,46 @@ export function HomeClient() {
       {modal === "sign-in" && (
         <HomeModalShell onBackdrop={overlay} ariaLabelledBy="home-sign-in-title">
             <div style={{ textAlign:"center", marginBottom:"28px" }}>
-              <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+              <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
                 <TreePine style={{ width:26, height:26, color:"white" }} />
               </div>
-              <h2 id="home-sign-in-title" style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 5px" }}>Welcome back</h2>
-              <p style={{ fontSize:"14px", color:"#6b7280", margin:0 }}>Sign in to your family tree</p>
+              <h2 id="home-sign-in-title" className="font-display" style={{ fontSize:"26px", fontWeight:700, color:"var(--ink)", margin:"0 0 5px" }}>Welcome back</h2>
+              <p style={{ fontSize:"14px", color:"var(--muted-body)", margin:0 }}>Sign in to your family tree</p>
             </div>
-            {siError && <div style={{ background:"#fdf2f8", borderLeft:"4px solid #db2777", color:"#9d174d", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{siError}</div>}
+            {siError && <div style={{ background:"var(--error-bg)", borderLeft:"4px solid var(--error)", color:"var(--error-ink)", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{siError}</div>}
             <form onSubmit={handleLogin} style={{ display:"flex", flexDirection:"column", gap:"14px" }}>
-              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:"13px", fontWeight:700, color:"#374151" }}>
+              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:"13px", fontWeight:700, color:"var(--ink)" }}>
                 Email
                 <input name="email" type="email" value={siEmail} onChange={e=>setSiEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="jane@example.com" style={inputStyle} />
               </label>
-              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:"13px", fontWeight:700, color:"#374151" }}>
+              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:"13px", fontWeight:700, color:"var(--ink)" }}>
                 <span style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:"8px" }}>
                   <span>Password</span>
                   <Link
                     href={siEmail.trim() ? `/login?forgot=1&email=${encodeURIComponent(siEmail.trim())}` : "/login?forgot=1"}
-                    style={{ fontSize:"12px", fontWeight:600, color:"#c026d3", textDecoration:"none" }}
+                    style={{ fontSize:"12px", fontWeight:600, color:"var(--gold-ink)", textDecoration:"none" }}
                   >
                     Forgot password?
                   </Link>
                 </span>
                 <div style={{ position:"relative" }}>
                   <input name="password" type={showPw?"text":"password"} value={siPw} onChange={e=>setSiPw(e.target.value)} required autoComplete="current-password" placeholder="Your password" style={inputStyle} />
-                  <button type="button" onClick={()=>setShowPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:"#9ca3af", cursor:"pointer", display:"flex" }}>
+                  <button type="button" onClick={()=>setShowPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:"var(--muted)", cursor:"pointer", display:"flex" }}>
                     {showPw ? <EyeOff style={{width:18,height:18}}/> : <Eye style={{width:18,height:18}}/>}
                   </button>
                 </div>
               </label>
-              <button type="submit" disabled={siLoading} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:siLoading?0.75:1, boxShadow:"0 8px 24px rgba(124,58,237,0.35)" }}>
+              <button type="submit" disabled={siLoading} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:siLoading?0.75:1, boxShadow:"0 8px 24px rgba(194,68,122,0.35)" }}>
                 {siLoading ? "Signing in…" : "Sign In →"}
               </button>
             </form>
-            <p style={{ textAlign:"center", fontSize:"14px", color:"#6b7280", margin:"20px 0 0" }}>
+            <p style={{ textAlign:"center", fontSize:"14px", color:"var(--muted-body)", margin:"20px 0 0" }}>
               Need an invite?{" "}
-              <button type="button" onClick={()=>openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:"#c026d3", fontWeight:700, cursor:"pointer" }}>Join the waitlist</button>
+              <button type="button" onClick={()=>openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:"var(--gold-ink)", fontWeight:700, cursor:"pointer" }}>Join the waitlist</button>
             </p>
-            <p style={{ textAlign:"center", fontSize:"13px", color:"#9ca3af", margin:"14px 0 0" }}>
+            <p style={{ textAlign:"center", fontSize:"13px", color:"var(--muted)", margin:"14px 0 0" }}>
               Trouble here?{" "}
-              <Link href="/login" style={{ color:"#6366f1", fontWeight:600, textDecoration:"none" }}>Use the full sign-in page</Link>
+              <Link href="/login" style={{ color:"var(--accent)", fontWeight:600, textDecoration:"none" }}>Use the full sign-in page</Link>
             </p>
         </HomeModalShell>
       )}
@@ -765,21 +765,21 @@ export function HomeClient() {
             {joinStep === "invite" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"26px" }}>
-                  <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>Do you have an invite?</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", lineHeight:1.6, margin:0 }}>AMIHUMAN.NET is invite-only — every member is personally vouched for.</p>
+                  <h2 className="font-display" style={{ fontSize:"26px", fontWeight:700, color:"var(--ink)", margin:"0 0 8px" }}>Do you have an invite?</h2>
+                  <p style={{ fontSize:"14px", color:"var(--muted-body)", lineHeight:1.6, margin:0 }}>All My Gurls is invite-only — every member is personally vouched for.</p>
                 </div>
                 <div className="join-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"14px" }}>
-                  <button onClick={openInvite} style={{ textAlign:"left", background:"#faf5ff", border:"2px solid #e9d5ff", borderRadius:"16px", padding:"22px", cursor:"pointer" }}>
-                    <div style={{ width:36, height:36, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px" }}>
+                  <button onClick={openInvite} style={{ textAlign:"left", background:"#F6DCE7", border:"2px solid #E8B8CC", borderRadius:"16px", padding:"22px", cursor:"pointer" }}>
+                    <div style={{ width:36, height:36, borderRadius:"50%", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px" }}>
                       <Check style={{ width:18, height:18, color:"white" }} />
                     </div>
-                    <h3 style={{ fontSize:"15px", fontWeight:800, color:"#1e1b4b", margin:"0 0 6px" }}>Yes — use my invite</h3>
-                    <p style={{ fontSize:"13px", lineHeight:1.5, color:"#6b7280", margin:0 }}>Verify your identity and create your account.</p>
+                    <h3 className="font-display" style={{ fontSize:"15px", fontWeight:600, color:"var(--ink)", margin:"0 0 6px" }}>Yes — use my invite</h3>
+                    <p style={{ fontSize:"13px", lineHeight:1.5, color:"var(--muted-body)", margin:0 }}>Verify your identity and create your account.</p>
                   </button>
-                  <button onClick={()=>setJoinStep("waitlist")} style={{ textAlign:"left", background:"#fff1f7", border:"2px solid #fbcfe8", borderRadius:"16px", padding:"22px", cursor:"pointer" }}>
-                    <div style={{ width:36, height:36, borderRadius:"50%", background:"linear-gradient(135deg,#db2777,#e11d48)", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px", fontWeight:800, color:"white", fontSize:"20px" }}>?</div>
-                    <h3 style={{ fontSize:"15px", fontWeight:800, color:"#1e1b4b", margin:"0 0 6px" }}>Not yet — need one</h3>
-                    <p style={{ fontSize:"13px", lineHeight:1.5, color:"#6b7280", margin:0 }}>Join the waitlist and we'll reach out when your family adds you.</p>
+                  <button onClick={()=>setJoinStep("waitlist")} style={{ textAlign:"left", background:"#F5EBDC", border:"2px solid #E0B978", borderRadius:"16px", padding:"22px", cursor:"pointer" }}>
+                    <div style={{ width:36, height:36, borderRadius:"50%", background:"linear-gradient(135deg,var(--urgent),var(--urgent-ink))", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px", fontWeight:800, color:"white", fontSize:"20px" }}>?</div>
+                    <h3 className="font-display" style={{ fontSize:"15px", fontWeight:600, color:"var(--ink)", margin:"0 0 6px" }}>Not yet — need one</h3>
+                    <p style={{ fontSize:"13px", lineHeight:1.5, color:"var(--muted-body)", margin:0 }}>Join the waitlist and we'll reach out when your family adds you.</p>
                   </button>
                 </div>
               </>
@@ -787,12 +787,12 @@ export function HomeClient() {
 
             {joinStep === "waitlist" && (
               <>
-                <button onClick={()=>setJoinStep("invite")} style={{ border:"none", background:"transparent", color:"#6b7280", fontSize:"14px", fontWeight:700, cursor:"pointer", padding:0, marginBottom:"18px" }}>← Back</button>
+                <button onClick={()=>setJoinStep("invite")} style={{ border:"none", background:"transparent", color:"var(--muted-body)", fontSize:"14px", fontWeight:700, cursor:"pointer", padding:0, marginBottom:"18px" }}>← Back</button>
                 <div style={{ textAlign:"center", marginBottom:"22px" }}>
-                  <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>Request an Invite</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", lineHeight:1.6, margin:0 }}>The moment someone in your family adds you, we'll reach out immediately.</p>
+                  <h2 className="font-display" style={{ fontSize:"26px", fontWeight:700, color:"var(--ink)", margin:"0 0 8px" }}>Request an Invite</h2>
+                  <p style={{ fontSize:"14px", color:"var(--muted-body)", lineHeight:1.6, margin:0 }}>The moment someone in your family adds you, we'll reach out immediately.</p>
                 </div>
-                {wErr && <div style={{ background:"#fdf2f8", borderLeft:"4px solid #db2777", color:"#9d174d", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{wErr}</div>}
+                {wErr && <div style={{ background:"var(--error-bg)", borderLeft:"4px solid var(--error)", color:"var(--error-ink)", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{wErr}</div>}
                 <form onSubmit={handleWaitlist} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
                   <div className="wl-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"12px" }}>
                     <input value={wFirst} onChange={e=>setWFirst(e.target.value)} required placeholder="First Name" style={inputStyle} />
@@ -800,7 +800,7 @@ export function HomeClient() {
                   </div>
                   <input type="email" value={wEmail} onChange={e=>setWEmail(e.target.value)} required placeholder="Email address" style={inputStyle} />
                   <input type="tel"   value={wPhone} onChange={e=>setWPhone(e.target.value)} placeholder="Phone (optional)" style={inputStyle} />
-                  <button type="submit" disabled={wLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#db2777,#e11d48)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:wLoad?0.75:1, boxShadow:"0 8px 24px rgba(219,39,119,0.3)" }}>
+                  <button type="submit" disabled={wLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--urgent),var(--urgent-ink))", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:wLoad?0.75:1, boxShadow:"0 8px 24px rgba(166,103,42,0.3)" }}>
                     {wLoad ? "Saving…" : "Save My Spot →"}
                   </button>
                 </form>
@@ -809,12 +809,12 @@ export function HomeClient() {
 
             {joinStep === "success" && (
               <div style={{ textAlign:"center" }}>
-                <div style={{ width:68, height:68, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 18px" }}>
+                <div style={{ width:68, height:68, borderRadius:"50%", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 18px" }}>
                   <Check style={{ width:32, height:32, color:"white" }} />
                 </div>
-                <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>You're on the list! 🎉</h2>
-                <p style={{ fontSize:"15px", color:"#6b7280", lineHeight:1.6, margin:"0 0 24px" }}>We'll contact you the moment your invite is ready. Watch your inbox.</p>
-                <button onClick={close} style={{ height:"46px", padding:"0 28px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer" }}>Done</button>
+                <h2 className="font-display" style={{ fontSize:"26px", fontWeight:700, color:"var(--ink)", margin:"0 0 8px" }}>You're on the list! 🎉</h2>
+                <p style={{ fontSize:"15px", color:"var(--muted-body)", lineHeight:1.6, margin:"0 0 24px" }}>We'll contact you the moment your invite is ready. Watch your inbox.</p>
+                <button onClick={close} style={{ height:"46px", padding:"0 28px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer" }}>Done</button>
               </div>
             )}
         </HomeModalShell>
@@ -824,11 +824,11 @@ export function HomeClient() {
       {modal === "send-invite" && (
         <HomeModalShell maxWidth="540px" onBackdrop={overlay}>
           <div style={{ textAlign:"center", marginBottom:"26px" }}>
-            <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#0ea5e9,#6366f1)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+            <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,var(--info),#5A8CA8)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
               <Send style={{ width:24, height:24, color:"white" }} />
             </div>
-            <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>Send an invite</h2>
-            <p style={{ fontSize:"14px", color:"#6b7280", lineHeight:1.65, margin:0 }}>
+            <h2 className="font-display" style={{ fontSize:"26px", fontWeight:700, color:"var(--ink)", margin:"0 0 8px" }}>Send an invite</h2>
+            <p style={{ fontSize:"14px", color:"var(--muted-body)", lineHeight:1.65, margin:0 }}>
               Invite someone by email with a photo-based identity check — they prove who invited them before they join.
               Sign in to compose and send invites from your dashboard.
             </p>
@@ -836,17 +836,17 @@ export function HomeClient() {
           <button
             type="button"
             onClick={() => { setSiErr(""); setModal("sign-in"); }}
-            style={{ width:"100%", height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", boxShadow:"0 8px 24px rgba(124,58,237,0.35)", marginBottom:"12px" }}
+            style={{ width:"100%", height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", boxShadow:"0 8px 24px rgba(194,68,122,0.35)", marginBottom:"12px" }}
           >
             Sign in to send invites →
           </button>
-          <p style={{ textAlign:"center", fontSize:"14px", color:"#6b7280", margin:"0 0 14px" }}>
+          <p style={{ textAlign:"center", fontSize:"14px", color:"var(--muted-body)", margin:"0 0 14px" }}>
             Not a member yet?{" "}
-            <button type="button" onClick={() => openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:"#c026d3", fontWeight:700, cursor:"pointer" }}>Request an invite</button>
+            <button type="button" onClick={() => openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:"var(--gold-ink)", fontWeight:700, cursor:"pointer" }}>Request an invite</button>
           </p>
-          <p style={{ textAlign:"center", fontSize:"13px", color:"#9ca3af", margin:0 }}>
+          <p style={{ textAlign:"center", fontSize:"13px", color:"var(--muted)", margin:0 }}>
             Got an email invite?{" "}
-            <button type="button" onClick={openInvite} style={{ border:"none", background:"transparent", padding:0, color:"#6366f1", fontWeight:700, cursor:"pointer" }}>Use my invite</button>
+            <button type="button" onClick={openInvite} style={{ border:"none", background:"transparent", padding:0, color:"var(--info)", fontWeight:700, cursor:"pointer" }}>Use my invite</button>
           </p>
         </HomeModalShell>
       )}
@@ -863,10 +863,10 @@ export function HomeClient() {
                 {(["email","challenge","register"] as InviteStep[]).map((s, i) => (
                   <div key={s} style={{ display:"flex", alignItems:"center", gap:"6px" }}>
                     <div style={{ width:28, height:28, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"12px", fontWeight:800,
-                      background: inviteStep === s ? "linear-gradient(135deg,#7c3aed,#c026d3)" : (["email","challenge","register"].indexOf(inviteStep) > i ? "#d1fae5" : "#f3f4f6"),
-                      color: inviteStep === s ? "white" : (["email","challenge","register"].indexOf(inviteStep) > i ? "#065f46" : "#9ca3af"),
+                      background: inviteStep === s ? "linear-gradient(135deg,var(--accent),var(--gold))" : (["email","challenge","register"].indexOf(inviteStep) > i ? "var(--success-bg)" : "var(--border-subtle)"),
+                      color: inviteStep === s ? "white" : (["email","challenge","register"].indexOf(inviteStep) > i ? "var(--success-ink)" : "var(--muted)"),
                     }}>{i + 1}</div>
-                    {i < 2 && <div style={{ width:24, height:2, background: ["email","challenge","register"].indexOf(inviteStep) > i ? "#7c3aed" : "#e5e7eb", borderRadius:"1px" }} />}
+                    {i < 2 && <div style={{ width:24, height:2, background: ["email","challenge","register"].indexOf(inviteStep) > i ? "var(--accent)" : "var(--border-subtle)", borderRadius:"1px" }} />}
                   </div>
                 ))}
               </div>
@@ -876,22 +876,22 @@ export function HomeClient() {
             {inviteStep === "email" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"26px" }}>
-                  <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+                  <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
                     <Mail style={{ width:24, height:24, color:"white" }} />
                   </div>
-                  <h2 style={{ fontSize:"24px", fontWeight:900, color:"#1e1b4b", margin:"0 0 6px" }}>Enter your invite email</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", margin:0, lineHeight:1.6 }}>Enter the email address your family member sent the invite to.</p>
+                  <h2 className="font-display" style={{ fontSize:"24px", fontWeight:700, color:"var(--ink)", margin:"0 0 6px" }}>Enter your invite email</h2>
+                  <p style={{ fontSize:"14px", color:"var(--muted-body)", margin:0, lineHeight:1.6 }}>Enter the email address your family member sent the invite to.</p>
                 </div>
-                {ifLookErr && <div style={{ background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{ifLookErr}</div>}
+                {ifLookErr && <div style={{ background:"var(--error-bg)", borderLeft:"4px solid var(--error)", color:"var(--error-ink)", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{ifLookErr}</div>}
                 <form onSubmit={handleLookup} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
                   <input type="email" value={ifEmail} onChange={e=>{ setIfEmail(e.target.value); setIfLookErr(""); }} required autoFocus placeholder="jane@example.com" style={inputStyle} />
-                  <button type="submit" disabled={ifLookup} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:ifLookup?0.75:1, boxShadow:"0 8px 24px rgba(124,58,237,0.3)" }}>
+                  <button type="submit" disabled={ifLookup} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:ifLookup?0.75:1, boxShadow:"0 8px 24px rgba(194,68,122,0.3)" }}>
                     {ifLookup ? "Checking…" : "Find My Invite →"}
                   </button>
                 </form>
-                <p style={{ textAlign:"center", fontSize:"13px", color:"#9ca3af", marginTop:"16px" }}>
+                <p style={{ textAlign:"center", fontSize:"13px", color:"var(--muted)", marginTop:"16px" }}>
                   No invite?{" "}
-                  <button onClick={goWaitlist} style={{ border:"none", background:"transparent", padding:0, color:"#c026d3", fontWeight:700, cursor:"pointer" }}>Join the waitlist</button>
+                  <button onClick={goWaitlist} style={{ border:"none", background:"transparent", padding:0, color:"var(--gold-ink)", fontWeight:700, cursor:"pointer" }}>Join the waitlist</button>
                 </p>
               </>
             )}
@@ -900,29 +900,29 @@ export function HomeClient() {
             {inviteStep === "challenge" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"22px" }}>
-                  <h2 style={{ fontSize:"24px", fontWeight:900, color:"#1e1b4b", margin:"0 0 6px" }}>Who invited you?</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", margin:0, lineHeight:1.6 }}>
+                  <h2 className="font-display" style={{ fontSize:"24px", fontWeight:700, color:"var(--ink)", margin:"0 0 6px" }}>Who invited you?</h2>
+                  <p style={{ fontSize:"14px", color:"var(--muted-body)", margin:0, lineHeight:1.6 }}>
                     Identify the person in this photo.<br />
-                    <strong style={{ color:"#dc2626" }}>You have three attempts.</strong>
+                    <strong style={{ color:"var(--error)" }}>You have three attempts.</strong>
                   </p>
                 </div>
 
                 {/* Sender photo */}
                 <div style={{ display:"flex", justifyContent:"center", marginBottom:"22px" }}>
-                  <div style={{ width:120, height:120, borderRadius:"50%", overflow:"hidden", border:"4px solid #ede9fe", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 8px 32px rgba(124,58,237,0.25)" }}>
+                  <div style={{ width:120, height:120, borderRadius:"50%", overflow:"hidden", border:"4px solid var(--accent-soft)", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 8px 32px rgba(194,68,122,0.25)" }}>
                     {ifPhoto
                       ? <img src={ifPhoto} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
                       : <UserCheck style={{ width:48, height:48, color:"white" }} />}
                   </div>
                 </div>
 
-                {ifChallErr && <div style={{ background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{ifChallErr}</div>}
+                {ifChallErr && <div style={{ background:"var(--error-bg)", borderLeft:"4px solid var(--error)", color:"var(--error-ink)", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{ifChallErr}</div>}
 
                 <form onSubmit={handleChallenge} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px" }}>
                     <div>
-                      <label style={{ fontSize:"12px", fontWeight:700, color:"#374151", display:"block", marginBottom:"5px" }}>
-                        First name <span style={{ color:"#dc2626" }}>*</span>
+                      <label style={{ fontSize:"12px", fontWeight:700, color:"var(--ink)", display:"block", marginBottom:"5px" }}>
+                        First name <span style={{ color:"var(--error)" }}>*</span>
                       </label>
                       <input
                         type="text" value={ifFirst} onChange={e=>{ setIfFirst(e.target.value); setIfChallErr(""); }}
@@ -931,8 +931,8 @@ export function HomeClient() {
                       />
                     </div>
                     <div>
-                      <label style={{ fontSize:"12px", fontWeight:700, color:"#374151", display:"block", marginBottom:"5px" }}>
-                        Last name <span style={{ color:"#dc2626" }}>*</span>
+                      <label style={{ fontSize:"12px", fontWeight:700, color:"var(--ink)", display:"block", marginBottom:"5px" }}>
+                        Last name <span style={{ color:"var(--error)" }}>*</span>
                       </label>
                       <input
                         type="text" value={ifLast} onChange={e=>{ setIfLast(e.target.value); setIfChallErr(""); }}
@@ -941,10 +941,10 @@ export function HomeClient() {
                       />
                     </div>
                   </div>
-                  <div style={{ background:"#fff7ed", border:"1px solid #fed7aa", borderRadius:"10px", padding:"10px 12px", fontSize:"13px", color:"#92400e" }}>
+                  <div style={{ background:"var(--urgent-bg)", border:"1px solid #E0B978", borderRadius:"10px", padding:"10px 12px", fontSize:"13px", color:"var(--urgent-ink)" }}>
                     ⚠️ Three attempts total — if they run out, this invite expires.
                   </div>
-                  <button type="submit" disabled={ifChallLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:ifChallLoad?0.75:1, boxShadow:"0 8px 24px rgba(124,58,237,0.3)" }}>
+                  <button type="submit" disabled={ifChallLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:ifChallLoad?0.75:1, boxShadow:"0 8px 24px rgba(194,68,122,0.3)" }}>
                     {ifChallLoad ? "Verifying…" : "Confirm Identity →"}
                   </button>
                 </form>
@@ -955,13 +955,13 @@ export function HomeClient() {
             {inviteStep === "register" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"22px" }}>
-                  <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#16a34a,#15803d)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}>
+                  <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,var(--success),#2C4A2C)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}>
                     <Check style={{ width:26, height:26, color:"white" }} />
                   </div>
-                  <h2 style={{ fontSize:"24px", fontWeight:900, color:"#1e1b4b", margin:"0 0 6px" }}>Identity confirmed!</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", margin:0 }}>Create your account to join the family tree.</p>
+                  <h2 className="font-display" style={{ fontSize:"24px", fontWeight:700, color:"var(--ink)", margin:"0 0 6px" }}>Identity confirmed!</h2>
+                  <p style={{ fontSize:"14px", color:"var(--muted-body)", margin:0 }}>Create your account to join the family tree.</p>
                 </div>
-                {regErr && <div style={{ background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{regErr}</div>}
+                {regErr && <div style={{ background:"var(--error-bg)", borderLeft:"4px solid var(--error)", color:"var(--error-ink)", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{regErr}</div>}
                 <form onSubmit={handleRegister} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
 
                   {/* Photo — first, required */}
@@ -978,8 +978,8 @@ export function HomeClient() {
                       style={{
                         width:"96px", height:"96px", borderRadius:"50%", margin:"0 auto 10px",
                         overflow:"hidden", cursor:"pointer", flexShrink:0,
-                        border: hasInviteRegPhoto ? "3px solid #7c3aed" : "3px dashed #c4b5fd",
-                        background: hasInviteRegPhoto ? "transparent" : "#faf5ff",
+                        border: hasInviteRegPhoto ? "3px solid var(--accent)" : "3px dashed #D9B98F",
+                        background: hasInviteRegPhoto ? "transparent" : "var(--gold-soft)",
                         display:"flex", alignItems:"center", justifyContent:"center",
                       }}
                     >
@@ -987,11 +987,11 @@ export function HomeClient() {
                         ? <img src={regPreview} alt="Your photo" style={{width:"100%",height:"100%",objectFit:"cover"}} />
                         : <div style={{textAlign:"center",padding:"8px"}}>
                             <div style={{fontSize:"26px",marginBottom:"4px"}}>📸</div>
-                            <div style={{fontSize:"10px",fontWeight:800,color:"#7c3aed",lineHeight:1.2}}>TAP TO<br/>ADD SELFIE</div>
+                            <div style={{fontSize:"10px",fontWeight:800,color:"var(--gold-ink)",lineHeight:1.2}}>TAP TO<br/>ADD SELFIE</div>
                           </div>
                       }
                     </div>
-                    <div style={{fontSize:"12px",fontWeight:700,color: hasInviteRegPhoto ? "#16a34a" : "#dc2626"}}>
+                    <div style={{fontSize:"12px",fontWeight:700,color: hasInviteRegPhoto ? "var(--success)" : "var(--error)"}}>
                       {hasInviteRegPhoto ? "✓ Photo added" : "* Required — add your selfie"}
                     </div>
                   </div>
@@ -1000,14 +1000,14 @@ export function HomeClient() {
                     <input type="text" value={regFirst} onChange={e=>setRegFirst(e.target.value)} required placeholder="First name" style={inputStyle} autoFocus />
                     <input type="text" value={regLast}  onChange={e=>setRegLast(e.target.value)}  required placeholder="Last name"  style={inputStyle} />
                   </div>
-                  <input type="email" value={ifEmail} readOnly style={{ ...inputStyle, background:"#f9fafb", color:"#6b7280" }} />
+                  <input type="email" value={ifEmail} readOnly style={{ ...inputStyle, background:"var(--surface)", color:"var(--muted-body)" }} />
                   <div style={{ position:"relative" }}>
                     <input type={showRegPw?"text":"password"} value={regPw} onChange={e=>setRegPw(e.target.value)} required minLength={8} placeholder="Password (8+ characters)" style={inputStyle} />
-                    <button type="button" onClick={()=>setShowRegPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:"#9ca3af", cursor:"pointer", display:"flex" }}>
+                    <button type="button" onClick={()=>setShowRegPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:"var(--muted)", cursor:"pointer", display:"flex" }}>
                       {showRegPw ? <EyeOff style={{width:18,height:18}}/> : <Eye style={{width:18,height:18}}/>}
                     </button>
                   </div>
-                  <button type="submit" disabled={regLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background: hasInviteRegPhoto ? "linear-gradient(135deg,#7c3aed,#c026d3)" : "#d1d5db", color:"white", fontSize:"15px", fontWeight:800, cursor: hasInviteRegPhoto ? "pointer" : "not-allowed", opacity:regLoad?0.75:1, boxShadow: hasInviteRegPhoto ? "0 8px 24px rgba(124,58,237,0.3)" : "none" }}>
+                  <button type="submit" disabled={regLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background: hasInviteRegPhoto ? "linear-gradient(135deg,var(--accent),var(--gold))" : "var(--border-muted)", color:"white", fontSize:"15px", fontWeight:800, cursor: hasInviteRegPhoto ? "pointer" : "not-allowed", opacity:regLoad?0.75:1, boxShadow: hasInviteRegPhoto ? "0 8px 24px rgba(194,68,122,0.3)" : "none" }}>
                     {regLoad ? "Creating account…" : "Join the Family Tree →"}
                   </button>
                 </form>
@@ -1018,15 +1018,15 @@ export function HomeClient() {
             {inviteStep === "welcome" && (
               <div style={{ textAlign:"center" }}>
                 <div style={{ fontSize:"56px", marginBottom:"12px" }}>🎉</div>
-                <h2 style={{ fontSize:"28px", fontWeight:900, color:"#1e1b4b", margin:"0 0 10px" }}>
+                <h2 className="font-display" style={{ fontSize:"28px", fontWeight:700, color:"var(--ink)", margin:"0 0 10px" }}>
                   Welcome, {welcomeName}!
                 </h2>
-                <p style={{ fontSize:"15px", color:"#6b7280", lineHeight:1.6, margin:"0 0 28px" }}>
+                <p style={{ fontSize:"15px", color:"var(--muted-body)", lineHeight:1.6, margin:"0 0 28px" }}>
                   You're officially part of the family tree. Your profile is ready — start exploring and connecting.
                 </p>
                 <button
                   onClick={() => { clearInviteDraftStorage(); window.location.href = "/dashboard"; }}
-                  style={{ height:"50px", padding:"0 32px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"16px", fontWeight:800, cursor:"pointer", boxShadow:"0 8px 24px rgba(124,58,237,0.35)" }}
+                  style={{ height:"50px", padding:"0 32px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"16px", fontWeight:800, cursor:"pointer", boxShadow:"0 8px 24px rgba(194,68,122,0.35)" }}
                 >
                   Go to My Profile →
                 </button>
@@ -1038,7 +1038,7 @@ export function HomeClient() {
                 style={{
                   marginTop:      28,
                   paddingTop:     18,
-                  borderTop:      "1px solid #f3f4f6",
+                  borderTop:      "1px solid var(--border-subtle)",
                   display:        "flex",
                   flexWrap:       "wrap",
                   gap:            12,
@@ -1051,11 +1051,11 @@ export function HomeClient() {
                   style={{
                     padding:      "8px 16px",
                     borderRadius: 10,
-                    border:       "1px solid #e7e5e4",
-                    background:   "#fff",
+                    border:       "1px solid var(--border-subtle)",
+                    background:   "var(--surface-elevated)",
                     fontSize:     13,
                     fontWeight:   700,
-                    color:        "#57534e",
+                    color:        "var(--muted-body)",
                     cursor:       "pointer",
                   }}
                 >
@@ -1067,11 +1067,11 @@ export function HomeClient() {
                   style={{
                     padding:      "8px 16px",
                     borderRadius: 10,
-                    border:       "1px solid #fecaca",
-                    background:   "#fef2f2",
+                    border:       "1px solid var(--error)",
+                    background:   "var(--error-bg)",
                     fontSize:     13,
                     fontWeight:   700,
-                    color:        "#b91c1c",
+                    color:        "var(--error-ink)",
                     cursor:       "pointer",
                   }}
                 >

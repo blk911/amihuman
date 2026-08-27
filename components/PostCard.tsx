@@ -121,7 +121,7 @@ function PrivateRecipientsInline({ people }: { people: Array<{ id: string; displ
         {showMoreControl && (
           <button
             type="button"
-            className="flex-shrink-0 rounded px-1 py-0.5 text-[11px] font-semibold text-violet-700 hover:bg-violet-50"
+            className="flex-shrink-0 rounded px-1 py-0.5 text-[11px] font-semibold text-[var(--accent)] hover:bg-[var(--accent-soft)]"
             aria-expanded={popoverOpen}
             aria-haspopup="dialog"
             title="All recipients"
@@ -177,12 +177,12 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
 
   const authorInitials = useMemo(() => initials(author.firstName, author.lastName), [author.firstName, author.lastName]);
 
-  const actionButtonStyle = (color = "#a8a29e") => ({
+  const actionButtonStyle = (color = "var(--muted)") => ({
     display:"flex",alignItems:"center",gap:"5px",fontSize:"13px",fontWeight:500,
     background:"none",border:"none",cursor:"pointer",padding:"4px 0",transition:"color 0.1s",color,
   });
 
-  const controlButtonStyle = (color = "#a8a29e") => ({
+  const controlButtonStyle = (color = "var(--muted)") => ({
     display:"flex",alignItems:"center",gap:"5px",fontSize:"12px",fontWeight:500,color,
     background:"none",border:"none",cursor:"pointer",padding:"4px 8px",
     borderRadius:"6px",transition:"all 0.1s",
@@ -278,7 +278,7 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
   };
 
   return (
-    <div className="post-card group" style={{background:archived ? "rgba(245,158,11,0.04)" : undefined}}>
+    <div className="post-card group" style={{background:archived ? "rgba(166,103,42,0.05)" : undefined}}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <div className="w-8 h-8 rounded-full overflow-hidden bg-stone-200 flex-shrink-0 flex items-center justify-center relative">
@@ -309,7 +309,7 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
           </div>
         </div>
         {shareScope ? (
-          <span className="max-w-[min(100%,240px)] text-right text-xs font-semibold text-violet-800">{shareScope}</span>
+          <span className="max-w-[min(100%,240px)] text-right text-xs font-semibold text-[var(--accent-strong)]">{shareScope}</span>
         ) : privateRecipients && privateRecipients.length > 0 ? (
           <PrivateRecipientsInline people={privateRecipients} />
         ) : null}
@@ -342,21 +342,21 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
         ))}
 
       {/* // Action bar — left: reactions (like, thumbs up/down, comments) | right: archive + delete (own posts only) */}
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #f5f4f0",paddingTop:"12px",marginTop:"4px",gap:"16px",flexWrap:"wrap"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid var(--border-subtle)",paddingTop:"12px",marginTop:"4px",gap:"16px",flexWrap:"wrap"}}>
         <div style={{display:"flex",gap:"18px",alignItems:"center"}}>
-          <button onClick={handleToggleThumbUp} title="Thumbs up" style={actionButtonStyle(thumbUp ? "#2563eb" : "#a8a29e")}>
-            <ThumbsUp className="w-4 h-4" style={{fill:thumbUp ? "#2563eb" : "none"}} />
+          <button onClick={handleToggleThumbUp} title="Thumbs up" style={actionButtonStyle(thumbUp ? "var(--info)" : "var(--muted)")}>
+            <ThumbsUp className="w-4 h-4" style={{fill:thumbUp ? "var(--info)" : "none"}} />
             {thumbUpCount > 0 && <span>{thumbUpCount}</span>}
           </button>
-          <button onClick={handleToggleThumbDown} title="Thumbs down" style={actionButtonStyle(thumbDown ? "#dc2626" : "#a8a29e")}>
-            <ThumbsDown className="w-4 h-4" style={{fill:thumbDown ? "#dc2626" : "none"}} />
+          <button onClick={handleToggleThumbDown} title="Thumbs down" style={actionButtonStyle(thumbDown ? "var(--error)" : "var(--muted)")}>
+            <ThumbsDown className="w-4 h-4" style={{fill:thumbDown ? "var(--error)" : "none"}} />
             {thumbDownCount > 0 && <span>{thumbDownCount}</span>}
           </button>
-          <button onClick={handleToggleLike} title="Like" style={actionButtonStyle(liked ? "#f43f5e" : "#a8a29e")}>
-            <Heart className="w-4 h-4" fill={liked ? "#f43f5e" : "none"} />
+          <button onClick={handleToggleLike} title="Like" style={actionButtonStyle(liked ? "var(--accent)" : "var(--muted)")}>
+            <Heart className="w-4 h-4" fill={liked ? "var(--accent)" : "none"} />
             {likeCount > 0 && <span>{likeCount}</span>}
           </button>
-          <button onClick={handleToggleComments} title="Comments" style={actionButtonStyle("#a8a29e")}>
+          <button onClick={handleToggleComments} title="Comments" style={actionButtonStyle("var(--muted)")}>
             <MessageCircle className="w-4 h-4" />
             {commentCount > 0 && <span>{commentCount}</span>}
           </button>
@@ -367,18 +367,18 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
             <button
               onClick={() => setArchived((value) => !value)}
               title={archived ? "Archived" : "Archive"}
-              style={controlButtonStyle(archived ? "#f59e0b" : "#a8a29e")}
-              onMouseEnter={(e) => { e.currentTarget.style.background="#f5f4f0"; if (!archived) e.currentTarget.style.color="#78716c"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background="none"; e.currentTarget.style.color=archived?"#f59e0b":"#a8a29e"; }}
+              style={controlButtonStyle(archived ? "var(--urgent)" : "var(--muted)")}
+              onMouseEnter={(e) => { e.currentTarget.style.background="var(--border-subtle)"; if (!archived) e.currentTarget.style.color="var(--muted-body)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background="none"; e.currentTarget.style.color=archived?"var(--urgent)":"var(--muted)"; }}
             >
               <Archive className="w-4 h-4" />
             </button>
             <button
               onClick={() => onDelete?.(post.id)}
               title="Delete"
-              style={controlButtonStyle("#a8a29e")}
-              onMouseEnter={(e) => { e.currentTarget.style.background="#f5f4f0"; e.currentTarget.style.color="#dc2626"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background="none"; e.currentTarget.style.color="#a8a29e"; }}
+              style={controlButtonStyle("var(--muted)")}
+              onMouseEnter={(e) => { e.currentTarget.style.background="var(--border-subtle)"; e.currentTarget.style.color="var(--error)"; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background="none"; e.currentTarget.style.color="var(--muted)"; }}
             >
               <Trash2 className="w-4 h-4" />
             </button>

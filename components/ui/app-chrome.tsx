@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 export function AppMain({ className, children, ...props }: HTMLAttributes<HTMLElement>) {
   return (
-    <main className={cn("app-main min-h-screen bg-[#f8f7f4]", className)} {...props}>
+    <main className={cn("app-main min-h-screen bg-[var(--surface)]", className)} {...props}>
       {children}
     </main>
   );
@@ -31,7 +31,7 @@ export const AppMenuButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<
       ref={ref}
       type="button"
       className={cn(
-        "md:hidden shrink-0 cursor-pointer rounded-[9px] border border-[#e0ddd7] bg-transparent p-1.5 leading-none text-stone-600",
+        "md:hidden shrink-0 cursor-pointer rounded-[9px] border border-[var(--border-muted)] bg-transparent p-1.5 leading-none text-stone-600",
         className,
       )}
       {...props}
@@ -178,7 +178,7 @@ export function SidebarShell({ open, className, children }: { open?: boolean; cl
         top: 0,
         height: "100%",
         width: 260,
-        background: "linear-gradient(180deg,#1a1a2e 0%,#16213e 55%,#0f3460 100%)",
+        background: "linear-gradient(180deg,var(--ink) 0%,#4A2A38 55%,var(--accent-strong) 100%)",
         display: "flex",
         flexDirection: "column",
         zIndex: 40,

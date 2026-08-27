@@ -328,7 +328,7 @@ export function IdleSessionGuard({
         position: "fixed",
         inset: 0,
         zIndex: 10000,
-        background: "rgba(15,23,42,0.55)",
+        background: "rgba(36,26,21,0.5)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -339,23 +339,23 @@ export function IdleSessionGuard({
         style={{
           width: "100%",
           maxWidth: "440px",
-          background: "white",
+          background: "var(--surface-elevated)",
           borderRadius: "16px",
           padding: "26px 24px",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.2)",
-          border: "1px solid #e7e5e4",
+          boxShadow: "0 24px 60px rgba(36,26,21,0.18)",
+          border: "1px solid var(--border-subtle)",
         }}
       >
         <h2
           id="idle-session-title"
-          style={{ margin: "0 0 10px", fontSize: "18px", fontWeight: 700, color: "#1c1917" }}
+          style={{ margin: "0 0 10px", fontSize: "18px", fontWeight: 700, color: "var(--ink)" }}
         >
           Still there?
         </h2>
-        <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.55, color: "#57534e" }}>
-          You haven&apos;t interacted with AMIHUMAN.NET for a while. For your security, we&apos;ll sign you out
+        <p style={{ margin: "0 0 18px", fontSize: "14px", lineHeight: 1.55, color: "var(--muted-body)" }}>
+          You haven&apos;t interacted with All My Gurls for a while. For your security, we&apos;ll sign you out
           automatically in{" "}
-          <strong style={{ color: "#b91c1c" }}>{remainingSec}</strong> second{remainingSec === 1 ? "" : "s"} unless
+          <strong style={{ color: "var(--error-ink)" }}>{remainingSec}</strong> second{remainingSec === 1 ? "" : "s"} unless
           you choose to stay signed in.
         </p>
 
@@ -364,12 +364,12 @@ export function IdleSessionGuard({
             style={{
               marginBottom: "18px",
               padding: "14px",
-              background: "#fafaf9",
+              background: "var(--surface)",
               borderRadius: "12px",
-              border: "1px solid #e7e5e4",
+              border: "1px solid var(--border-subtle)",
             }}
           >
-            <p style={{ margin: "0 0 10px", fontSize: "13px", lineHeight: 1.55, color: "#44403c" }}>
+            <p style={{ margin: "0 0 10px", fontSize: "13px", lineHeight: 1.55, color: "var(--muted-body)" }}>
               An unattended session can put your family&apos;s private network at risk if someone else uses this
               device. Pick how long we should wait for activity before this warning appears again (maximum 10 minutes).
             </p>
@@ -384,12 +384,12 @@ export function IdleSessionGuard({
                     padding: "8px 14px",
                     borderRadius: "999px",
                     border:
-                      effectiveMinutes === m ? "2px solid #1c1917" : "1px solid #d6d3d1",
-                    background: effectiveMinutes === m ? "#f5f5f4" : "white",
+                      effectiveMinutes === m ? "2px solid var(--ink)" : "1px solid var(--border-muted)",
+                    background: effectiveMinutes === m ? "var(--border-subtle)" : "var(--surface-elevated)",
                     fontSize: "13px",
                     fontWeight: 600,
                     cursor: savingChoice ? "wait" : "pointer",
-                    color: "#292524",
+                    color: "var(--ink)",
                   }}
                 >
                   {m} min
@@ -397,7 +397,7 @@ export function IdleSessionGuard({
               ))}
             </div>
             {choiceError ? (
-              <p style={{ margin: "10px 0 0", fontSize: "12px", color: "#b91c1c" }}>{choiceError}</p>
+              <p style={{ margin: "10px 0 0", fontSize: "12px", color: "var(--error-ink)" }}>{choiceError}</p>
             ) : null}
           </div>
         )}
@@ -410,7 +410,7 @@ export function IdleSessionGuard({
               padding: "11px 20px",
               borderRadius: "12px",
               border: "none",
-              background: "#1c1917",
+              background: "var(--ink)",
               color: "white",
               fontSize: "14px",
               fontWeight: 600,

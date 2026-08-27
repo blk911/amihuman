@@ -102,7 +102,7 @@ export default function MemberProfilePage() {
       if (!cancelled) {
         setCurrentUser(me);
         setProfileUser(data.user);
-        document.title = `${data.user.firstName} ${data.user.lastName} · AMIHUMAN.NET`;
+        document.title = `${data.user.firstName} ${data.user.lastName} · All My Gurls`;
         setLoading(false);
       }
     }

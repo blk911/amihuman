@@ -226,21 +226,47 @@
 
 @layer base {
   :root {
-    --surface: #fafaf9;
-    --surface-elevated: #ffffff;
-    --border-subtle: #ece9e3;
-    --border-muted: #d6d3d1;
-    --ink: #1c1917;
-    --muted: #78716c;
-    --muted-body: #57534e;
-    --accent: #6366f1;
-    --urgent: #b45309;
-    --urgent-ink: #92400e;
-    --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.05);
-    --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --surface: #FBF4F6;
+    --surface-elevated: #FFFDFC;
+    --border-subtle: #F1DFE6;
+    --border-muted: #DCC1CB;
+    --ink: #2E1B22;
+    --muted: #8A6B74;
+    --muted-body: #5C4650;
+
+    --accent: #C2447A;
+    --accent-strong: #8F3159;
+    --accent-soft: #F6DCE7;
+    --accent-ink: #8F3159;
+
+    --gold: #C9A15C;
+    --gold-soft: #F7ECD8;
+    --gold-ink: #8A6A2E;
+
+    --urgent: #A6672A;
+    --urgent-ink: #7A4E1D;
+    --urgent-bg: #F5EBDC;
+
+    --error: #B23A2E;
+    --error-bg: #FBEAE6;
+    --error-ink: #7C2A20;
+
+    --success: #3F6B3F;
+    --success-bg: #E9EFE4;
+    --success-ink: #2C4A2C;
+
+    --info: #3B6E8F;
+    --info-bg: #EAF1F5;
+
+    --shadow-card: 0 1px 4px rgba(46, 27, 34, 0.07);
+    --shadow-card-hover: 0 4px 14px rgba(46, 27, 34, 0.10);
   }
 
-  * { border-color: rgb(231 229 228); }
+  * { border-color: rgb(241 223 230); }
+
+  h1, h2, h3 {
+    font-family: var(--font-display), Georgia, serif;
+  }
 
   button,
   input,
@@ -258,55 +284,86 @@
 @layer components {
   /* ── Cards ── */
   .auth-card {
-    @apply bg-white rounded-2xl border border-stone-200 p-8 shadow-sm;
+    @apply rounded-2xl border p-8 shadow-sm;
+    background-color: var(--surface-elevated);
+    border-color: var(--border-subtle);
   }
   .profile-card {
-    @apply bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden;
+    @apply rounded-2xl border shadow-sm overflow-hidden;
+    background-color: var(--surface-elevated);
+    border-color: var(--border-subtle);
   }
   .post-card {
-    @apply bg-white rounded-2xl border border-stone-200 p-4 shadow-sm flex flex-col gap-3;
+    @apply rounded-2xl border p-4 shadow-sm flex flex-col gap-3;
+    background-color: var(--surface-elevated);
+    border-color: var(--border-subtle);
   }
 
   /* ── Buttons ── */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2
-           bg-stone-900 text-white text-sm font-semibold
-           hover:bg-stone-700 disabled:opacity-50 disabled:cursor-not-allowed
+           text-white text-sm font-semibold
+           disabled:opacity-50 disabled:cursor-not-allowed
            transition-colors cursor-pointer border-0;
+    background-color: var(--accent);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-strong);
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2
-           bg-stone-100 text-stone-700 text-sm font-semibold
-           hover:bg-stone-200 disabled:opacity-50 disabled:cursor-not-allowed
-           transition-colors cursor-pointer border border-stone-200;
+           text-sm font-semibold
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors cursor-pointer border;
+    background-color: var(--accent-soft);
+    color: var(--accent-ink);
+    border-color: var(--border-subtle);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    filter: brightness(0.97);
   }
 
   /* ── Form fields ── */
   .field-label {
-    @apply block text-sm font-semibold text-stone-600 mb-1.5;
+    @apply block text-sm font-semibold mb-1.5;
+    color: var(--muted-body);
   }
   .field-input {
-    @apply w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5
-           text-sm text-stone-900 placeholder:text-stone-400
-           focus:outline-none focus:ring-2 focus:ring-stone-300 focus:border-stone-400
+    @apply w-full rounded-xl border px-3 py-2.5
+           text-sm
+           focus:outline-none focus:ring-2
            disabled:opacity-50 transition-shadow;
+    background-color: var(--surface-elevated);
+    border-color: var(--border-muted);
+    color: var(--ink);
+  }
+  .field-input::placeholder {
+    color: var(--muted);
+  }
+  .field-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
   }
 
   /* ── Alerts ── */
   .alert-error {
-    @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3
-           text-sm font-medium text-red-700;
+    @apply rounded-xl border px-4 py-3 text-sm font-medium;
+    border-color: var(--error);
+    background-color: var(--error-bg);
+    color: var(--error-ink);
   }
   .alert-success {
-    @apply rounded-xl border border-green-200 bg-green-50 px-4 py-3
-           text-sm font-medium text-green-700;
+    @apply rounded-xl border px-4 py-3 text-sm font-medium;
+    border-color: var(--success);
+    background-color: var(--success-bg);
+    color: var(--success-ink);
   }
 }
 
 /* Auth /login — focus ring (global; inline <style> in Client Components is unreliable in RSC HTML) */
 .aih-input:focus {
-  border-color: #f59e0b !important;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14);
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft);
   outline: none;
 }
 

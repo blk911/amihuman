@@ -238,7 +238,7 @@ export default function SettingsPage() {
         </div>
         <p className="text-xs text-stone-500 leading-relaxed">
           Forgot it? Use{" "}
-          <Link href="/login?forgot=1" className="font-semibold text-violet-700 hover:underline">
+          <Link href="/login?forgot=1" className="font-semibold text-[var(--accent)] hover:underline">
             Forgot password
           </Link>{" "}
           on the login page — we&apos;ll email you a one-hour link.
@@ -376,7 +376,7 @@ export default function SettingsPage() {
           <div>
             <p className="text-sm font-medium text-stone-900">Delete account</p>
             <p className="text-xs text-stone-400 mt-0.5">
-              Permanently remove your profile and data from AMIHUMAN.NET. This cannot be undone.
+              Permanently remove your profile and data from All My Gurls. This cannot be undone.
             </p>
           </div>
           <button

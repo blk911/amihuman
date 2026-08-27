@@ -9,10 +9,10 @@ export default function AuthSegmentError({
 }) {
   return (
     <div style={{ padding: "36px 40px", textAlign: "center" }}>
-      <h2 style={{ fontSize: "20px", fontWeight: 800, color: "#1c1917", margin: "0 0 10px" }}>
+      <h2 style={{ fontSize: "20px", fontWeight: 800, color: "var(--ink)", margin: "0 0 10px" }}>
         Something went wrong
       </h2>
-      <p style={{ fontSize: "14px", color: "#78716c", margin: "0 0 20px", lineHeight: 1.55 }}>
+      <p style={{ fontSize: "14px", color: "var(--muted-body)", margin: "0 0 20px", lineHeight: 1.55 }}>
         {error.digest ? `Error digest: ${error.digest}` : (error.message || "Please try again.")}
       </p>
       <button
@@ -23,7 +23,7 @@ export default function AuthSegmentError({
           padding: "0 22px",
           borderRadius: "10px",
           border: "none",
-          background: "linear-gradient(135deg,#f59e0b,#f43f5e)",
+          background: "linear-gradient(135deg,var(--accent),var(--gold))",
           color: "white",
           fontWeight: 700,
           cursor: "pointer",

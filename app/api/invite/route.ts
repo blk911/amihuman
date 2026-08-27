@@ -116,7 +116,7 @@ export async function POST(req: NextRequest) {
     });
     if (alreadyMember) {
       return NextResponse.json(
-        { error: "This person already has a AMIHUMAN.NET account" },
+        { error: "This person already has an All My Gurls account" },
         { status: 409, headers: { "x-request-id": requestId } },
       );
     }

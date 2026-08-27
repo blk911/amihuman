@@ -19,7 +19,7 @@ const HERO_COPY: Array<{ match: (path: string) => boolean; title: string; subtit
   { match: (path) => path === "/admin/discovery" || path.startsWith("/admin/discovery/"), title: "Discovery", subtitle: "Salon intelligence workspace", hidden: true },
   { match: (path) => path === "/admin/studios" || path.startsWith("/admin/studios/"), title: "AIH Studios", subtitle: "Legacy studio tooling", hidden: true },
   { match: (path) => path === "/admin/tools", title: "Tools & foundation", subtitle: "Scripts, services, and ops reference for admins" },
-  { match: (path) => path === "/admin", title: "Admin", subtitle: "AMIHUMAN.NET control center" },
+  { match: (path) => path === "/admin", title: "Admin", subtitle: "All My Gurls control center" },
   { match: (path) => path === "/dashboard", title: "Dashboard", subtitle: "Your network activity at a glance" },
   { match: (path) => path === "/family-vault/posts", title: "Open Feed", subtitle: "Posts from you and your family network" },
   { match: (path) => path === "/family-vault/private", title: "Private Feed", subtitle: "Trust Units, bonds, and private direct messages" },
@@ -36,7 +36,7 @@ const HERO_COPY: Array<{ match: (path: string) => boolean; title: string; subtit
 export function AppPageHero({ user, coverUrl }: { user: HeroUser; coverUrl: string | null }) {
   const pathname = usePathname();
   const copy = HERO_COPY.find((item) => item.match(pathname)) ?? {
-    title:    "AMIHUMAN.NET",
+    title:    "All My Gurls",
     subtitle: "Private family network",
     hidden:   undefined as true | undefined,
   };
@@ -62,24 +62,24 @@ export function AppPageHero({ user, coverUrl }: { user: HeroUser; coverUrl: stri
         border:"1px solid rgba(255,255,255,0.55)",
         boxShadow:"0 18px 40px rgba(28,25,23,0.10)",
         background:coverUrl
-          ? `linear-gradient(90deg,rgba(15,23,42,0.74),rgba(15,23,42,0.28)), url(${coverUrl}) center/cover`
-          : "linear-gradient(135deg,#1a1a2e 0%,#16213e 55%,#0f3460 100%)",
+          ? `linear-gradient(90deg,rgba(36,26,21,0.74),rgba(36,26,21,0.3)), url(${coverUrl}) center/cover`
+          : "linear-gradient(135deg,var(--ink) 0%,#4A2A38 55%,var(--accent-strong) 100%)",
       }}
     >
       <div
         style={{
           position:"absolute",
           inset:0,
-          background:"radial-gradient(circle at 84% 18%,rgba(244,162,97,0.42),transparent 28%), radial-gradient(circle at 10% 90%,rgba(233,108,80,0.28),transparent 34%)",
+          background:"radial-gradient(circle at 84% 18%,rgba(201,161,92,0.4),transparent 28%), radial-gradient(circle at 10% 90%,rgba(194,68,122,0.32),transparent 34%)",
         }}
       />
 
       <div className="app-hero-inner" style={{position:"relative",zIndex:1,padding:heroInnerPad,display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:"20px",minHeight:heroMinH}}>
         <div>
           <p style={{fontSize:"11px",fontWeight:900,letterSpacing:"0.16em",textTransform:"uppercase",color:"rgba(255,255,255,0.72)",marginBottom:"8px"}}>
-            AMIHUMAN.NET
+            All My Gurls
           </p>
-          <h1 className="app-hero-title" style={{fontSize:"32px",fontWeight:900,letterSpacing:"-0.7px",color:"white",margin:0,textShadow:"0 2px 18px rgba(0,0,0,0.22)"}}>
+          <h1 className="app-hero-title font-display" style={{fontSize:"32px",fontWeight:700,letterSpacing:"-0.3px",color:"white",margin:0,textShadow:"0 2px 18px rgba(0,0,0,0.22)"}}>
             {copy.title}
           </h1>
           <p className="app-hero-subtitle" style={{fontSize:"14px",color:"rgba(255,255,255,0.82)",marginTop:"6px",maxWidth:"520px"}}>
@@ -104,7 +104,7 @@ export function AppPageHero({ user, coverUrl }: { user: HeroUser; coverUrl: stri
               background:"white", display:"flex", alignItems:"center", justifyContent:"center",
               boxShadow:"0 2px 8px rgba(0,0,0,0.25)", textDecoration:"none",
             }}>
-              <Pencil style={{width:"11px",height:"11px",color:"#1c1917"}} />
+              <Pencil style={{width:"11px",height:"11px",color:"var(--ink)"}} />
             </Link>
           </div>
           {/* Name */}

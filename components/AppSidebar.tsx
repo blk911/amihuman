@@ -93,7 +93,7 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
     fontSize:"15px", fontWeight: active ? 600 : 500,
     color: active ? "white" : "rgba(255,255,255,0.58)",
     background: active
-      ? "linear-gradient(135deg,rgba(233,108,80,0.75),rgba(244,162,97,0.55))"
+      ? "linear-gradient(135deg,rgba(194,68,122,0.8),rgba(201,161,92,0.6))"
       : "transparent",
     border: active ? "1px solid rgba(255,255,255,0.12)" : "1px solid transparent",
     textDecoration:"none", transition:"all 0.15s",
@@ -114,9 +114,9 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
 
       {/* Brand */}
       <div style={{display:"flex",alignItems:"center",gap:"12px",padding:"16px 20px",borderBottom:"1px solid rgba(255,255,255,0.08)"}}>
-        <img src="/images/amihuman-logo.png" alt="AMIHUMAN.NET" style={{height:"75px",width:"auto",display:"block",flexShrink:0}} />
+        <img src="/images/amihuman-logo.png" alt="All My Gurls" style={{height:"75px",width:"auto",display:"block",flexShrink:0}} />
         <div>
-          <div style={{fontSize:"18px",fontWeight:700,color:"white",letterSpacing:"-0.3px"}}>AMIHUMAN.NET</div>
+          <div style={{fontSize:"18px",fontWeight:700,color:"white",letterSpacing:"-0.3px"}}>All My Gurls</div>
           <div style={{fontSize:"11px",color:"rgba(255,255,255,0.38)",marginTop:"1px"}}>Private family network</div>
         </div>
       </div>
@@ -198,7 +198,7 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "#ef4444",
+                background: "var(--error)",
                 color: "white",
                 borderRadius: 999,
                 fontSize: 10,

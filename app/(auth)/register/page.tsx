@@ -116,7 +116,7 @@ function RegisterForm() {
       <button
         type="button"
         onClick={() => router.push("/")}
-        style={{ display:"flex", alignItems:"center", gap:"6px", background:"none", border:"none", cursor:"pointer", fontSize:"13px", fontWeight:700, color:"#6b7280", padding:0, marginBottom:"4px" }}
+        style={{ display:"flex", alignItems:"center", gap:"6px", background:"none", border:"none", cursor:"pointer", fontSize:"13px", fontWeight:700, color:"var(--muted-body)", padding:0, marginBottom:"4px" }}
       >
         ← Back
       </button>
@@ -316,7 +316,7 @@ function RegisterForm() {
 // ── page shell — provides the Suspense boundary ────────────────────────────────
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div style={{ padding:"36px 40px", textAlign:"center", color:"#6b7280" }}>Loading…</div>}>
+    <Suspense fallback={<div style={{ padding:"36px 40px", textAlign:"center", color:"var(--muted-body)" }}>Loading…</div>}>
       <RegisterForm />
     </Suspense>
   );

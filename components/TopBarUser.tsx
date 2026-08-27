@@ -26,16 +26,16 @@ export function TopBarUser({ user }: Props) {
       <div style={{ display:"flex", alignItems:"center", gap:"12px" }}>
         <div style={{
           width:"36px", height:"36px", borderRadius:"50%",
-          overflow:"hidden", background:"#ece9e3",
+          overflow:"hidden", background:"var(--border-subtle)",
           display:"flex", alignItems:"center", justifyContent:"center",
-          border:"2px solid #e0ddd7",
+          border:"2px solid var(--border-muted)",
         }}>
           {user.photoUrl
             ? <img src={user.photoUrl} alt={user.firstName} style={{width:"100%",height:"100%",objectFit:"cover"}} />
-            : <span style={{fontSize:"13px",fontWeight:700,color:"#78716c"}}>{initials}</span>
+            : <span style={{fontSize:"13px",fontWeight:700,color:"var(--muted-body)"}}>{initials}</span>
           }
         </div>
-        <span style={{fontSize:"15px",fontWeight:600,color:"#1c1917"}}>
+        <span style={{fontSize:"15px",fontWeight:600,color:"var(--ink)"}}>
           {formatAdminTopBarLabel(user)}
         </span>
       </div>
@@ -45,8 +45,8 @@ export function TopBarUser({ user }: Props) {
 
       {/* ── Right: logout ── */}
       <button onClick={handleLogout} style={{
-        padding:"7px 10px", background:"transparent", border:"1px solid #e0ddd7",
-        borderRadius:"10px", cursor:"pointer", color:"#57534e", fontSize:"13px",
+        padding:"7px 10px", background:"transparent", border:"1px solid var(--border-muted)",
+        borderRadius:"10px", cursor:"pointer", color:"var(--muted-body)", fontSize:"13px",
         fontWeight:600,
       }}>
         Log Out

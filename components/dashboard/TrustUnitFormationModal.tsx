@@ -103,7 +103,7 @@ export function TrustUnitFormationModal({
             You can form a Trust Unit
           </h2>
           <p className="mt-2 text-sm leading-snug text-stone-600">
-            AMIHUMAN.NET is <strong className="text-stone-800">invite-only</strong>: everyone joins downhill from a{" "}
+            All My Gurls is <strong className="text-stone-800">invite-only</strong>: everyone joins downhill from a{" "}
             <strong className="text-stone-800">sponsor</strong> who invited them. When three aligned members qualify,
             a Trust Unit can form <span className="italic">on top of</span> those downhill links — each person here must
             accept before it goes live.

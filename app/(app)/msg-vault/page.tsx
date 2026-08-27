@@ -6,7 +6,7 @@ import { deriveShellMode } from "@/components/aihsafe/roles";
 import { requireAuth } from "@/lib/auth";
 import { loadTrustUnitsSafe } from "@/lib/tree/safe-data";
 
-export const metadata = { title: "Msg Vault · AMIHUMAN.NET" };
+export const metadata = { title: "Msg Vault · All My Gurls" };
 
 export default async function MsgVaultPage() {
   const user = await requireAuth();

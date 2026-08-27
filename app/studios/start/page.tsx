@@ -12,7 +12,7 @@ import { parseStudioBuilderNavModeFromSearchParams } from "@/lib/studios/builder
 export const metadata: Metadata = {
   title: "Start your studio — AIH Studios",
   description:
-    "Trusted private spaces for real communities — hero and contact pre-filled from your AMIHUMAN.NET profile when you are signed in.",
+    "Trusted private spaces for real communities — hero and contact pre-filled from your All My Gurls profile when you are signed in.",
 };
 
 /** `/studios/start` loads the neutral base envelope + optional profile hydration. See docs/studio-templates.md. */

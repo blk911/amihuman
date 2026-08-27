@@ -66,7 +66,7 @@ export const FAMILY_YOUTH_AGE_GROUPS: { id: FamilyYouthAgeGroup; label: string }
 export function inviteEmailSubject(kind: InviteKind): string {
   switch (kind) {
     case "friend":
-      return "You've been invited to connect on AMIHUMAN.NET";
+      return "You've been invited to connect on All My Gurls";
     case "family":
       return "You've been invited to join our family network";
     case "family_youth":
@@ -74,7 +74,7 @@ export function inviteEmailSubject(kind: InviteKind): string {
     case "trusted_adult":
       return "You've been invited as a trusted adult";
     case "business":
-      return "You've been invited to a work space on AMIHUMAN.NET";
+      return "You've been invited to a work space on All My Gurls";
   }
 }
 
@@ -149,7 +149,7 @@ export function previewBodyLine(
     case "trusted_adult":
       return `${hi} You've been invited as a trusted adult in our network.`;
     case "business":
-      return `${hi} You've been invited to a work space on AMIHUMAN.NET.`;
+      return `${hi} You've been invited to a work space on All My Gurls.`;
   }
 }
 

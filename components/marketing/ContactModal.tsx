@@ -36,25 +36,25 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
       }}
     >
       <div className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-white/20 bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-200 bg-gradient-to-r from-purple-50 to-orange-50 px-6 py-5">
+        <div className="flex items-start justify-between border-b border-[var(--border-subtle)] bg-gradient-to-r from-[var(--accent-soft)] to-[var(--gold-soft)] px-6 py-5">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-purple-600">
-              Contact AMIHUMAN.NET
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-[var(--accent)]">
+              Contact All My Gurls
             </p>
             <h2
               id="AMIHUMAN.NET-contact-title"
-              className="mt-1 text-2xl font-black text-slate-950"
+              className="mt-1 text-2xl font-black text-[var(--ink)]"
             >
-              Reach the AMIHUMAN.NET team.
+              Reach the All My Gurls team.
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-[var(--muted-body)]">
               Questions, invite help, account issues, or launch updates — start here.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-slate-500 transition hover:bg-white hover:text-slate-900"
+            className="rounded-full p-2 text-[var(--muted)] transition hover:bg-white hover:text-[var(--ink)]"
             aria-label="Close Contact"
           >
             <X size={20} />
@@ -66,20 +66,20 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
             {AMIHUMAN_NET_CONTACT_ITEMS.map((item) => {
               const Icon = iconMap[item.id as keyof typeof iconMap] ?? ShieldCheck;
               const content = (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-purple-200 hover:bg-purple-50/40">
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 transition hover:border-[var(--accent-soft)] hover:bg-[var(--accent-soft)]">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-600 text-white shadow-sm">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-white shadow-sm">
                       <Icon size={20} />
                     </div>
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
                         {item.label}
                       </p>
-                      <p className="mt-1 text-base font-black text-slate-950">
+                      <p className="mt-1 text-base font-black text-[var(--ink)]">
                         {item.value}
                       </p>
                       {item.note && (
-                        <p className="mt-1 text-sm leading-5 text-slate-600">
+                        <p className="mt-1 text-sm leading-5 text-[var(--muted-body)]">
                           {item.note}
                         </p>
                       )}
@@ -98,9 +98,9 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
             })}
           </div>
 
-          <div className="mt-5 rounded-2xl border border-orange-200 bg-orange-50 px-5 py-4">
-            <p className="text-sm font-semibold text-orange-950">
-              AMIHUMAN.NET is invite-only and private by design. We do not list a
+          <div className="mt-5 rounded-2xl border border-[var(--urgent)]/30 bg-[var(--urgent-bg)] px-5 py-4">
+            <p className="text-sm font-semibold text-[var(--urgent-ink)]">
+              All My Gurls is invite-only and private by design. We do not list a
               public office address yet.
             </p>
           </div>

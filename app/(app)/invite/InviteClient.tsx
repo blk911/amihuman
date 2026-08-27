@@ -74,13 +74,13 @@ function apiTraceRef(res: Response, body: unknown): string | null {
 // ── Relationship options ──────────────────────────────────────────────────────
 
 export const RELATIONSHIPS = [
-  { value: "parent",  label: "Parent",  color: "#7c3aed" },
-  { value: "child",   label: "Child",   color: "#7c3aed" },
-  { value: "sibling", label: "Sibling", color: "#0891b2" },
-  { value: "spouse",  label: "Spouse",  color: "#be185d" },
-  { value: "so",      label: "S.O.",    color: "#be185d" },
-  { value: "frnd",    label: "Friend",  color: "#6366f1" },
-  { value: "other",   label: "Other",   color: "#78716c" },
+  { value: "parent",  label: "Parent",  color: "var(--accent)" },
+  { value: "child",   label: "Child",   color: "var(--accent)" },
+  { value: "sibling", label: "Sibling", color: "var(--info)" },
+  { value: "spouse",  label: "Spouse",  color: "#8B4A6B" },
+  { value: "so",      label: "S.O.",    color: "#8B4A6B" },
+  { value: "frnd",    label: "Friend",  color: "var(--info)" },
+  { value: "other",   label: "Other",   color: "var(--muted)" },
 ] as const;
 
 function RelationshipPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -106,9 +106,9 @@ function RelationshipPicker({ value, onChange }: { value: string; onChange: (v: 
         style={{
           display: "flex", alignItems: "center", gap: "5px",
           padding: "3px 10px", borderRadius: "999px",
-          border: selected ? `1px solid ${selected.color}55` : "1px dashed #c4b5fd",
+          border: selected ? `1px solid ${selected.color}55` : "1px dashed #D9B98F",
           background: selected ? `${selected.color}12` : "transparent",
-          color: selected ? selected.color : "#a78bfa",
+          color: selected ? selected.color : "var(--muted)",
           fontSize: "12px", fontWeight: 700, cursor: "pointer",
           transition: "all 0.12s",
         }}
@@ -127,7 +127,7 @@ function RelationshipPicker({ value, onChange }: { value: string; onChange: (v: 
           position: "absolute", top: "calc(100% + 6px)", left: 0, zIndex: 200,
           background: "white", borderRadius: "12px",
           boxShadow: "0 8px 32px rgba(0,0,0,0.16)",
-          border: "1px solid #ede9fe",
+          border: "1px solid var(--accent-soft)",
           padding: "10px",
           display: "flex", flexWrap: "wrap", gap: "6px",
           width: "210px",
@@ -156,11 +156,11 @@ function RelationshipPicker({ value, onChange }: { value: string; onChange: (v: 
 }
 
 const STATUS_CONFIG = {
-  PENDING:    { label:"Pending",    icon:Clock,        color:"#f59e0b", bg:"#fffbeb", border:"#fde68a" },
-  ACCEPTED:   { label:"Verifying", icon:CheckCircle,  color:"#0891b2", bg:"#f0f9ff", border:"#bae6fd" },
-  REGISTERED: { label:"Joined",    icon:CheckCircle,  color:"#16a34a", bg:"#f0fdf4", border:"#bbf7d0" },
-  EXPIRED:    { label:"Expired",   icon:XCircle,      color:"#dc2626", bg:"#fef2f2", border:"#fecaca" },
-  CANCELLED:  { label:"Cancelled", icon:AlertCircle,  color:"#78716c", bg:"#fafaf9", border:"#e7e5e4" },
+  PENDING:    { label:"Pending",    icon:Clock,        color:"var(--urgent)", bg:"var(--urgent-bg)", border:"var(--urgent)" },
+  ACCEPTED:   { label:"Verifying", icon:CheckCircle,  color:"var(--info)", bg:"var(--info-bg)", border:"var(--info)" },
+  REGISTERED: { label:"Joined",    icon:CheckCircle,  color:"var(--success)", bg:"var(--success-bg)", border:"var(--success)" },
+  EXPIRED:    { label:"Expired",   icon:XCircle,      color:"var(--error)", bg:"var(--error-bg)", border:"var(--error)" },
+  CANCELLED:  { label:"Cancelled", icon:AlertCircle,  color:"var(--muted)", bg:"var(--surface)", border:"var(--border-subtle)" },
 };
 
 // ── Confirm modal (portalled to document.body) ────────────────────────────────
@@ -193,14 +193,14 @@ function ConfirmModal({
       onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}
       style={{
         position:"fixed", inset:0, zIndex:9999,
-        background:"rgba(30,27,75,0.6)", backdropFilter:"blur(4px)",
+        background:"rgba(36,26,21,0.55)", backdropFilter:"blur(4px)",
         display:"flex", alignItems:"center", justifyContent:"center", padding:"24px",
       }}
     >
       <div style={{ background:"white", borderRadius:"22px", width:"100%", maxWidth:"420px", boxShadow:"0 24px 64px rgba(0,0,0,0.35)", overflow:"hidden" }}>
 
         {/* Header */}
-        <div style={{ background:"linear-gradient(135deg,#7c3aed,#c026d3)", padding:"20px 24px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+        <div style={{ background:"linear-gradient(135deg,var(--accent),var(--gold))", padding:"20px 24px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
           <div>
             <p style={{ fontSize:"17px", fontWeight:800, color:"white", margin:0 }}>Review &amp; Confirm</p>
             <p style={{ fontSize:"13px", color:"rgba(255,255,255,0.75)", margin:"2px 0 0" }}>Confirm to send this invite</p>
@@ -214,7 +214,7 @@ function ConfirmModal({
         <div style={{ padding:"24px" }}>
 
           {/* To / From / Subject / Relationship */}
-          <div style={{ background:"#f8f7ff", borderRadius:"12px", padding:"14px 16px", marginBottom:"20px", border:"1px solid #ede9fe" }}>
+          <div style={{ background:"var(--accent-soft)", borderRadius:"12px", padding:"14px 16px", marginBottom:"20px", border:"1px solid var(--accent-soft)" }}>
             {([
               ["To",      recipientName ? `${recipientName} <${recipientEmail}>` : recipientEmail],
               ["From",    `${sender.firstName} ${sender.lastName} <noreply@AMIHUMAN.NET.app>`],
@@ -225,39 +225,39 @@ function ConfirmModal({
                 : []),
             ] as [string, string][]).map(([lbl, val], i, arr) => (
               <div key={lbl} style={{ fontSize:"13px", marginBottom: i < arr.length - 1 ? "7px" : 0 }}>
-                <span style={{ fontWeight:700, color:"#374151", display:"inline-block", minWidth:52 }}>{lbl}:</span>
-                <span style={{ color:"#1e1b4b" }}>{val}</span>
+                <span style={{ fontWeight:700, color:"var(--ink)", display:"inline-block", minWidth:52 }}>{lbl}:</span>
+                <span style={{ color:"var(--ink)" }}>{val}</span>
               </div>
             ))}
           </div>
 
           {/* Sender photo */}
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:"8px", marginBottom:"20px" }}>
-            <p style={{ fontSize:"12px", fontWeight:700, color:"#7c3aed", textTransform:"uppercase", letterSpacing:"0.06em", margin:0 }}>Photo they will see</p>
-            <div style={{ width:80, height:80, borderRadius:"50%", overflow:"hidden", border:"3px solid #ede9fe", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 6px 24px rgba(124,58,237,0.22)" }}>
+            <p style={{ fontSize:"12px", fontWeight:700, color:"var(--accent)", textTransform:"uppercase", letterSpacing:"0.06em", margin:0 }}>Photo they will see</p>
+            <div style={{ width:80, height:80, borderRadius:"50%", overflow:"hidden", border:"3px solid var(--accent-soft)", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 6px 24px rgba(124,58,237,0.22)" }}>
               {sender.photoUrl
                 ? <img src={sender.photoUrl} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
                 : <span style={{ fontSize:"22px", fontWeight:800, color:"white" }}>{initials}</span>}
             </div>
-            <p style={{ fontSize:"13px", fontWeight:600, color:"#44403c", margin:0 }}>{sender.firstName} {sender.lastName}</p>
+            <p style={{ fontSize:"13px", fontWeight:600, color:"var(--muted-body)", margin:0 }}>{sender.firstName} {sender.lastName}</p>
           </div>
 
           {/* Checklist */}
-          <div style={{ background:"#f0fdf4", borderRadius:"10px", padding:"12px 14px", marginBottom:"20px", border:"1px solid #bbf7d0" }}>
+          <div style={{ background:"var(--success-bg)", borderRadius:"10px", padding:"12px 14px", marginBottom:"20px", border:"1px solid var(--success)" }}>
             {confirmChecklist(inviteKind, youthAge).map((line, i, arr) => (
               <div key={i} style={{ display:"flex", gap:"8px", marginBottom: i < arr.length - 1 ? "5px" : 0 }}>
-                <span style={{ fontSize:"12px", color:"#16a34a", fontWeight:700 }}>✓</span>
-                <span style={{ fontSize:"13px", color:"#166534" }}>{line}</span>
+                <span style={{ fontSize:"12px", color:"var(--success)", fontWeight:700 }}>✓</span>
+                <span style={{ fontSize:"13px", color:"var(--success-ink)" }}>{line}</span>
               </div>
             ))}
           </div>
 
           {/* Actions */}
           <div style={{ display:"flex", gap:"10px" }}>
-            <button onClick={onCancel} disabled={sending} style={{ flex:1, height:"44px", border:"1.5px solid #e7e5e4", borderRadius:"12px", background:"white", cursor:"pointer", fontSize:"14px", fontWeight:600, color:"#78716c" }}>
+            <button onClick={onCancel} disabled={sending} style={{ flex:1, height:"44px", border:"1.5px solid var(--border-subtle)", borderRadius:"12px", background:"white", cursor:"pointer", fontSize:"14px", fontWeight:600, color:"var(--muted)" }}>
               Cancel
             </button>
-            <button onClick={onConfirm} disabled={sending} style={{ flex:2, height:"44px", border:"none", borderRadius:"12px", cursor:"pointer", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", gap:"8px", opacity: sending ? 0.75 : 1, boxShadow:"0 6px 20px rgba(124,58,237,0.3)" }}>
+            <button onClick={onConfirm} disabled={sending} style={{ flex:2, height:"44px", border:"none", borderRadius:"12px", cursor:"pointer", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"15px", fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", gap:"8px", opacity: sending ? 0.75 : 1, boxShadow:"0 6px 20px rgba(124,58,237,0.3)" }}>
               <Send style={{ width:16, height:16 }} />
               {sending ? "Sending…" : "Send Invite"}
             </button>
@@ -275,7 +275,7 @@ function InviteSentToast({ inviteeName }: { inviteeName: string }) {
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="invite-sent-toast" role="status" aria-live="polite">
-      <CheckCircle style={{ width: 20, height: 20, flexShrink: 0, color: "#16a34a" }} />
+      <CheckCircle style={{ width: 20, height: 20, flexShrink: 0, color: "var(--success)" }} />
       <span>
         Invite sent to <strong>{inviteeName}</strong>
       </span>
@@ -676,27 +676,27 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
       {showConnectionModal && targetUser && createPortal(
         <div
           onClick={(e) => { if (e.target === e.currentTarget) setShowConnectionModal(false); }}
-          style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(30,27,75,0.6)", backdropFilter:"blur(4px)", display:"flex", alignItems:"center", justifyContent:"center", padding:"24px" }}
+          style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(36,26,21,0.55)", backdropFilter:"blur(4px)", display:"flex", alignItems:"center", justifyContent:"center", padding:"24px" }}
         >
           <div style={{ background:"white", borderRadius:"22px", width:"100%", maxWidth:"420px", boxShadow:"0 24px 64px rgba(0,0,0,0.35)", padding:"24px" }}>
-            <h2 style={{ fontSize:"18px", fontWeight:800, color:"#1c1917", margin:0 }}>Member already exists</h2>
-            <p style={{ fontSize:"14px", color:"#78716c", lineHeight:1.6, margin:"10px 0 18px" }}>
-              {targetUser.firstName} is already on AMIHUMAN.NET. Send a connection request instead?
+            <h2 style={{ fontSize:"18px", fontWeight:800, color:"var(--ink)", margin:0 }}>Member already exists</h2>
+            <p style={{ fontSize:"14px", color:"var(--muted)", lineHeight:1.6, margin:"10px 0 18px" }}>
+              {targetUser.firstName} is already on All My Gurls. Send a connection request instead?
             </p>
-            <div style={{ display:"flex", alignItems:"center", gap:"12px", padding:"12px", background:"#faf5ff", border:"1px solid #ede9fe", borderRadius:"14px", marginBottom:"18px" }}>
-              <div style={{ width:"44px", height:"44px", borderRadius:"50%", overflow:"hidden", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:800 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:"12px", padding:"12px", background:"var(--accent-soft)", border:"1px solid var(--accent-soft)", borderRadius:"14px", marginBottom:"18px" }}>
+              <div style={{ width:"44px", height:"44px", borderRadius:"50%", overflow:"hidden", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", color:"white", fontWeight:800 }}>
                 {targetUser.photoUrl
                   ? <img src={targetUser.photoUrl} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
                   : `${targetUser.firstName[0] ?? ""}${targetUser.lastName[0] ?? ""}`.toUpperCase()}
               </div>
               <div>
-                <div style={{ fontSize:"14px", fontWeight:800, color:"#1c1917" }}>{targetUser.firstName} {targetUser.lastName}</div>
-                <div style={{ fontSize:"12px", color:"#78716c" }}>{targetUser.email}</div>
+                <div style={{ fontSize:"14px", fontWeight:800, color:"var(--ink)" }}>{targetUser.firstName} {targetUser.lastName}</div>
+                <div style={{ fontSize:"12px", color:"var(--muted)" }}>{targetUser.email}</div>
               </div>
             </div>
             <div style={{ display:"flex", gap:"10px" }}>
-              <button onClick={() => setShowConnectionModal(false)} disabled={sending} style={{ flex:1, height:"44px", border:"1px solid #e7e5e4", borderRadius:"12px", background:"white", color:"#78716c", fontWeight:700, cursor:"pointer" }}>Cancel</button>
-              <button onClick={handleCreateConnection} disabled={sending} style={{ flex:1, height:"44px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontWeight:800, cursor:"pointer", opacity:sending ? 0.7 : 1 }}>{sending ? "Sending…" : "Send Connection"}</button>
+              <button onClick={() => setShowConnectionModal(false)} disabled={sending} style={{ flex:1, height:"44px", border:"1px solid var(--border-subtle)", borderRadius:"12px", background:"white", color:"var(--muted)", fontWeight:700, cursor:"pointer" }}>Cancel</button>
+              <button onClick={handleCreateConnection} disabled={sending} style={{ flex:1, height:"44px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontWeight:800, cursor:"pointer", opacity:sending ? 0.7 : 1 }}>{sending ? "Sending…" : "Send Connection"}</button>
             </div>
           </div>
         </div>,
@@ -706,7 +706,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
       {showTrustModal && createPortal(
         <div
           onClick={(e) => { if (e.target === e.currentTarget) setShowTrustModal(false); }}
-          style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(30,27,75,0.6)", backdropFilter:"blur(4px)", display:"flex", alignItems:"center", justifyContent:"center", padding:"24px" }}
+          style={{ position:"fixed", inset:0, zIndex:9999, background:"rgba(36,26,21,0.55)", backdropFilter:"blur(4px)", display:"flex", alignItems:"center", justifyContent:"center", padding:"24px" }}
         >
           <div style={{ background:"white", borderRadius:"22px", width:"100%", maxWidth:"460px", boxShadow:"0 24px 64px rgba(0,0,0,0.35)", overflow:"hidden" }}>
             <TrustUnitModal
@@ -734,22 +734,22 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
             boxSizing: "border-box",
             borderRadius: 12,
             padding: "12px 16px",
-            border: "1px solid #fde68a",
-            background: "#fffbeb",
+            border: "1px solid var(--urgent)",
+            background: "var(--urgent-bg)",
           }}
         >
           <p
             style={{
               fontSize: 13,
               fontWeight: 800,
-              color: "#c2410c",
+              color: "var(--urgent-ink)",
               margin: "0 0 8px",
               letterSpacing: "-0.02em",
             }}
           >
             🔒 Privacy By Design
           </p>
-          <p style={{ fontSize: 13, color: "#57534e", margin: 0, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 13, color: "var(--muted-body)", margin: 0, lineHeight: 1.6 }}>
             Your invite works through recognition and trust. Your name is never revealed in the invite email — only
             your photo is shared — so the recipient must identify you before joining your network, making identity the key
             to accepting your invitation.
@@ -762,7 +762,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
           {/* LEFT: compose-as-preview */}
           <div>
             {sendResult?.type === "error" && (
-              <div style={{ padding:"12px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"14px", background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626" }}>
+              <div style={{ padding:"12px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"14px", background:"var(--error-bg)", borderLeft:"4px solid var(--error)", color:"var(--error)" }}>
                 <div>{sendResult.msg}</div>
                 {sendResult.traceRef ? (
                   <div
@@ -770,7 +770,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                       marginTop: "10px",
                       fontSize: "12px",
                       fontFamily: "ui-monospace, monospace",
-                      color: "#991b1b",
+                      color: "var(--error-ink)",
                       whiteSpace: "pre-wrap",
                       wordBreak: "break-all",
                       userSelect: "all",
@@ -782,53 +782,53 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
               </div>
             )}
             {inviteListError && (
-              <div style={{ padding:"12px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"14px", background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626", whiteSpace:"pre-wrap", wordBreak:"break-word" }}>
+              <div style={{ padding:"12px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"14px", background:"var(--error-bg)", borderLeft:"4px solid var(--error)", color:"var(--error)", whiteSpace:"pre-wrap", wordBreak:"break-word" }}>
                 {inviteListError}
               </div>
             )}
 
-            <div style={{ borderRadius:"20px", border:"1px solid #e5e7eb", overflow:"hidden", boxShadow:"0 4px 28px rgba(0,0,0,0.09)" }}>
+            <div style={{ borderRadius:"20px", border:"1px solid var(--border-subtle)", overflow:"hidden", boxShadow:"0 4px 28px rgba(0,0,0,0.09)" }}>
 
               {/* Email chrome header */}
-              <div style={{ background:"#f8f7ff", borderBottom:"1px solid #ede9fe" }}>
+              <div style={{ background:"var(--accent-soft)", borderBottom:"1px solid var(--accent-soft)" }}>
 
                 <div style={{ padding:"12px 18px 0", display:"flex", alignItems:"center", gap:"8px" }}>
-                  <div style={{ width:26, height:26, borderRadius:"7px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  <div style={{ width:26, height:26, borderRadius:"7px", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                     <span style={{ fontSize:"12px" }}>🌳</span>
                   </div>
-                  <span style={{ fontSize:"14px", fontWeight:800, color:"#1e1b4b" }}>AMIHUMAN.NET</span>
-                  <span style={{ fontSize:"12px", color:"#9ca3af", marginLeft:"4px" }}>&lt;noreply@AMIHUMAN.NET.app&gt;</span>
+                  <span style={{ fontSize:"14px", fontWeight:800, color:"var(--ink)" }}>All My Gurls</span>
+                  <span style={{ fontSize:"12px", color:"var(--muted)", marginLeft:"4px" }}>&lt;noreply@AMIHUMAN.NET.app&gt;</span>
                 </div>
 
-                <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid #ede9fe", margin:"10px 0 0", padding:"10px 18px" }}>
-                  <span style={{ fontSize:"13px", fontWeight:700, color:"#374151", minWidth:58, flexShrink:0 }}>To:</span>
+                <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid var(--accent-soft)", margin:"10px 0 0", padding:"10px 18px" }}>
+                  <span style={{ fontSize:"13px", fontWeight:700, color:"var(--ink)", minWidth:58, flexShrink:0 }}>To:</span>
                   <input
                     type="text"
                     placeholder="Their name (e.g. Jane Smith)"
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
-                    style={{ flex:1, border:"none", outline:"none", background:"transparent", fontSize:"14px", color:"#1c1917", fontWeight:600 }}
+                    style={{ flex:1, border:"none", outline:"none", background:"transparent", fontSize:"14px", color:"var(--ink)", fontWeight:600 }}
                   />
                 </div>
 
-                <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid #ede9fe", padding:"10px 18px" }}>
-                  <span style={{ fontSize:"13px", fontWeight:700, color:"#374151", minWidth:58, flexShrink:0 }}>Email:</span>
+                <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid var(--accent-soft)", padding:"10px 18px" }}>
+                  <span style={{ fontSize:"13px", fontWeight:700, color:"var(--ink)", minWidth:58, flexShrink:0 }}>Email:</span>
                   <input
                     type="email"
                     placeholder="jane@example.com"
                     value={recipientEmail}
                     onChange={(e) => { setRecipientEmail(e.target.value); setSendResult(null); setEmailError(""); }}
-                    style={{ flex:1, border:"none", outline:"none", background:"transparent", fontSize:"14px", color:"#1c1917" }}
+                    style={{ flex:1, border:"none", outline:"none", background:"transparent", fontSize:"14px", color:"var(--ink)" }}
                   />
                 </div>
 
-                <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid #ede9fe", padding:"10px 18px" }}>
-                  <span style={{ fontSize:"13px", fontWeight:700, color:"#374151", minWidth:58, flexShrink:0 }}>Subject:</span>
-                  <span style={{ fontSize:"13px", color: kindSelected ? "#374151" : "#a8a29e", fontStyle: kindSelected ? "normal" : "italic" }}>{subject}</span>
+                <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid var(--accent-soft)", padding:"10px 18px" }}>
+                  <span style={{ fontSize:"13px", fontWeight:700, color:"var(--ink)", minWidth:58, flexShrink:0 }}>Subject:</span>
+                  <span style={{ fontSize:"13px", color: kindSelected ? "var(--ink)" : "var(--muted)", fontStyle: kindSelected ? "normal" : "italic" }}>{subject}</span>
                 </div>
 
-                <div style={{ borderTop:"1px solid #ede9fe", padding:"14px 18px" }}>
-                  <p style={{ fontSize:"13px", fontWeight:700, color:"#374151", margin:"0 0 10px" }}>
+                <div style={{ borderTop:"1px solid var(--accent-soft)", padding:"14px 18px" }}>
+                  <p style={{ fontSize:"13px", fontWeight:700, color:"var(--ink)", margin:"0 0 10px" }}>
                     {WHO_ARE_YOU_INVITING_HEADING}
                   </p>
                   <div style={{ display:"flex", flexWrap:"wrap", gap:"6px", marginBottom:"12px" }}>
@@ -845,9 +845,9 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                         style={{
                           padding: "6px 12px",
                           borderRadius: "999px",
-                          border: inviteKind === opt.id ? "1px solid #7c3aed" : "1px solid #e7e5e4",
-                          background: inviteKind === opt.id ? "#ede9fe" : "white",
-                          color: inviteKind === opt.id ? "#6d28d9" : "#57534e",
+                          border: inviteKind === opt.id ? "1px solid var(--accent)" : "1px solid var(--border-subtle)",
+                          background: inviteKind === opt.id ? "var(--accent-soft)" : "white",
+                          color: inviteKind === opt.id ? "var(--accent-strong)" : "var(--muted-body)",
                           fontSize: "12px",
                           fontWeight: 700,
                           cursor: "pointer",
@@ -859,7 +859,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                     ))}
                   </div>
                   {!kindSelected && (
-                    <p style={{ fontSize:"12px", color:"#a8a29e", margin:0, lineHeight:1.45 }}>
+                    <p style={{ fontSize:"12px", color:"var(--muted)", margin:0, lineHeight:1.45 }}>
                       Select an invite type to open the preview and send.
                     </p>
                   )}
@@ -868,15 +868,15 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
 
               {kindSelected && inviteKind && (
                 <div className="invite-compose-reveal">
-                  <div style={{ background:"#f8f7ff", borderBottom:"1px solid #ede9fe", padding:"14px 18px" }}>
+                  <div style={{ background:"var(--accent-soft)", borderBottom:"1px solid var(--accent-soft)", padding:"14px 18px" }}>
                   {kindMeta && (
-                    <p style={{ fontSize:"12px", color:"#57534e", margin:"0 0 12px", lineHeight:1.55 }}>
+                    <p style={{ fontSize:"12px", color:"var(--muted-body)", margin:"0 0 12px", lineHeight:1.55 }}>
                       {kindMeta.description}
                     </p>
                   )}
                   {inviteKind === "family_youth" && (
-                    <div style={{ background:"#fffbeb", border:"1px solid #fde68a", borderRadius:"10px", padding:"12px 14px", marginBottom:"12px" }}>
-                      <p style={{ fontSize:"12px", fontWeight:700, color:"#78350f", margin:"0 0 8px" }}>Age Group</p>
+                    <div style={{ background:"var(--urgent-bg)", border:"1px solid var(--urgent)", borderRadius:"10px", padding:"12px 14px", marginBottom:"12px" }}>
+                      <p style={{ fontSize:"12px", fontWeight:700, color:"var(--urgent-ink)", margin:"0 0 8px" }}>Age Group</p>
                       <div style={{ display:"flex", gap:"6px", flexWrap:"wrap", marginBottom:"12px" }}>
                         {FAMILY_YOUTH_AGE_GROUPS.map((g) => (
                           <button
@@ -889,8 +889,8 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                             style={{
                               padding: "4px 12px",
                               borderRadius: "999px",
-                              border: youthAge === g.id ? "1px solid #7c3aed" : "1px solid #e7e5e4",
-                              background: youthAge === g.id ? "#ede9fe" : "white",
+                              border: youthAge === g.id ? "1px solid var(--accent)" : "1px solid var(--border-subtle)",
+                              background: youthAge === g.id ? "var(--accent-soft)" : "white",
                               fontSize: "12px",
                               fontWeight: 700,
                               cursor: "pointer",
@@ -902,15 +902,15 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                         ))}
                       </div>
                       {youthAge === "over_18" ? (
-                        <p style={{ fontSize:"12px", color:"#57534e", margin:0, lineHeight:1.5 }}>
+                        <p style={{ fontSize:"12px", color:"var(--muted-body)", margin:0, lineHeight:1.5 }}>
                           {ADULT_CHILD_NOTE}
                         </p>
                       ) : (
                         <>
-                          <p style={{ fontSize:"12px", color:"#92400e", margin:"0 0 10px", lineHeight:1.5 }}>
+                          <p style={{ fontSize:"12px", color:"var(--urgent-ink)", margin:"0 0 10px", lineHeight:1.5 }}>
                             {MINOR_BOUNDARIES_NOTE}
                           </p>
-                          <label style={{ display:"flex", gap:"8px", alignItems:"flex-start", cursor:"pointer", fontSize:"13px", color:"#44403c", lineHeight:1.5 }}>
+                          <label style={{ display:"flex", gap:"8px", alignItems:"flex-start", cursor:"pointer", fontSize:"13px", color:"var(--muted-body)", lineHeight:1.5 }}>
                             <input
                               type="checkbox"
                               checked={stewardDeclaration}
@@ -924,13 +924,13 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                     </div>
                   )}
                   {inviteKind === "business" && (
-                    <p style={{ fontSize:"12px", color:"#57534e", margin:"0 0 8px", lineHeight:1.55, fontStyle:"italic" }}>
+                    <p style={{ fontSize:"12px", color:"var(--muted-body)", margin:"0 0 8px", lineHeight:1.55, fontStyle:"italic" }}>
                       {BUSINESS_WORKSPACE_NOTE}
                     </p>
                   )}
                   {inviteKind === "family" && (
                     <div style={{ display:"flex", alignItems:"center", gap:"8px", flexWrap:"wrap" }}>
-                      <span style={{ fontSize:"12px", fontWeight:700, color:"#57534e" }}>How Are You Related?</span>
+                      <span style={{ fontSize:"12px", fontWeight:700, color:"var(--muted-body)" }}>How Are You Related?</span>
                       <RelationshipPicker value={relationship} onChange={setRelationship} />
                     </div>
                   )}
@@ -938,31 +938,31 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
 
               {/* Email body */}
               <div style={{ background:"white", padding:"28px 24px", textAlign:"center" }}>
-                <p style={{ fontSize:"15px", fontWeight:600, color:"#1e1b4b", margin:"0 0 4px" }}>
+                <p style={{ fontSize:"15px", fontWeight:600, color:"var(--ink)", margin:"0 0 4px" }}>
                   {previewBodyLine(
                     inviteKind,
                     recipientName ? recipientName.split(" ")[0] : undefined,
                     inviteKind === "family_youth" ? youthAge : undefined,
                   )}
                 </p>
-                <p style={{ fontSize:"13px", color:"#6b7280", margin:"0 0 22px", lineHeight:1.6 }}>
+                <p style={{ fontSize:"13px", color:"var(--muted-body)", margin:"0 0 22px", lineHeight:1.6 }}>
                   Can you identify who invited you? Your invite email includes your photo only — not your name.
                 </p>
 
                 <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:"10px" }}>
-                  <div style={{ width:110, height:110, borderRadius:"50%", overflow:"hidden", border:"4px solid #ede9fe", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 8px 32px rgba(124,58,237,0.25)" }}>
+                  <div style={{ width:110, height:110, borderRadius:"50%", overflow:"hidden", border:"4px solid var(--accent-soft)", background:"linear-gradient(135deg,var(--accent),var(--gold))", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 8px 32px rgba(124,58,237,0.25)" }}>
                     {me.photoUrl
                       ? <img src={me.photoUrl} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
                       : <span style={{ fontSize:"32px", fontWeight:800, color:"white", letterSpacing:"-1px" }}>{senderInitials}</span>}
                   </div>
-                  <p style={{ fontSize:"12px", color:"#9ca3af", margin:0 }}>Your photo only — your name is hidden from the recipient</p>
+                  <p style={{ fontSize:"12px", color:"var(--muted)", margin:0 }}>Your photo only — your name is hidden from the recipient</p>
                 </div>
               </div>
 
               {/* Send bar */}
-              <div style={{ background:"#faf5ff", borderTop:"1px solid #ede9fe", padding:"16px 20px", display:"flex", flexDirection:"column", gap:"8px" }}>
+              <div style={{ background:"var(--accent-soft)", borderTop:"1px solid var(--accent-soft)", padding:"16px 20px", display:"flex", flexDirection:"column", gap:"8px" }}>
                 {emailError && (
-                  <p style={{ fontSize:"13px", color:"#dc2626", textAlign:"center", margin:0, fontWeight:600 }}>{emailError}</p>
+                  <p style={{ fontSize:"13px", color:"var(--error)", textAlign:"center", margin:0, fontWeight:600 }}>{emailError}</p>
                 )}
                 <button
                   type="button"
@@ -970,8 +970,8 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                   style={{
                     width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:"8px",
                     height:"50px", border:"none", borderRadius:"12px", cursor:"pointer",
-                    background: canSend ? "linear-gradient(135deg,#7c3aed,#c026d3)" : "#e5e7eb",
-                    color: canSend ? "white" : "#9ca3af",
+                    background: canSend ? "linear-gradient(135deg,var(--accent),var(--gold))" : "var(--border-subtle)",
+                    color: canSend ? "white" : "var(--muted)",
                     fontSize:"15px", fontWeight:700,
                     boxShadow: canSend ? "0 8px 24px rgba(124,58,237,0.3)" : "none",
                     transition:"all 0.2s",
@@ -988,8 +988,8 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
 
           {/* RIGHT: How it works */}
           <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-            <div style={{ background: "#faf5ff", borderRadius: "16px", padding: "24px 22px", border: "1px solid #ede9fe" }}>
-              <p style={{ fontSize:"13px", fontWeight:800, color:"#7c3aed", letterSpacing:"0.04em", margin:"0 0 14px" }}>How It Works</p>
+            <div style={{ background: "var(--accent-soft)", borderRadius: "16px", padding: "24px 22px", border: "1px solid var(--accent-soft)" }}>
+              <p style={{ fontSize:"13px", fontWeight:800, color:"var(--accent)", letterSpacing:"0.04em", margin:"0 0 14px" }}>How It Works</p>
               {[
                 { title:"Choose Who You're Inviting",     desc:"Friend, family member, child/teen/adult child, trusted adult, or work colleague — each path works differently." },
                 { title:"They Receive Your Photo Only",  desc:"Your photo is sent but NOT your name — they must identify you." },
@@ -997,16 +997,16 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                 { title:"They Create Their Account",     desc:"They join with the right connection for the invite type you chose." },
               ].map((step, i) => (
                 <div key={i} style={{ display:"flex", alignItems:"flex-start", gap:"14px", marginBottom: i < 3 ? "14px" : 0 }}>
-                  <span style={{ width:28, height:28, borderRadius:"50%", flexShrink:0, background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"13px", fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center" }}>{i + 1}</span>
+                  <span style={{ width:28, height:28, borderRadius:"50%", flexShrink:0, background:"linear-gradient(135deg,var(--accent),var(--gold))", color:"white", fontSize:"13px", fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center" }}>{i + 1}</span>
                   <div style={{ paddingTop:"2px" }}>
-                    <p style={{ fontSize:"14px", fontWeight:700, color:"#1c1917", margin:"0 0 3px" }}>{step.title}</p>
-                    <p style={{ fontSize:"13px", color:"#78716c", margin:0, lineHeight:1.55 }}>{step.desc}</p>
+                    <p style={{ fontSize:"14px", fontWeight:700, color:"var(--ink)", margin:"0 0 3px" }}>{step.title}</p>
+                    <p style={{ fontSize:"13px", color:"var(--muted)", margin:0, lineHeight:1.55 }}>{step.desc}</p>
                   </div>
                 </div>
               ))}
-              <div style={{ marginTop: "14px", paddingTop: "14px", borderTop: "1px solid #ede9fe" }}>
-                <p style={{ fontSize: "12px", color: "#78716c", margin: 0, lineHeight: 1.55 }}>
-                  Same flow as <strong style={{ color: "#c2410c" }}>Privacy by design</strong> above — invitation-only, photo-first recognition, then they confirm who you are before joining.
+              <div style={{ marginTop: "14px", paddingTop: "14px", borderTop: "1px solid var(--accent-soft)" }}>
+                <p style={{ fontSize: "12px", color: "var(--muted)", margin: 0, lineHeight: 1.55 }}>
+                  Same flow as <strong style={{ color: "var(--urgent-ink)" }}>Privacy by design</strong> above — invitation-only, photo-first recognition, then they confirm who you are before joining.
                 </p>
               </div>
             </div>
@@ -1017,10 +1017,10 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
         <div>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:"12px" }}>
             <div>
-              <h2 style={{ fontSize:"18px", fontWeight:700, color:"#1c1917", margin:0 }}>Sent Invites</h2>
-              <p style={{ fontSize:"13px", color:"#78716c", marginTop:"3px" }}>{pendingCount} pending · {joinedCount} joined</p>
+              <h2 style={{ fontSize:"18px", fontWeight:700, color:"var(--ink)", margin:0 }}>Sent Invites</h2>
+              <p style={{ fontSize:"13px", color:"var(--muted)", marginTop:"3px" }}>{pendingCount} pending · {joinedCount} joined</p>
             </div>
-            <button onClick={loadInvites} disabled={loadingInvites} style={{ display:"flex", alignItems:"center", gap:"6px", padding:"8px 14px", border:"1px solid #e7e5e4", borderRadius:"10px", background:"white", cursor:"pointer", fontSize:"13px", fontWeight:600, color:"#78716c" }}>
+            <button onClick={loadInvites} disabled={loadingInvites} style={{ display:"flex", alignItems:"center", gap:"6px", padding:"8px 14px", border:"1px solid var(--border-subtle)", borderRadius:"10px", background:"white", cursor:"pointer", fontSize:"13px", fontWeight:600, color:"var(--muted)" }}>
               <RefreshCw style={{ width:13, height:13 }} className={loadingInvites ? "animate-spin" : ""} />
               Refresh
             </button>
@@ -1028,11 +1028,11 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
 
           {loadingInvites ? (
             <div style={{ display:"flex", flexDirection:"column", gap:"8px" }}>
-              {[1,2,3].map((i) => <div key={i} style={{ height:64, borderRadius:"14px", background:"#f5f4f0" }} />)}
+              {[1,2,3].map((i) => <div key={i} style={{ height:64, borderRadius:"14px", background:"var(--border-subtle)" }} />)}
             </div>
           ) : invites.length === 0 ? (
-            <div style={{ textAlign:"center", padding:"48px 0", color:"#a8a29e" }}>
-              <Mail style={{ width:36, height:36, margin:"0 auto 12px", color:"#d6d3d1" }} />
+            <div style={{ textAlign:"center", padding:"48px 0", color:"var(--muted)" }}>
+              <Mail style={{ width:36, height:36, margin:"0 auto 12px", color:"var(--border-muted)" }} />
               <p style={{ fontSize:"15px", margin:0 }}>No invites sent yet</p>
             </div>
           ) : (
@@ -1045,11 +1045,11 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                 const isActioning = actioning === invite.id;
                 const isPending = invite.status === "PENDING";
                 return (
-                  <div key={invite.id} style={{ display:"flex", alignItems:"center", gap:"12px", padding:"14px 20px", background:"white", borderRadius:"14px", border:"1px solid #e7e5e4", boxShadow:"0 1px 4px rgba(0,0,0,0.04)", opacity: isActioning ? 0.6 : 1, transition:"opacity 0.2s" }}>
+                  <div key={invite.id} style={{ display:"flex", alignItems:"center", gap:"12px", padding:"14px 20px", background:"white", borderRadius:"14px", border:"1px solid var(--border-subtle)", boxShadow:"0 1px 4px rgba(0,0,0,0.04)", opacity: isActioning ? 0.6 : 1, transition:"opacity 0.2s" }}>
                     {/* Info */}
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ display:"flex", alignItems:"center", gap:"8px", marginBottom:"2px" }}>
-                        <p style={{ fontSize:"15px", fontWeight:600, color:"#1c1917", margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{invite.recipientEmail}</p>
+                        <p style={{ fontSize:"15px", fontWeight:600, color:"var(--ink)", margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{invite.recipientEmail}</p>
                         {invite.relationship && (() => {
                           const rel = RELATIONSHIPS.find((r) => r.value === invite.relationship);
                           return rel ? (
@@ -1059,7 +1059,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                           ) : null;
                         })()}
                       </div>
-                      <p style={{ fontSize:"13px", color:"#a8a29e", margin:"3px 0 0" }}>
+                      <p style={{ fontSize:"13px", color:"var(--muted)", margin:"3px 0 0" }}>
                         Sent {sentAt}
                         {isPending && ` · expires ${expiresAt}`}
                         {invite.status === "ACCEPTED" && invite.acceptedAt && ` · joined ${new Date(invite.acceptedAt).toLocaleDateString("en-US", { month:"short", day:"numeric" })}`}
@@ -1080,13 +1080,13 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                           display:"flex", alignItems:"center", gap:"4px",
                           fontSize:"11px", fontWeight:700, padding:"4px 9px", borderRadius:"999px",
                           background:
-                            invite.recipientAccount.status === "active" ? "#dcfce7"
-                            : invite.recipientAccount.status === "suspended" ? "#fef9c3"
-                            : "#e2e8f0",
+                            invite.recipientAccount.status === "active" ? "var(--success-bg)"
+                            : invite.recipientAccount.status === "suspended" ? "var(--urgent-bg)"
+                            : "var(--border-muted)",
                           color:
-                            invite.recipientAccount.status === "active" ? "#166534"
-                            : invite.recipientAccount.status === "suspended" ? "#854d0e"
-                            : "#475569",
+                            invite.recipientAccount.status === "active" ? "var(--success-ink)"
+                            : invite.recipientAccount.status === "suspended" ? "var(--urgent-ink)"
+                            : "var(--muted-body)",
                           border:"1px solid rgba(0,0,0,0.06)",
                           flexShrink:0,
                           textTransform:"capitalize",
@@ -1100,8 +1100,8 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                       <Link
                         href="/admin"
                         style={{
-                          fontSize:"11px", fontWeight:700, color:"#1d4ed8", textDecoration:"none",
-                          padding:"4px 8px", borderRadius:"8px", background:"#eff6ff", flexShrink:0,
+                          fontSize:"11px", fontWeight:700, color:"var(--info)", textDecoration:"none",
+                          padding:"4px 8px", borderRadius:"8px", background:"var(--info-bg)", flexShrink:0,
                         }}
                       >
                         Admin actions →
@@ -1115,7 +1115,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                         <button
                           onClick={() => handleCancel(invite.id)}
                           disabled={isActioning}
-                          style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid #fecaca", borderRadius:"8px", background:"#fef2f2", color:"#dc2626", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
+                          style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid var(--error)", borderRadius:"8px", background:"var(--error-bg)", color:"var(--error)", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
                         >
                           <Ban style={{ width:13, height:13 }} />
                           {isActioning ? "…" : "Cancel"}
@@ -1129,13 +1129,13 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                             <button
                               onClick={() => handleDelete(invite.id)}
                               disabled={isActioning}
-                              style={{ padding:"5px 10px", border:"1px solid #dc2626", borderRadius:"8px", background:"#dc2626", color:"white", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
+                              style={{ padding:"5px 10px", border:"1px solid var(--error)", borderRadius:"8px", background:"var(--error)", color:"white", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
                             >
                               {isActioning ? "…" : "Confirm"}
                             </button>
                             <button
                               onClick={() => setConfirmDelete(null)}
-                              style={{ padding:"5px 8px", border:"1px solid #e7e5e4", borderRadius:"8px", background:"white", color:"#78716c", fontSize:"12px", cursor:"pointer" }}
+                              style={{ padding:"5px 8px", border:"1px solid var(--border-subtle)", borderRadius:"8px", background:"white", color:"var(--muted)", fontSize:"12px", cursor:"pointer" }}
                             >
                               ✕
                             </button>
@@ -1144,7 +1144,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                           <button
                             onClick={() => setConfirmDelete(invite.id)}
                             disabled={isActioning}
-                            style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid #fecaca", borderRadius:"8px", background:"#fef2f2", color:"#dc2626", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
+                            style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid var(--error)", borderRadius:"8px", background:"var(--error-bg)", color:"var(--error)", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
                           >
                             <Trash2 style={{ width:13, height:13 }} />
                             {isActioning ? "…" : "Delete"}

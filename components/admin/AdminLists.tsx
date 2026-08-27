@@ -20,16 +20,16 @@ type Member = {
 };
 
 const RELATIONSHIP_META: Record<string, { label: string; bg: string; color: string }> = {
-  parent:  { label:"Parent",  bg:"#f5f3ff", color:"#7c3aed" },
-  child:   { label:"Child",   bg:"#f5f3ff", color:"#7c3aed" },
-  sibling: { label:"Sibling", bg:"#ecfeff", color:"#0891b2" },
-  spouse:  { label:"Spouse",  bg:"#fdf2f8", color:"#be185d" },
-  so:      { label:"S.O.",    bg:"#fdf2f8", color:"#be185d" },
-  frnd:    { label:"Frnd",    bg:"#eef2ff", color:"#4338ca" },
+  parent:  { label:"Parent",  bg:"var(--accent-soft)", color:"var(--accent)" },
+  child:   { label:"Child",   bg:"var(--accent-soft)", color:"var(--accent)" },
+  sibling: { label:"Sibling", bg:"var(--info-bg)", color:"var(--info)" },
+  spouse:  { label:"Spouse",  bg:"#F0E3EA", color:"#8B4A6B" },
+  so:      { label:"S.O.",    bg:"#F0E3EA", color:"#8B4A6B" },
+  frnd:    { label:"Frnd",    bg:"var(--info-bg)", color:"var(--info)" },
   /** Legacy — members invited before BF/GF were retired still show these badges */
-  bf:      { label:"BF",      bg:"#fdf2f8", color:"#be185d" },
-  gf:      { label:"GF",      bg:"#fdf2f8", color:"#be185d" },
-  other:   { label:"Other",   bg:"#f5f4f0", color:"#78716c" },
+  bf:      { label:"BF",      bg:"#F0E3EA", color:"#8B4A6B" },
+  gf:      { label:"GF",      bg:"#F0E3EA", color:"#8B4A6B" },
+  other:   { label:"Other",   bg:"var(--border-subtle)", color:"var(--muted)" },
 };
 
 function RelBadge({ value }: { value: string | null }) {
@@ -78,23 +78,23 @@ type Props = {
 // ─── Shared styles ────────────────────────────────────────────────────────────
 
 const card = {
-  background:"white", borderRadius:"16px",
-  border:"1px solid #ece9e3", overflow:"hidden",
-  boxShadow:"0 1px 4px rgba(0,0,0,0.05)",
+  background:"var(--surface-elevated)", borderRadius:"16px",
+  border:"1px solid var(--border-subtle)", overflow:"hidden",
+  boxShadow:"0 1px 4px rgba(36,26,21,0.06)",
 };
 
 const nameStyle = {
-  minWidth:"130px", fontWeight:700, color:"#1c1917",
+  minWidth:"130px", fontWeight:700, color:"var(--ink)",
   fontSize:"14px", whiteSpace:"nowrap" as const,
 };
 
 const emailStyle = {
-  flex:1, color:"#78716c", fontSize:"13px",
+  flex:1, color:"var(--muted-body)", fontSize:"13px",
   overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" as const,
 };
 
 const metaStyle = {
-  fontSize:"12px", color:"#a8a29e", whiteSpace:"nowrap" as const,
+  fontSize:"12px", color:"var(--muted)", whiteSpace:"nowrap" as const,
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -114,17 +114,17 @@ function initials(firstName: string, lastName: string) {
 // ─── Status badges ────────────────────────────────────────────────────────────
 
 const MEMBER_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  active:    { bg:"#dcfce7", color:"#166534" },
-  suspended: { bg:"#fef9c3", color:"#854d0e" },
-  archived:  { bg:"#f1f5f9", color:"#475569" },
-  blocked:   { bg:"#fee2e2", color:"#991b1b" },
+  active:    { bg:"var(--success-bg)", color:"var(--success-ink)" },
+  suspended: { bg:"var(--urgent-bg)", color:"var(--urgent-ink)" },
+  archived:  { bg:"var(--border-subtle)", color:"var(--muted-body)" },
+  blocked:   { bg:"var(--error-bg)", color:"var(--error-ink)" },
 };
 
 const INVITE_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  PENDING:   { bg:"#fef9c3", color:"#854d0e" },
-  ACCEPTED:  { bg:"#dcfce7", color:"#166534" },
-  EXPIRED:   { bg:"#f1f5f9", color:"#475569" },
-  CANCELLED: { bg:"#fee2e2", color:"#991b1b" },
+  PENDING:   { bg:"var(--urgent-bg)", color:"var(--urgent-ink)" },
+  ACCEPTED:  { bg:"var(--success-bg)", color:"var(--success-ink)" },
+  EXPIRED:   { bg:"var(--border-subtle)", color:"var(--muted-body)" },
+  CANCELLED: { bg:"var(--error-bg)", color:"var(--error-ink)" },
 };
 
 function StatusBadge({ label, colors }: { label: string; colors: { bg: string; color: string } }) {
@@ -143,10 +143,10 @@ function StatusBadge({ label, colors }: { label: string; colors: { bg: string; c
 // ─── Admin action buttons ─────────────────────────────────────────────────────
 
 const ACTION_BTN: Record<string, { label: string; bg: string; color: string; title?: string }> = {
-  suspend:  { label:"Suspend",  bg:"#fef9c3", color:"#854d0e", title:"Temporary site-wide lockout — blocks sign-in until you Activate or change status. Account row stays in admin lists." },
-  archive:  { label:"Archive (legal hold)",  bg:"#f1f5f9", color:"#475569", title:"Legal / compliance hold — blocks sign-in like suspend, but marks the record for retention and audit review (see internal policy)." },
-  block:    { label:"Block",    bg:"#fee2e2", color:"#991b1b", title:"Hard site-wide denial — use for abuse or policy violations; restore only via Activate." },
-  activate: { label:"Activate", bg:"#dcfce7", color:"#166534", title:"SITE-WIDE (admin): restore this account to active" },
+  suspend:  { label:"Suspend",  bg:"var(--urgent-bg)", color:"var(--urgent-ink)", title:"Temporary site-wide lockout — blocks sign-in until you Activate or change status. Account row stays in admin lists." },
+  archive:  { label:"Archive (legal hold)",  bg:"var(--border-subtle)", color:"var(--muted-body)", title:"Legal / compliance hold — blocks sign-in like suspend, but marks the record for retention and audit review (see internal policy)." },
+  block:    { label:"Block",    bg:"var(--error-bg)", color:"var(--error-ink)", title:"Hard site-wide denial — use for abuse or policy violations; restore only via Activate." },
+  activate: { label:"Activate", bg:"var(--success-bg)", color:"var(--success-ink)", title:"SITE-WIDE (admin): restore this account to active" },
 };
 
 type ActionKey = keyof typeof ACTION_BTN;
@@ -181,8 +181,8 @@ function statusForAction(action: ActionKey): string {
 function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"16px",fontSize:"14px"}}>
-      <span style={{color:"#78716c",fontWeight:600}}>{label}</span>
-      <span style={{color:"#1c1917",fontWeight:600,textAlign:"right",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{children}</span>
+      <span style={{color:"var(--muted-body)",fontWeight:600}}>{label}</span>
+      <span style={{color:"var(--ink)",fontWeight:600,textAlign:"right",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{children}</span>
     </div>
   );
 }
@@ -453,7 +453,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
   return (
     <>
       <style>{`
-        .al-row:hover { background:#fafaf9; }
+        .al-row:hover { background:var(--surface); }
         .al-action-btn:hover { filter: brightness(0.93); }
       `}</style>
 
@@ -461,13 +461,13 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
 
         {/* ── MEMBERS ─────────────────────────────────────────────────────────── */}
         <section style={card}>
-          <div style={{padding:"12px 20px",borderBottom:"1px solid #f5f4f0",display:"flex",alignItems:"center",gap:"10px"}}>
-            <h2 style={{fontSize:"15px",fontWeight:800,color:"#1c1917",flex:1}}>Members</h2>
-            <span style={{fontSize:"12px",color:"#a8a29e"}}>{members.length} shown</span>
+          <div style={{padding:"12px 20px",borderBottom:"1px solid var(--border-subtle)",display:"flex",alignItems:"center",gap:"10px"}}>
+            <h2 style={{fontSize:"15px",fontWeight:800,color:"var(--ink)",flex:1}}>Members</h2>
+            <span style={{fontSize:"12px",color:"var(--muted)"}}>{members.length} shown</span>
           </div>
 
           {members.length === 0 ? (
-            <div style={{padding:"24px",fontSize:"14px",color:"#a8a29e",textAlign:"center"}}>No members yet.</div>
+            <div style={{padding:"24px",fontSize:"14px",color:"var(--muted)",textAlign:"center"}}>No members yet.</div>
           ) : members.map((member, index) => {
             const statusColors = MEMBER_STATUS_COLORS[member.status] ?? MEMBER_STATUS_COLORS.active;
             const actions = inlineMemberActions(member.status);
@@ -482,7 +482,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 style={{
                   display:"flex", alignItems:"center", gap:"12px",
                   padding:"10px 20px",
-                  borderBottom: isLast ? "none" : "1px solid #f5f4f0",
+                  borderBottom: isLast ? "none" : "1px solid var(--border-subtle)",
                   cursor:"pointer", transition:"background 0.1s",
                   opacity: loading ? 0.6 : 1,
                 }}
@@ -490,7 +490,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 {/* Avatar */}
                 <div style={{
                   width:"32px",height:"32px",borderRadius:"50%",flexShrink:0,
-                  background:"#0f1729",display:"flex",alignItems:"center",justifyContent:"center",
+                  background:"var(--ink)",display:"flex",alignItems:"center",justifyContent:"center",
                   color:"white",fontSize:"11px",fontWeight:700,
                 }}>
                   {formatDisplayInitials(member)}
@@ -520,7 +520,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                     style={{
                       display:"flex", alignItems:"center", justifyContent:"center",
                       width:"26px", height:"26px", borderRadius:"6px",
-                      background:"#eff6ff", color:"#1d4ed8",
+                      background:"var(--info-bg)", color:"var(--info)",
                       border:"none", cursor:"pointer", flexShrink:0,
                       transition:"filter 0.1s",
                     }}
@@ -534,8 +534,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                     style={{
                       display:"flex", alignItems:"center", justifyContent:"center",
                       width:"26px", height:"26px", borderRadius:"6px",
-                      background: member.invitedById ? "#f0fdf4" : "#fff7ed",
-                      color: member.invitedById ? "#16a34a" : "#c2410c",
+                      background: member.invitedById ? "var(--success-bg)" : "var(--urgent-bg)",
+                      color: member.invitedById ? "var(--success)" : "var(--urgent-ink)",
                       border:"none", cursor:"pointer", flexShrink:0,
                       transition:"filter 0.1s",
                     }}
@@ -572,8 +572,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                       onClick={(e) => openMemberDeleteConfirm(member, e)}
                       style={{
                         display:"flex", alignItems:"center", gap:"4px",
-                        background:"#f5f5f4", color:"#78716c",
-                        border:"1px solid #e7e5e4", borderRadius:"6px",
+                        background:"var(--border-subtle)", color:"var(--muted-body)",
+                        border:"1px solid var(--border-subtle)", borderRadius:"6px",
                         fontSize:"11px", fontWeight:700,
                         padding:"3px 8px", cursor: loading ? "wait" : "pointer",
                         flexShrink:0,
@@ -591,22 +591,22 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
 
         {/* ── INVITES ─────────────────────────────────────────────────────────── */}
         <section style={card}>
-          <div style={{padding:"12px 20px",borderBottom:"1px solid #f5f4f0",display:"flex",alignItems:"center",gap:"10px"}}>
-            <h2 style={{fontSize:"15px",fontWeight:800,color:"#1c1917",flex:1}}>Invites</h2>
+          <div style={{padding:"12px 20px",borderBottom:"1px solid var(--border-subtle)",display:"flex",alignItems:"center",gap:"10px"}}>
+            <h2 style={{fontSize:"15px",fontWeight:800,color:"var(--ink)",flex:1}}>Invites</h2>
             {pendingCount > 0 && (
               <span style={{
-                background:"#fef9c3",color:"#854d0e",
+                background:"var(--urgent-bg)",color:"var(--urgent-ink)",
                 fontSize:"11px",fontWeight:700,
                 padding:"2px 9px",borderRadius:"999px",
               }}>
                 {pendingCount} pending
               </span>
             )}
-            <span style={{fontSize:"12px",color:"#a8a29e"}}>{invites.length} shown</span>
+            <span style={{fontSize:"12px",color:"var(--muted)"}}>{invites.length} shown</span>
           </div>
 
           {invites.length === 0 ? (
-            <div style={{padding:"24px",fontSize:"14px",color:"#a8a29e",textAlign:"center"}}>No invites sent yet.</div>
+            <div style={{padding:"24px",fontSize:"14px",color:"var(--muted)",textAlign:"center"}}>No invites sent yet.</div>
           ) : invites.map((invite, index) => {
             const statusColors = INVITE_STATUS_COLORS[invite.status] ?? INVITE_STATUS_COLORS.PENDING;
             const isLast = index === invites.length - 1;
@@ -618,13 +618,13 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 style={{
                   display:"flex", alignItems:"center", gap:"12px",
                   padding:"10px 20px",
-                  borderBottom: isLast ? "none" : "1px solid #f5f4f0",
+                  borderBottom: isLast ? "none" : "1px solid var(--border-subtle)",
                   opacity: loading ? 0.6 : 1,
                   transition:"opacity 0.15s",
                 }}
               >
                 {/* Recipient email */}
-                <div style={{...emailStyle, minWidth:"170px", flex:"none", fontWeight:600, color:"#1c1917"}}>
+                <div style={{...emailStyle, minWidth:"170px", flex:"none", fontWeight:600, color:"var(--ink)"}}>
                   {invite.recipientEmail}
                 </div>
 
@@ -646,8 +646,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                     onClick={() => handleInviteCancel(invite.id)}
                     style={{
                       display:"flex", alignItems:"center", gap:"4px",
-                      background:"#fef2f2", color:"#dc2626",
-                      border:"1px solid #fecaca", borderRadius:"6px",
+                      background:"var(--error-bg)", color:"var(--error)",
+                      border:"1px solid var(--error)", borderRadius:"6px",
                       fontSize:"11px", fontWeight:700,
                       padding:"3px 8px", cursor:"pointer", flexShrink:0,
                     }}
@@ -661,8 +661,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                     onClick={() => handleInviteDelete(invite.id)}
                     style={{
                       display:"flex", alignItems:"center", gap:"4px",
-                      background:"#f5f5f4", color:"#78716c",
-                      border:"1px solid #e7e5e4", borderRadius:"6px",
+                      background:"var(--border-subtle)", color:"var(--muted-body)",
+                      border:"1px solid var(--border-subtle)", borderRadius:"6px",
                       fontSize:"11px", fontWeight:700,
                       padding:"3px 8px", cursor:"pointer", flexShrink:0,
                     }}
@@ -678,11 +678,11 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
 
         {/* ── WAITLIST ─────────────────────────────────────────────────────────── */}
         <section style={card}>
-          <div style={{padding:"12px 20px",borderBottom:"1px solid #f5f4f0"}}>
-            <h2 style={{fontSize:"15px",fontWeight:800,color:"#1c1917"}}>Waitlist</h2>
+          <div style={{padding:"12px 20px",borderBottom:"1px solid var(--border-subtle)"}}>
+            <h2 style={{fontSize:"15px",fontWeight:800,color:"var(--ink)"}}>Waitlist</h2>
           </div>
           {waitlist.length === 0 ? (
-            <div style={{padding:"24px",fontSize:"14px",color:"#a8a29e",textAlign:"center"}}>
+            <div style={{padding:"24px",fontSize:"14px",color:"var(--muted)",textAlign:"center"}}>
               No waitlist requests yet.
             </div>
           ) : waitlist.map((person, index) => (
@@ -693,7 +693,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
               style={{
                 display:"flex", alignItems:"center", gap:"12px",
                 padding:"10px 20px",
-                borderBottom: index === waitlist.length - 1 ? "none" : "1px solid #f5f4f0",
+                borderBottom: index === waitlist.length - 1 ? "none" : "1px solid var(--border-subtle)",
                 cursor:"pointer", transition:"background 0.1s",
               }}
             >
@@ -707,7 +707,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                     window.location.href = `/invite?prefill=${encodeURIComponent(person.email)}`;
                   }}
                   style={{
-                    background:"#0f1729", color:"white", border:"none",
+                    background:"var(--accent)", color:"white", border:"none",
                     borderRadius:"7px", fontSize:"11px", fontWeight:700,
                     padding:"4px 10px", cursor:"pointer",
                   }}
@@ -722,8 +722,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                   }}
                   style={{
                     display:"flex", alignItems:"center", gap:"4px",
-                    background:"#f5f5f4", color:"#78716c",
-                    border:"1px solid #e7e5e4", borderRadius:"6px",
+                    background:"var(--border-subtle)", color:"var(--muted-body)",
+                    border:"1px solid var(--border-subtle)", borderRadius:"6px",
                     fontSize:"11px", fontWeight:700,
                     padding:"3px 8px", cursor:"pointer",
                   }}
@@ -742,27 +742,27 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
       {selectedMember && (
         <div
           onClick={(e) => e.target === e.currentTarget && setSelectedMember(null)}
-          style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center"}}
+          style={{position:"fixed",inset:0,background:"rgba(36,26,21,0.4)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center"}}
         >
           <div style={{position:"relative",background:"white",maxWidth:"420px",width:"90vw",borderRadius:"18px",padding:"32px",boxShadow:"0 24px 64px rgba(0,0,0,0.18)"}}>
             <button
               onClick={() => setSelectedMember(null)}
-              style={{position:"absolute",top:"16px",right:"20px",border:"none",background:"transparent",fontSize:"20px",color:"#a8a29e",cursor:"pointer"}}
+              style={{position:"absolute",top:"16px",right:"20px",border:"none",background:"transparent",fontSize:"20px",color:"var(--muted)",cursor:"pointer"}}
             >×</button>
 
-            <div style={{width:"48px",height:"48px",borderRadius:"50%",background:"#0f1729",display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:700}}>
+            <div style={{width:"48px",height:"48px",borderRadius:"50%",background:"var(--ink)",display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:700}}>
               {formatDisplayInitials(selectedMember)}
             </div>
-            <h2 style={{fontSize:"22px",fontWeight:800,color:"#1c1917",marginTop:"12px"}}>
+            <h2 style={{fontSize:"22px",fontWeight:800,color:"var(--ink)",marginTop:"12px"}}>
               {formatDisplayName(selectedMember)}
             </h2>
-            <p style={{fontSize:"14px",color:"#78716c",marginTop:"4px"}}>{selectedMember.email}</p>
+            <p style={{fontSize:"14px",color:"var(--muted-body)",marginTop:"4px"}}>{selectedMember.email}</p>
 
-            <div style={{height:"1px",background:"#f5f4f0",margin:"20px 0"}} />
+            <div style={{height:"1px",background:"var(--border-subtle)",margin:"20px 0"}} />
 
             <div style={{display:"flex",flexDirection:"column",gap:"12px"}}>
               <InfoRow label="Role">
-                <span style={{background:"#fff7ed",color:"#92400e",padding:"2px 10px",borderRadius:"999px",fontSize:"12px",fontWeight:700}}>
+                <span style={{background:"var(--urgent-bg)",color:"var(--urgent-ink)",padding:"2px 10px",borderRadius:"999px",fontSize:"12px",fontWeight:700}}>
                   {selectedMember.role}
                 </span>
               </InfoRow>
@@ -784,7 +784,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                   {selectedMember.selfServiceIdentityChangesRemaining ?? 1} left
                 </span>
               </InfoRow>
-              <p style={{ fontSize: "11px", color: "#a8a29e", margin: "-8px 0 0", lineHeight: 1.45 }}>
+              <p style={{ fontSize: "11px", color: "var(--muted)", margin: "-8px 0 0", lineHeight: 1.45 }}>
                 Remaining self-requested identity updates (name / email / mobile in Settings). Each approved change uses one slot; admins can unlock another.
               </p>
             </div>
@@ -792,7 +792,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
             {selectedMember.role !== "founder" &&
               (selectedMember.selfServiceIdentityChangesRemaining ?? 0) <= 0 && (
                 <>
-                  <div style={{ height: "1px", background: "#f5f4f0", margin: "16px 0" }} />
+                  <div style={{ height: "1px", background: "var(--border-subtle)", margin: "16px 0" }} />
                   <button
                     type="button"
                     disabled={identityUnlocking === selectedMember.id}
@@ -804,9 +804,9 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                       alignItems: "center",
                       justifyContent: "center",
                       gap: "8px",
-                      background: "#faf5ff",
-                      color: "#6d28d9",
-                      border: "1px solid #ddd6fe",
+                      background: "var(--accent-soft)",
+                      color: "var(--accent-strong)",
+                      border: "1px solid #E8B8CC",
                       borderRadius: "10px",
                       fontSize: "13px",
                       fontWeight: 700,
@@ -816,21 +816,21 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                   >
                     {identityUnlocking === selectedMember.id ? "Unlocking…" : "Unlock identity self-service"}
                   </button>
-                  <p style={{ fontSize: "11px", color: "#78716c", margin: "8px 0 0", textAlign: "center" }}>
+                  <p style={{ fontSize: "11px", color: "var(--muted-body)", margin: "8px 0 0", textAlign: "center" }}>
                     Restores one governed name / email / mobile update for this member.
                   </p>
                 </>
               )}
 
             {/* Message button */}
-            <div style={{height:"1px",background:"#f5f4f0",margin:"20px 0"}} />
+            <div style={{height:"1px",background:"var(--border-subtle)",margin:"20px 0"}} />
             <button
               onClick={(e) => openMessageModal(selectedMember, e)}
               style={{
                 width:"100%", height:"40px",
                 display:"flex", alignItems:"center", justifyContent:"center", gap:"8px",
-                background:"#eff6ff", color:"#1d4ed8",
-                border:"1px solid #bfdbfe", borderRadius:"10px",
+                background:"var(--info-bg)", color:"var(--info)",
+                border:"1px solid #B9D3DF", borderRadius:"10px",
                 fontSize:"13px", fontWeight:700, cursor:"pointer",
               }}
             >
@@ -854,9 +854,9 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 alignItems: "center",
                 justifyContent: "center",
                 gap: "8px",
-                background: "#fffbeb",
-                color: "#b45309",
-                border: "1px solid #fde68a",
+                background: "var(--urgent-bg)",
+                color: "var(--urgent)",
+                border: "1px solid #E0B978",
                 borderRadius: "10px",
                 fontSize: "13px",
                 fontWeight: 700,
@@ -877,7 +877,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
             {/* Status action buttons in modal */}
             {modalMemberActions(selectedMember.status).length > 0 && (
               <>
-                <div style={{height:"1px",background:"#f5f4f0",margin:"16px 0"}} />
+                <div style={{height:"1px",background:"var(--border-subtle)",margin:"16px 0"}} />
                 <div style={{display:"flex",gap:"8px",flexWrap:"wrap"}}>
                   {modalMemberActions(selectedMember.status).map((action) => {
                     const btn = ACTION_BTN[action];
@@ -908,7 +908,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
 
             {selectedMember.role !== "founder" && (
               <>
-                <div style={{height:"1px",background:"#f5f4f0",margin:"16px 0"}} />
+                <div style={{height:"1px",background:"var(--border-subtle)",margin:"16px 0"}} />
                 <button
                   type="button"
                   disabled={actionLoading === selectedMember.id}
@@ -916,8 +916,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                   style={{
                     width:"100%",
                     display:"flex", alignItems:"center", justifyContent:"center", gap:"6px",
-                    background:"#f5f5f4", color:"#78716c",
-                    border:"1px solid #e7e5e4", borderRadius:"10px",
+                    background:"var(--border-subtle)", color:"var(--muted-body)",
+                    border:"1px solid var(--border-subtle)", borderRadius:"10px",
                     fontSize:"13px", fontWeight:700,
                     height:"40px", cursor:"pointer",
                   }}
@@ -925,7 +925,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                   <Trash2 style={{width:"14px",height:"14px"}} />
                   Delete member…
                 </button>
-                <p style={{fontSize:"11px",color:"#78716c",margin:"8px 0 0",textAlign:"center"}}>
+                <p style={{fontSize:"11px",color:"var(--muted-body)",margin:"8px 0 0",textAlign:"center"}}>
                   Removes the account permanently after confirmation (cannot delete founder).
                 </p>
               </>
@@ -938,7 +938,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
       {deleteConfirmMember && (
         <div
           onClick={(e) => e.target === e.currentTarget && !deleteSubmitting && setDeleteConfirmMember(null)}
-          style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:60,display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}}
+          style={{position:"fixed",inset:0,background:"rgba(36,26,21,0.4)",zIndex:60,display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}}
         >
           <div
             role="dialog"
@@ -946,16 +946,16 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
             aria-labelledby="member-delete-title"
             style={{background:"white",borderRadius:"16px",padding:"24px",width:"100%",maxWidth:"420px",display:"flex",flexDirection:"column",gap:"16px",boxShadow:"0 24px 64px rgba(0,0,0,0.18)"}}
           >
-            <h3 id="member-delete-title" style={{fontSize:"17px",fontWeight:800,color:"#1c1917",margin:0}}>
+            <h3 id="member-delete-title" style={{fontSize:"17px",fontWeight:800,color:"var(--ink)",margin:0}}>
               Delete member?
             </h3>
-            <p style={{fontSize:"14px",color:"#57534e",margin:0,lineHeight:1.55}}>
+            <p style={{fontSize:"14px",color:"var(--muted-body)",margin:0,lineHeight:1.55}}>
               This permanently deletes{" "}
               <strong>{formatDisplayName(deleteConfirmMember)}</strong>
               {" "}({deleteConfirmMember.email}) — profile, sessions, Msg Vault participation, trust units, and related data. This cannot be undone.
             </p>
             {deleteError ? (
-              <p role="alert" style={{ fontSize: 13, color: "#b91c1c", margin: 0, lineHeight: 1.45 }}>
+              <p role="alert" style={{ fontSize: 13, color: "var(--error-ink)", margin: 0, lineHeight: 1.45 }}>
                 {deleteError}
               </p>
             ) : null}
@@ -966,8 +966,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 onClick={() => setDeleteConfirmMember(null)}
                 style={{
                   padding:"10px 18px",borderRadius:"10px",
-                  border:"1px solid #e7e5e4",background:"white",
-                  fontSize:"13px",fontWeight:700,cursor:"pointer",color:"#78716c",
+                  border:"1px solid var(--border-subtle)",background:"white",
+                  fontSize:"13px",fontWeight:700,cursor:"pointer",color:"var(--muted-body)",
                 }}
               >
                 Cancel
@@ -978,8 +978,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 onClick={handleConfirmMemberDelete}
                 style={{
                   padding:"10px 18px",borderRadius:"10px",
-                  border:"1px solid #fecaca",background:"#fef2f2",
-                  fontSize:"13px",fontWeight:700,cursor:"pointer",color:"#991b1b",
+                  border:"1px solid var(--error)",background:"var(--error-bg)",
+                  fontSize:"13px",fontWeight:700,cursor:"pointer",color:"var(--error-ink)",
                   display:"flex",alignItems:"center",gap:"6px",
                   opacity: deleteSubmitting ? 0.7 : 1,
                 }}
@@ -996,21 +996,21 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
       {linkingMember && (
         <div
           onClick={(e) => e.target === e.currentTarget && (setLinkingMember(null), setLinkParentId(""))}
-          style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}}
+          style={{position:"fixed",inset:0,background:"rgba(36,26,21,0.4)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",padding:"16px"}}
         >
           <div style={{background:"white",borderRadius:"16px",padding:"24px",width:"100%",maxWidth:"400px",display:"flex",flexDirection:"column",gap:"16px"}}>
             <div>
-              <h3 style={{fontSize:"15px",fontWeight:800,color:"#1c1917",margin:0}}>Link tree parent</h3>
-              <p style={{fontSize:"13px",color:"#78716c",margin:"4px 0 0"}}>
+              <h3 style={{fontSize:"15px",fontWeight:800,color:"var(--ink)",margin:0}}>Link tree parent</h3>
+              <p style={{fontSize:"13px",color:"var(--muted-body)",margin:"4px 0 0"}}>
                 Set who invited <strong>{linkingMember.firstName} {linkingMember.lastName}</strong> into the tree.
               </p>
             </div>
             <div>
-              <label style={{fontSize:"12px",fontWeight:700,color:"#78716c",display:"block",marginBottom:"6px"}}>INVITED BY</label>
+              <label style={{fontSize:"12px",fontWeight:700,color:"var(--muted-body)",display:"block",marginBottom:"6px"}}>INVITED BY</label>
               <select
                 value={linkParentId}
                 onChange={(e) => setLinkParentId(e.target.value)}
-                style={{width:"100%",padding:"9px 12px",borderRadius:"8px",border:"1px solid #e7e5e4",fontSize:"14px",background:"white",color:"#1c1917"}}
+                style={{width:"100%",padding:"9px 12px",borderRadius:"8px",border:"1px solid var(--border-subtle)",fontSize:"14px",background:"white",color:"var(--ink)"}}
               >
                 <option value="">— select a member —</option>
                 {members
@@ -1025,14 +1025,14 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
             <div style={{display:"flex",gap:"8px",justifyContent:"flex-end"}}>
               <button
                 onClick={() => { setLinkingMember(null); setLinkParentId(""); }}
-                style={{padding:"8px 16px",borderRadius:"8px",border:"1px solid #e7e5e4",background:"white",fontSize:"13px",fontWeight:700,cursor:"pointer",color:"#78716c"}}
+                style={{padding:"8px 16px",borderRadius:"8px",border:"1px solid var(--border-subtle)",background:"white",fontSize:"13px",fontWeight:700,cursor:"pointer",color:"var(--muted-body)"}}
               >
                 Cancel
               </button>
               <button
                 disabled={!linkParentId || linkSaving}
                 onClick={handleLinkParent}
-                style={{padding:"8px 16px",borderRadius:"8px",border:"none",background:"#0f1729",color:"white",fontSize:"13px",fontWeight:700,cursor:linkParentId ? "pointer" : "not-allowed",opacity:linkParentId ? 1 : 0.5}}
+                style={{padding:"8px 16px",borderRadius:"8px",border:"none",background:"var(--accent)",color:"white",fontSize:"13px",fontWeight:700,cursor:linkParentId ? "pointer" : "not-allowed",opacity:linkParentId ? 1 : 0.5}}
               >
                 {linkSaving ? "Saving…" : "Save link"}
               </button>
@@ -1045,12 +1045,12 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
       {messagingMember && (
         <div
           onClick={(e) => e.target === e.currentTarget && (setMessagingMember(null), setMessageBody(""), setMessageSent(false))}
-          style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center"}}
+          style={{position:"fixed",inset:0,background:"rgba(36,26,21,0.4)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center"}}
         >
           <div style={{position:"relative",background:"white",maxWidth:"440px",width:"90vw",borderRadius:"18px",overflow:"hidden",boxShadow:"0 24px 64px rgba(0,0,0,0.18)"}}>
             {/* Header */}
-            <div style={{background:"#1a1a2e",padding:"18px 24px",display:"flex",alignItems:"center",gap:"10px"}}>
-              <Mail style={{width:15,height:15,color:"#93c5fd"}} />
+            <div style={{background:"var(--ink)",padding:"18px 24px",display:"flex",alignItems:"center",gap:"10px"}}>
+              <Mail style={{width:15,height:15,color:"var(--gold)"}} />
               <span style={{fontSize:"13px",fontWeight:700,color:"white"}}>
                 Private message to {messagingMember.firstName} {messagingMember.lastName}
               </span>
@@ -1063,15 +1063,15 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
             <div style={{padding:"24px"}}>
               {messageSent ? (
                 <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"10px",padding:"12px 0"}}>
-                  <CheckCircle style={{width:36,height:36,color:"#16a34a"}} />
-                  <p style={{fontWeight:700,color:"#1c1917",fontSize:"15px",margin:0}}>Message sent!</p>
-                  <p style={{fontSize:"13px",color:"#78716c",margin:0,textAlign:"center"}}>
+                  <CheckCircle style={{width:36,height:36,color:"var(--success)"}} />
+                  <p style={{fontWeight:700,color:"var(--ink)",fontSize:"15px",margin:0}}>Message sent!</p>
+                  <p style={{fontSize:"13px",color:"var(--muted-body)",margin:0,textAlign:"center"}}>
                     Delivered to {messagingMember.firstName}&apos;s Private Feed and inbox.
                   </p>
                 </div>
               ) : (
                 <>
-                  <p style={{fontSize:"13px",color:"#78716c",margin:"0 0 14px"}}>
+                  <p style={{fontSize:"13px",color:"var(--muted-body)",margin:"0 0 14px"}}>
                     This will appear in their <strong>Private Feed</strong> as a DM and trigger an <strong>email notification</strong>.
                   </p>
                   <textarea
@@ -1083,7 +1083,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                     autoFocus
                     style={{
                       width:"100%", padding:"10px 12px", borderRadius:"10px",
-                      border:"1px solid #e7e5e4", fontSize:"14px",
+                      border:"1px solid var(--border-subtle)", fontSize:"14px",
                       resize:"vertical", outline:"none", boxSizing:"border-box",
                       lineHeight:1.6,
                     }}
@@ -1091,7 +1091,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                   <div style={{marginTop:"14px",display:"flex",justifyContent:"flex-end",gap:"10px"}}>
                     <button
                       onClick={() => { setMessagingMember(null); setMessageBody(""); }}
-                      style={{padding:"9px 18px",borderRadius:"10px",background:"#f5f4f0",color:"#78716c",border:"none",fontSize:"13px",fontWeight:600,cursor:"pointer"}}
+                      style={{padding:"9px 18px",borderRadius:"10px",background:"var(--border-subtle)",color:"var(--muted-body)",border:"none",fontSize:"13px",fontWeight:600,cursor:"pointer"}}
                     >
                       Cancel
                     </button>
@@ -1099,7 +1099,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                       onClick={handleSendMessage}
                       disabled={messageSending || !messageBody.trim()}
                       style={{
-                        padding:"9px 20px",borderRadius:"10px",background:"#1a1a2e",color:"white",
+                        padding:"9px 20px",borderRadius:"10px",background:"var(--ink)",color:"white",
                         border:"none",fontSize:"13px",fontWeight:700,cursor:"pointer",
                         display:"flex",alignItems:"center",gap:"7px",
                         opacity: messageSending || !messageBody.trim() ? 0.5 : 1,
@@ -1120,23 +1120,23 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
       {selectedWaitlist && (
         <div
           onClick={(e) => e.target === e.currentTarget && setSelectedWaitlist(null)}
-          style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.45)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center"}}
+          style={{position:"fixed",inset:0,background:"rgba(36,26,21,0.4)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center"}}
         >
           <div style={{position:"relative",background:"white",maxWidth:"420px",width:"90vw",borderRadius:"18px",padding:"32px",boxShadow:"0 24px 64px rgba(0,0,0,0.18)"}}>
             <button
               onClick={() => setSelectedWaitlist(null)}
-              style={{position:"absolute",top:"16px",right:"20px",border:"none",background:"transparent",fontSize:"20px",color:"#a8a29e",cursor:"pointer"}}
+              style={{position:"absolute",top:"16px",right:"20px",border:"none",background:"transparent",fontSize:"20px",color:"var(--muted)",cursor:"pointer"}}
             >×</button>
 
-            <div style={{width:"48px",height:"48px",borderRadius:"50%",background:"linear-gradient(135deg,#f59e0b,#f43f5e)",display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:700}}>
+            <div style={{width:"48px",height:"48px",borderRadius:"50%",background:"linear-gradient(135deg,var(--urgent),var(--accent))",display:"flex",alignItems:"center",justifyContent:"center",color:"white",fontWeight:700}}>
               {initials(selectedWaitlist.firstName, selectedWaitlist.lastName)}
             </div>
-            <h2 style={{fontSize:"22px",fontWeight:800,color:"#1c1917",marginTop:"12px"}}>
+            <h2 style={{fontSize:"22px",fontWeight:800,color:"var(--ink)",marginTop:"12px"}}>
               {selectedWaitlist.firstName} {selectedWaitlist.lastName}
             </h2>
-            <p style={{fontSize:"14px",color:"#78716c",marginTop:"4px"}}>{selectedWaitlist.email}</p>
+            <p style={{fontSize:"14px",color:"var(--muted-body)",marginTop:"4px"}}>{selectedWaitlist.email}</p>
 
-            <div style={{height:"1px",background:"#f5f4f0",margin:"20px 0"}} />
+            <div style={{height:"1px",background:"var(--border-subtle)",margin:"20px 0"}} />
 
             <div style={{display:"flex",flexDirection:"column",gap:"12px"}}>
               <InfoRow label="Phone">{selectedWaitlist.phone ?? "Not provided"}</InfoRow>
@@ -1147,7 +1147,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
             <div style={{display:"flex", gap:"10px", marginTop:"24px"}}>
               <button
                 onClick={() => { window.location.href = `/invite?prefill=${encodeURIComponent(selectedWaitlist.email)}`; }}
-                style={{flex:1,height:"44px",background:"#0f1729",color:"white",fontWeight:700,borderRadius:"10px",fontSize:"14px",border:"none",cursor:"pointer"}}
+                style={{flex:1,height:"44px",background:"var(--accent)",color:"white",fontWeight:700,borderRadius:"10px",fontSize:"14px",border:"none",cursor:"pointer"}}
               >
                 Send Invite →
               </button>
@@ -1157,8 +1157,8 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 style={{
                   display:"flex", alignItems:"center", justifyContent:"center", gap:"6px",
                   height:"44px", padding:"0 16px",
-                  background:"#f5f5f4", color:"#78716c",
-                  border:"1px solid #e7e5e4", borderRadius:"10px",
+                  background:"var(--border-subtle)", color:"var(--muted-body)",
+                  border:"1px solid var(--border-subtle)", borderRadius:"10px",
                   fontSize:"14px", fontWeight:700, cursor:"pointer",
                 }}
               >

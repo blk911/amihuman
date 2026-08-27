@@ -29,7 +29,7 @@ function resolveVmbInviteEmailTransport(resendAvailable: boolean): "resend" | "s
   return resendAvailable ? "resend" : "stub";
 }
 
-const FROM = process.env.EMAIL_FROM ?? "AMIHUMAN.NET <noreply@AMIHUMAN.NET.app>";
+const FROM = process.env.EMAIL_FROM ?? "All My Gurls <noreply@AMIHUMAN.NET.app>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 /** Resend Node SDK returns `{ data, error }` and does not throw on HTTP/API failure — route handlers must treat `error` as failure. */
@@ -224,7 +224,7 @@ export async function sendInviteEmail(
 
         <!-- Header -->
         <tr><td style="background:#1a1a1a;padding:28px 40px;text-align:center;">
-          <span style="color:#ffffff;font-size:22px;font-weight:600;letter-spacing:-0.5px;">🌳 AMIHUMAN.NET</span>
+          <span style="color:#ffffff;font-size:22px;font-weight:600;letter-spacing:-0.5px;">🌳 All My Gurls</span>
         </td></tr>
 
         <!-- Body -->
@@ -273,7 +273,7 @@ export async function sendInviteEmail(
         <!-- Footer -->
         <tr><td style="padding:20px 40px;border-top:1px solid #f0f0f0;text-align:center;">
           <p style="margin:0;font-size:12px;color:#bbb;">
-            AMIHUMAN.NET &middot; Invite-only family network
+            All My Gurls &middot; Invite-only family network
           </p>
         </td></tr>
 
@@ -307,14 +307,14 @@ export async function sendPasswordResetEmail(
   const out = await resend.emails.send({
     from: FROM,
     to: email,
-    subject: `Reset your AMIHUMAN.NET password`,
+    subject: `Reset your All My Gurls password`,
     html: `
 <!DOCTYPE html>
 <html>
 <body style="font-family:-apple-system,sans-serif;background:#f5f4f0;margin:0;padding:40px 0;">
   <table width="480" cellpadding="0" cellspacing="0" style="margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e5e4e0;">
     <tr><td style="background:#1a1a1a;padding:28px 40px;text-align:center;">
-      <span style="color:#fff;font-size:22px;font-weight:600;">🌳 AMIHUMAN.NET</span>
+      <span style="color:#fff;font-size:22px;font-weight:600;">🌳 All My Gurls</span>
     </td></tr>
     <tr><td style="padding:40px;">
       <h1 style="margin:0 0 12px;font-size:20px;color:#1a1a1a;">Reset your password</h1>
@@ -334,7 +334,7 @@ export async function sendPasswordResetEmail(
       </div>
     </td></tr>
     <tr><td style="padding:20px 40px;border-top:1px solid #f0f0f0;text-align:center;">
-      <p style="margin:0;font-size:12px;color:#bbb;">AMIHUMAN.NET &middot; Private family network</p>
+      <p style="margin:0;font-size:12px;color:#bbb;">All My Gurls &middot; Private family network</p>
     </td></tr>
   </table>
 </body>
@@ -355,21 +355,21 @@ export async function sendAdminMessageEmail(
   const out = await resend.emails.send({
     from: FROM,
     to: recipient.email,
-    subject: `Private message from ${sender.firstName} ${sender.lastName} — AMIHUMAN.NET`,
+    subject: `Private message from ${sender.firstName} ${sender.lastName} — All My Gurls`,
     html: `
 <!DOCTYPE html>
 <html>
 <body style="font-family:-apple-system,sans-serif;background:#f5f4f0;margin:0;padding:40px 0;">
   <table width="480" cellpadding="0" cellspacing="0" style="margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e5e4e0;">
     <tr><td style="background:#1a1a2e;padding:28px 40px;text-align:center;">
-      <span style="color:#fff;font-size:22px;font-weight:600;">🌳 AMIHUMAN.NET</span>
+      <span style="color:#fff;font-size:22px;font-weight:600;">🌳 All My Gurls</span>
     </td></tr>
     <tr><td style="padding:40px;">
       <h1 style="margin:0 0 12px;font-size:20px;color:#1a1a1a;">
         You have a private message
       </h1>
       <p style="color:#666;font-size:15px;line-height:1.6;margin:0 0 28px;">
-        Hi ${recipient.firstName}, <strong>${sender.firstName} ${sender.lastName}</strong> sent you a private message on AMIHUMAN.NET. Log in to read it in your Private Feed.
+        Hi ${recipient.firstName}, <strong>${sender.firstName} ${sender.lastName}</strong> sent you a private message on All My Gurls. Log in to read it in your Private Feed.
       </p>
       <div style="text-align:center;margin:0 0 28px;">
         <a href="${inboxUrl}" style="display:inline-block;background:#1a1a2e;color:#fff;
@@ -384,7 +384,7 @@ export async function sendAdminMessageEmail(
       </div>
     </td></tr>
     <tr><td style="padding:20px 40px;border-top:1px solid #f0f0f0;text-align:center;">
-      <p style="margin:0;font-size:12px;color:#bbb;">AMIHUMAN.NET &middot; Private family network</p>
+      <p style="margin:0;font-size:12px;color:#bbb;">All My Gurls &middot; Private family network</p>
     </td></tr>
   </table>
 </body>
@@ -402,14 +402,14 @@ export async function sendWelcomeEmail(user: User): Promise<void> {
   const out = await resend.emails.send({
     from: FROM,
     to: user.email,
-    subject: `Welcome to AMIHUMAN.NET, ${user.firstName}!`,
+    subject: `Welcome to All My Gurls, ${user.firstName}!`,
     html: `
 <!DOCTYPE html>
 <html>
 <body style="font-family:-apple-system,sans-serif;background:#f5f4f0;margin:0;padding:40px 0;">
   <table width="480" cellpadding="0" cellspacing="0" style="margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e5e4e0;">
     <tr><td style="background:#1a1a1a;padding:28px 40px;text-align:center;">
-      <span style="color:#fff;font-size:22px;font-weight:600;">🌳 AMIHUMAN.NET</span>
+      <span style="color:#fff;font-size:22px;font-weight:600;">🌳 All My Gurls</span>
     </td></tr>
     <tr><td style="padding:40px;">
       <h1 style="margin:0 0 16px;font-size:20px;color:#1a1a1a;">

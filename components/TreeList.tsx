@@ -30,10 +30,10 @@ export type TreePrefsMap = Record<string, { muted: boolean; hidden: boolean }>;
 const PAGE = 5;
 
 const ACCOUNT_STATUS_STYLE: Record<string, { bg: string; color: string; label: string }> = {
-  active: { bg: "#dcfce7", color: "#166534", label: "Active" },
-  suspended: { bg: "#fef9c3", color: "#854d0e", label: "Suspended" },
-  archived: { bg: "#e2e8f0", color: "#475569", label: "Archived" },
-  blocked: { bg: "#fee2e2", color: "#991b1b", label: "Blocked" },
+  active: { bg: "var(--success-bg)", color: "var(--success-ink)", label: "Active" },
+  suspended: { bg: "var(--urgent-bg)", color: "var(--urgent-ink)", label: "Suspended" },
+  archived: { bg: "var(--border-subtle)", color: "var(--muted-body)", label: "Archived" },
+  blocked: { bg: "var(--error-bg)", color: "var(--error-ink)", label: "Blocked" },
 };
 
 // ── Member row ────────────────────────────────────────────────────────────────
@@ -75,14 +75,14 @@ function MemberCard({
             display: "flex",
             alignItems: "center",
             gap: "14px",
-            background: "white",
-            border: isYou ? "1px solid #f59e0b" : "1px solid #ece9e3",
+            background: "var(--surface-elevated)",
+            border: isYou ? "1px solid var(--accent)" : "1px solid var(--border-subtle)",
             borderRadius: "14px",
             padding: "12px 18px",
             textDecoration: "none",
             boxShadow: isYou
-              ? "0 0 0 3px rgba(245,158,11,0.08), 0 1px 4px rgba(0,0,0,0.05)"
-              : "0 1px 4px rgba(0,0,0,0.05)",
+              ? "0 0 0 3px rgba(194,68,122,0.1), 0 1px 4px rgba(36,26,21,0.06)"
+              : "0 1px 4px rgba(36,26,21,0.06)",
             transition: "box-shadow 0.15s, border-color 0.15s",
             minWidth: 0,
             flex: 1,
@@ -97,10 +97,10 @@ function MemberCard({
               flexShrink: 0,
               padding: "3px 8px",
               borderRadius: "6px",
-              background: depth === 0 ? "#fff7ed" : depth === 1 ? "#f0fdf4" : depth === 2 ? "#fef9f0" : "#f5f4f0",
-              color: depth === 0 ? "#92400e" : depth === 1 ? "#15803d" : depth === 2 ? "#92400e" : "#78716c",
+              background: depth === 0 ? "var(--urgent-bg)" : depth === 1 ? "var(--success-bg)" : depth === 2 ? "var(--urgent-bg)" : "var(--border-subtle)",
+              color: depth === 0 ? "var(--urgent-ink)" : depth === 1 ? "var(--success-ink)" : depth === 2 ? "var(--urgent-ink)" : "var(--muted-body)",
               border: `1px solid ${
-                depth === 0 ? "#fed7aa" : depth === 1 ? "#bbf7d0" : depth === 2 ? "#fed7aa" : "#e7e5e4"
+                depth === 0 ? "#E0B978" : depth === 1 ? "#B7CBA8" : depth === 2 ? "#E0B978" : "var(--border-subtle)"
               }`,
             }}
           >
@@ -114,23 +114,23 @@ function MemberCard({
               borderRadius: "50%",
               flexShrink: 0,
               overflow: "hidden",
-              background: "#e7e5e4",
+              background: "var(--border-subtle)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              border: "2px solid #f5f4f0",
+              border: "2px solid var(--border-subtle)",
             }}
           >
             {member.photoUrl ? (
               <img src={member.photoUrl} alt={member.firstName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
-              <span style={{ fontSize: "15px", fontWeight: 700, color: "#78716c" }}>{inits}</span>
+              <span style={{ fontSize: "15px", fontWeight: 700, color: "var(--muted-body)" }}>{inits}</span>
             )}
           </div>
 
           <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "7px", flexShrink: 0 }}>
-              <span style={{ fontSize: "15px", fontWeight: 700, color: "#1c1917", whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: "15px", fontWeight: 700, color: "var(--ink)", whiteSpace: "nowrap" }}>
                 {member.firstName} {member.lastName}
               </span>
               {isYou && (
@@ -138,7 +138,7 @@ function MemberCard({
                   style={{
                     fontSize: "10px",
                     fontWeight: 700,
-                    background: "#1c1917",
+                    background: "var(--ink)",
                     color: "white",
                     borderRadius: "999px",
                     padding: "2px 8px",
@@ -152,9 +152,9 @@ function MemberCard({
                   style={{
                     fontSize: "10px",
                     fontWeight: 700,
-                    background: "#fff7ed",
-                    color: "#92400e",
-                    border: "1px solid #fed7aa",
+                    background: "var(--urgent-bg)",
+                    color: "var(--urgent-ink)",
+                    border: "1px solid #E0B978",
                     borderRadius: "999px",
                     padding: "2px 8px",
                   }}
@@ -178,24 +178,24 @@ function MemberCard({
                 {acct.label}
               </span>
               {fRole && (
-                <span style={{ fontSize: "11px", color: "#78716c", whiteSpace: "nowrap" }}>
+                <span style={{ fontSize: "11px", color: "var(--muted-body)", whiteSpace: "nowrap" }}>
                   {FAMILY_ROLE_LABELS[fRole as FamilyRole] ?? fRole}
                 </span>
               )}
               {pref.muted && (
-                <span style={{ fontSize: "10px", fontWeight: 700, color: "#a16207", background: "#fef9c3", padding: "2px 6px", borderRadius: "6px" }}>
+                <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--urgent-ink)", background: "var(--urgent-bg)", padding: "2px 6px", borderRadius: "6px" }}>
                   Muted (you)
                 </span>
               )}
               {pref.hidden && (
-                <span style={{ fontSize: "10px", fontWeight: 700, color: "#475569", background: "#e2e8f0", padding: "2px 6px", borderRadius: "6px" }}>
+                <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--muted-body)", background: "var(--border-subtle)", padding: "2px 6px", borderRadius: "6px" }}>
                   Hidden (you)
                 </span>
               )}
             </div>
 
             {member.profile?.location && (
-              <span style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "#a8a29e", whiteSpace: "nowrap" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--muted)", whiteSpace: "nowrap" }}>
                 <MapPin style={{ width: 11, height: 11 }} />
                 {member.profile.location}
               </span>
@@ -205,7 +205,7 @@ function MemberCard({
               <span
                 style={{
                   fontSize: "12px",
-                  color: "#a8a29e",
+                  color: "var(--muted)",
                   overflow: "hidden",
                   textOverflow: "ellipsis",
                   whiteSpace: "nowrap",
@@ -218,7 +218,7 @@ function MemberCard({
             )}
           </div>
 
-          <span style={{ fontSize: "11px", color: "#d6d3d1", whiteSpace: "nowrap", flexShrink: 0 }}>Joined {joined}</span>
+          <span style={{ fontSize: "11px", color: "var(--border-muted)", whiteSpace: "nowrap", flexShrink: 0 }}>Joined {joined}</span>
         </Link>
 
         {!isYou && currentUserId && (
@@ -251,10 +251,10 @@ function MemberCard({
                 width: 36,
                 height: 32,
                 borderRadius: "8px",
-                border: pref.muted ? "1px solid #ca8a04" : "1px solid #e7e5e4",
-                background: pref.muted ? "#fef9c3" : "#fafaf9",
+                border: pref.muted ? "1px solid var(--urgent)" : "1px solid var(--border-subtle)",
+                background: pref.muted ? "var(--urgent-bg)" : "var(--surface)",
                 cursor: "pointer",
-                color: pref.muted ? "#854d0e" : "#78716c",
+                color: pref.muted ? "var(--urgent-ink)" : "var(--muted-body)",
               }}
             >
               {pref.muted ? <VolumeX style={{ width: 16, height: 16 }} /> : <Volume2 style={{ width: 16, height: 16 }} />}
@@ -277,10 +277,10 @@ function MemberCard({
                 width: 36,
                 height: 32,
                 borderRadius: "8px",
-                border: pref.hidden ? "1px solid #64748b" : "1px solid #e7e5e4",
-                background: pref.hidden ? "#e2e8f0" : "#fafaf9",
+                border: pref.hidden ? "1px solid var(--muted)" : "1px solid var(--border-subtle)",
+                background: pref.hidden ? "var(--border-subtle)" : "var(--surface)",
                 cursor: "pointer",
-                color: pref.hidden ? "#334155" : "#78716c",
+                color: pref.hidden ? "var(--muted-body)" : "var(--muted-body)",
               }}
             >
               {pref.hidden ? <Eye style={{ width: 16, height: 16 }} /> : <EyeOff style={{ width: 16, height: 16 }} />}
@@ -312,13 +312,13 @@ function LevelDivider({ depth, indent }: { depth: number; indent: number }) {
           fontSize: isFounder ? "18px" : "11px",
           fontWeight: isFounder ? 600 : 700,
           letterSpacing: isFounder ? "-0.2px" : "0.8px",
-          color: isFounder ? "#1c1917" : depth === 1 ? "#15803d" : depth === 2 ? "#92400e" : "#78716c",
+          color: isFounder ? "var(--ink)" : depth === 1 ? "var(--success-ink)" : depth === 2 ? "var(--urgent-ink)" : "var(--muted-body)",
           textTransform: isFounder ? "none" : "uppercase",
         }}
       >
         {isFounder ? "My Family" : `Level ${depth}`}
       </span>
-      <div style={{ flex: 1, height: 1, background: "#f0ede8" }} />
+      <div style={{ flex: 1, height: 1, background: "var(--border-subtle)" }} />
     </div>
   );
 }
@@ -366,7 +366,7 @@ export function TreeList({
   return (
     <div>
       {privacyNote === "full" && (
-        <p style={{ fontSize: "12px", color: "#78716c", marginBottom: "14px", lineHeight: 1.55 }}>
+        <p style={{ fontSize: "12px", color: "var(--muted-body)", marginBottom: "14px", lineHeight: 1.55 }}>
           <strong>Your view only:</strong> Mute and hide change how <em>you</em> see people on this tree. They do{" "}
           <strong>not</strong> change anyone&apos;s account, passwords, or invitations, and each member has their own
           settings for their tree. <strong>Site-wide</strong> suspend / archive / block is only in{" "}
@@ -374,7 +374,7 @@ export function TreeList({
         </p>
       )}
       {privacyNote === "short" && (
-        <p style={{ fontSize: "11px", color: "#a8a29e", marginBottom: "10px", lineHeight: 1.45 }}>
+        <p style={{ fontSize: "11px", color: "var(--muted)", marginBottom: "10px", lineHeight: 1.45 }}>
           Mute/hide: <strong>your</strong> tree only — not site-wide. Admin controls account-wide access.
         </p>
       )}
@@ -398,15 +398,15 @@ export function TreeList({
             width: "100%",
             padding: "10px",
             background: "none",
-            border: "1px solid #e7e5e4",
+            border: "1px solid var(--border-subtle)",
             borderRadius: "12px",
             cursor: "pointer",
             fontSize: "13px",
             fontWeight: 500,
-            color: "#78716c",
+            color: "var(--muted-body)",
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = "#fafaf9";
+            e.currentTarget.style.background = "var(--surface)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = "none";
