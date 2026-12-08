@@ -11,7 +11,7 @@ import {
   routeInviteByIntent,
 } from "@/lib/aihsafe/invites/routeByIntent";
 import { INVITE_INTENTS, INVITEE_AGE_BRACKETS } from "@/types/aihsafe/invite-intent";
-import { sendInviteEmail } from "@/lib/email";
+import { sendInviteEmail, EmailApiKeyMissingError, EmailSendRejectedError } from "@/lib/email";
 import { prisma } from "@/lib/db/prisma";
 import { enrichInvitesWithRegisteredAccounts, listSentInvitesForSender } from "@/lib/invite/sentForSender";
 import { Prisma } from "@prisma/client";
@@ -149,18 +149,33 @@ export async function POST(req: NextRequest) {
       await sendInviteEmail(invite, user);
     } catch (mailErr) {
       console.error("[invite/send-email]", mailErr);
+      let errorMessage: string;
+      if (mailErr instanceof EmailApiKeyMissingError) {
+        errorMessage =
+          "Invite saved but email could not be sent: RESEND_API_KEY is not configured. " +
+          "Set it in Vercel environment variables (must be enabled for Preview deployments too). " +
+          "You can still copy the invite link manually.";
+      } else if (mailErr instanceof EmailSendRejectedError) {
+        errorMessage =
+          `Invite saved but Resend rejected the email: ${mailErr.message.replace(/^Resend rejected the send: /, "")}. ` +
+          "This may indicate an unverified sender domain in Resend (verify amihuman.net DNS records). " +
+          "You can still copy the invite link manually.";
+      } else {
+        errorMessage =
+          "Invite saved but the email could not be sent. Check RESEND_API_KEY and EMAIL_FROM configuration, or try again shortly. " +
+          "You can still copy the invite link manually.";
+      }
       return NextResponse.json(
         {
-          error:
-            "Invite was saved but the email could not be sent. Check RESEND / EMAIL configuration, or try again shortly.",
+          error: errorMessage,
           inviteId: invite.id,
           recipientEmail: invite.recipientEmail,
           status: invite.status,
-        relationship: invite.relationship,
-        inviteIntent: invite.inviteIntent,
-        createdAt: invite.createdAt.toISOString(),
-      },
-      { status: 502, headers: { "x-request-id": requestId } },
+          relationship: invite.relationship,
+          inviteIntent: invite.inviteIntent,
+          createdAt: invite.createdAt.toISOString(),
+        },
+        { status: 502, headers: { "x-request-id": requestId } },
       );
     }
 

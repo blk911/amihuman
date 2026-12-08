@@ -4,6 +4,24 @@
 import { Resend } from "resend";
 import type { User, Invite } from "@prisma/client";
 
+// Error classes to distinguish failure modes
+export class EmailApiKeyMissingError extends Error {
+  constructor() {
+    super(
+      "Email service unavailable: RESEND_API_KEY is not configured. " +
+      "Set it in Vercel environment variables (must be enabled for Preview deployments too)."
+    );
+    this.name = "EmailApiKeyMissingError";
+  }
+}
+
+export class EmailSendRejectedError extends Error {
+  constructor(resendMessage: string) {
+    super(`Resend rejected the send: ${resendMessage}`);
+    this.name = "EmailSendRejectedError";
+  }
+}
+
 // Lazy — never instantiated at build/import time, only when actually sending
 function getResend() {
   const key = process.env.RESEND_API_KEY;
@@ -23,18 +41,23 @@ function resolveVmbInviteEmailTransport(resendAvailable: boolean): "resend" | "s
   if (mode === "off" || mode === "disabled") return "off";
   if (mode === "stub" || mode === "log" || mode === "test") return "stub";
   if (mode === "send" || mode === "resend") {
-    if (!resendAvailable) throw new Error("VMB invite email transport is set to send, but RESEND_API_KEY is not configured.");
+    if (!resendAvailable) throw new EmailApiKeyMissingError();
     return "resend";
   }
   return resendAvailable ? "resend" : "stub";
 }
 
-const FROM = process.env.EMAIL_FROM ?? "AMIHUMAN.NET <noreply@AMIHUMAN.NET.app>";
+const FROM = process.env.EMAIL_FROM ?? "AMIHUMAN.NET <noreply@amihuman.net>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
-/** Resend Node SDK returns `{ data, error }` and does not throw on HTTP/API failure — route handlers must treat `error` as failure. */
+/**
+ * Resend Node SDK returns `{ data, error }` and does not throw on HTTP/API failure.
+ * Route handlers must treat `error` as failure.
+ * This helper surfaces Resend's error text so admins can diagnose issues
+ * like unverified domains or invalid recipients.
+ */
 function assertResendOk(
-  result: { error?: { message?: string; name?: string } | null },
+  result: { error?: { message?: string; name?: string; statusCode?: number } | null },
   context: string,
 ): void {
   if (!result.error) return;
@@ -42,8 +65,20 @@ function assertResendOk(
   const msg =
     typeof result.error.message === "string" && result.error.message.length > 0
       ? result.error.message
-      : "Email provider rejected the send";
-  throw new Error(msg);
+      : "Email provider rejected the send (no details available)";
+  throw new EmailSendRejectedError(msg);
+}
+
+/**
+ * Check if Resend API key is available and throw a clear error if not.
+ * Call this at the start of any email function that requires sending.
+ */
+function requireResendApiKey(): Resend {
+  const resend = getResend();
+  if (!resend) {
+    throw new EmailApiKeyMissingError();
+  }
+  return resend;
 }
 
 function escapeEmailHtml(value: string): string {
@@ -80,7 +115,7 @@ export async function sendVmbOfferInviteEmail(input: {
     console.log(`[email:stub] secure invite url -> ${input.recipientUrl}`);
     return { status: "stubbed", transport };
   }
-  if (!resend) throw new Error("VMB invite email transport unavailable.");
+  if (!resend) throw new EmailApiKeyMissingError();
   const recipientName = escapeEmailHtml(input.recipientName);
   const salonName = escapeEmailHtml(input.salonName);
   const providerName = escapeEmailHtml(input.providerName?.trim() || input.salonName);
@@ -157,7 +192,7 @@ export async function sendVmbBookingConfirmationEmail(input: {
     console.log(`[email:stub] ${input.requestedSlot} · ${input.serviceLine}`);
     return { status: "stubbed", transport };
   }
-  if (!resend) throw new Error("VMB invite email transport unavailable.");
+  if (!resend) throw new EmailApiKeyMissingError();
   const recipientName = escapeEmailHtml(input.recipientName);
   const salonName = escapeEmailHtml(input.salonName);
   const providerName = escapeEmailHtml(input.providerName?.trim() || input.salonName);
@@ -283,11 +318,7 @@ export async function sendInviteEmail(
 </body>
 </html>`;
 
-  const resend = getResend();
-  if (!resend) {
-    console.error(`[email:MISSING_API_KEY] invite → ${invite.recipientEmail} — RESEND_API_KEY not set or is "re_skip"`);
-    throw new Error("Email service unavailable: RESEND_API_KEY is not configured. Set it in Vercel environment variables.");
-  }
+  const resend = requireResendApiKey();
   const out = await resend.emails.send({
     from: FROM,
     to: invite.recipientEmail,
@@ -305,8 +336,7 @@ export async function sendPasswordResetEmail(
 ): Promise<void> {
   const resetUrl = `${APP_URL}/reset-password?token=${token}`;
 
-  const resend = getResend();
-  if (!resend) { console.log(`[email:skip] password-reset → ${email}`); return; }
+  const resend = requireResendApiKey();
   const out = await resend.emails.send({
     from: FROM,
     to: email,
@@ -335,7 +365,7 @@ export async function sendPasswordResetEmail(
           🔒 If you didn't request this, you can safely ignore this email. Your password won't change.
         </p>
       </div>
-    </td></tr>
+    </tr>
     <tr><td style="padding:20px 40px;border-top:1px solid #f0f0f0;text-align:center;">
       <p style="margin:0;font-size:12px;color:#bbb;">AMIHUMAN.NET &middot; Private family network</p>
     </td></tr>
@@ -353,8 +383,7 @@ export async function sendAdminMessageEmail(
 ): Promise<void> {
   const inboxUrl = `${APP_URL}/family-vault/private`;
 
-  const resend = getResend();
-  if (!resend) { console.log(`[email:skip] admin-msg → ${recipient.email}`); return; }
+  const resend = requireResendApiKey();
   const out = await resend.emails.send({
     from: FROM,
     to: recipient.email,
@@ -400,8 +429,7 @@ export async function sendAdminMessageEmail(
 export async function sendWelcomeEmail(user: User): Promise<void> {
   const loginUrl = `${APP_URL}/login`;
 
-  const resend = getResend();
-  if (!resend) { console.log(`[email:skip] welcome → ${user.email}`); return; }
+  const resend = requireResendApiKey();
   const out = await resend.emails.send({
     from: FROM,
     to: user.email,

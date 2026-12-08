@@ -240,7 +240,73 @@ export function TrustUnitVisualization({ trustUnits, currentUserId, onInviteClic
         </p>
       </div>
 
-      {/* Trust units grid */}
+      {/* Trust units grid or empty state */}
+      {trustUnitCount === 0 ? (
+        <div
+          style={{
+            padding: "24px",
+            background: colors.brand.violet[50],
+            borderRadius: radii.xl,
+            border: `1px dashed ${colors.brand.violet[300]}`,
+            textAlign: "center",
+          }}
+        >
+          <div
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: radii.full,
+              background: gradients.brand,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 12px",
+            }}
+          >
+            <Plus style={{ width: 24, height: 24, color: colors.text.inverse }} />
+          </div>
+          <h4
+            style={{
+              margin: "0 0 8px",
+              fontSize: typography.fontSize.base,
+              fontWeight: typography.fontWeight.bold,
+              color: colors.text.primary,
+            }}
+          >
+            Start building your trust units
+          </h4>
+          <p
+            style={{
+              margin: "0 0 16px",
+              fontSize: typography.fontSize.sm,
+              color: colors.text.secondary,
+              lineHeight: 1.5,
+              maxWidth: "320px",
+              marginLeft: "auto",
+              marginRight: "auto",
+            }}
+          >
+            Invite people you know in real life. When three of you vouch for each other, you form a trust unit — a triad.
+          </p>
+          <button
+            type="button"
+            onClick={onInviteClick}
+            style={{
+              padding: "10px 20px",
+              background: gradients.brand,
+              border: "none",
+              borderRadius: radii.lg,
+              color: colors.text.inverse,
+              fontSize: typography.fontSize.sm,
+              fontWeight: typography.fontWeight.bold,
+              cursor: "pointer",
+              boxShadow: shadows.brand,
+            }}
+          >
+            Send your first invite →
+          </button>
+        </div>
+      ) : (
       <div
         style={{
           display: "flex",
@@ -273,9 +339,10 @@ export function TrustUnitVisualization({ trustUnits, currentUserId, onInviteClic
           <EmptyTriadSlot key={`empty-${i}`} onClick={onInviteClick} />
         ))}
       </div>
+      )}
 
-      {/* Invite CTA if not doxed */}
-      {!isDoxed && (
+      {/* Invite CTA if not doxed and has some trust units */}
+      {!isDoxed && trustUnitCount > 0 && (
         <button
           type="button"
           onClick={onInviteClick}

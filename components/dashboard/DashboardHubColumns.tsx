@@ -97,6 +97,12 @@ export function DashboardHubColumns({
     setTab("pvt-feeds");
   }, [setTab]);
 
+  const handleInviteClick = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.location.href = "/invite";
+    }
+  }, []);
+
   return (
     <DashboardPrivateThreadsProvider
       currentUserId={currentUserId}
@@ -105,6 +111,19 @@ export function DashboardHubColumns({
     >
       <HubGrid>
         <HubGridMainColumn>
+          {/* Trust status and visualization */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px", marginBottom: "16px" }}>
+            <ValidationStatusIndicator
+              trustUnitCount={trustUnits.length}
+              networkSize={totalMembers}
+            />
+            <TrustUnitVisualization
+              trustUnits={trustUnits}
+              currentUserId={currentUserId}
+              onInviteClick={handleInviteClick}
+            />
+          </div>
+
           <DashboardTrustUnitGate
             initialRequests={initialRequests}
             currentUserId={currentUserId}
