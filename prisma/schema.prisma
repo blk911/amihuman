@@ -74,6 +74,12 @@ model User {
   /// Auto sign-out after true inactivity while logged in (minutes). Allowed: 3 / 5 / 10 only.
   idleTimeoutMinutes Int @default(5)
 
+  /// Demo network flag — demo records can be bulk-deleted without touching real users
+  isDemo Boolean @default(false) @map("is_demo")
+
+  /// Founder flag — displayed as "Founder" on ledger instead of "invited by [admin]"
+  isFounder Boolean @default(false) @map("is_founder")
+
   studiosOwned Studio[]
   studioBuilderDrafts StudioBuilderDraft[]
 
@@ -475,6 +481,9 @@ model Invite {
   acceptedAt     DateTime?
   createdAt      DateTime     @default(now())
 
+  /// Demo network flag — demo invites can be bulk-deleted without touching real invites
+  isDemo         Boolean      @default(false) @map("is_demo")
+
   trustUnitPendingSlots TrustUnitRequestPendingInvite[]
 
   @@map("invites")
@@ -514,6 +523,9 @@ model TrustUnit {
   status    TrustUnitStatus   @default(ACTIVE)
   createdAt DateTime          @default(now())
   members   TrustUnitMember[]
+
+  /// Demo network flag — demo trust units can be bulk-deleted
+  isDemo    Boolean           @default(false) @map("is_demo")
 
   // AIH Safe — back-relations (added by Agent 3 / Agent 19)
   aihMeta          AihTrustUnitMeta?

@@ -3,10 +3,11 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import {
-  Plus, Image as ImageIcon, Users, ChevronDown,
+  Plus, Image as ImageIcon, Users, ChevronDown, Camera,
 } from "lucide-react";
 import { PostCard } from "@/components/PostCard";
 import { formatDisplayInitials } from "@/lib/user/display-name";
+import { colors, radii, shadows, typography, transitions } from "@/lib/design/tokens";
 import { displayRecipientsFromVisibility } from "@/lib/posts/displayRecipients";
 import { checkBrowserPostMediaFile } from "@/lib/media/image-sniff";
 import {
@@ -340,8 +341,8 @@ export default function ProfilePage() {
                   onClick={() => setVisibilityOpen((v) => !v)}
                   style={{
                     display: "flex", alignItems: "center", gap: "6px",
-                    fontSize: "12px", fontWeight: 500,
-                    color: selectedMembers.length > 0 ? "#e96c50" : "#78716c",
+                    fontSize: typography.fontSize.xs, fontWeight: typography.fontWeight.medium,
+                    color: selectedMembers.length > 0 ? colors.brand.violet[700] : colors.text.tertiary,
                     background: "none", border: "none", cursor: "pointer", padding: "2px 0",
                   }}
                 >
@@ -366,7 +367,7 @@ export default function ProfilePage() {
                     </p>
                     {trustUnits.length > 0 && (
                       <div style={{borderBottom:"1px solid #e7e5e4",paddingBottom:"8px",marginBottom:"8px"}}>
-                        <p style={{fontSize:"11px",fontWeight:700,color:"#7c3aed",marginBottom:"6px",textTransform:"uppercase",letterSpacing:"0.04em"}}>
+                        <p style={{fontSize:typography.fontSize.xs,fontWeight:typography.fontWeight.bold,color:colors.brand.violet[700],marginBottom:"6px",textTransform:"uppercase",letterSpacing:typography.letterSpacing.wider}}>
                           Trust Units
                         </p>
                         {trustUnits.map((unit) => {

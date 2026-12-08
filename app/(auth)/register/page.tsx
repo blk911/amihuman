@@ -4,9 +4,28 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { TreePine, Eye, EyeOff, Upload } from "lucide-react";
+import { Shield, Eye, EyeOff, Upload, ArrowLeft, Camera } from "lucide-react";
 
-// ── inner component that uses useSearchParams ──────────────────────────────────
+const inputStyle: React.CSSProperties = {
+  width: "100%",
+  boxSizing: "border-box",
+  height: "46px",
+  padding: "0 14px",
+  border: "1.5px solid #e7e5e4",
+  borderRadius: "10px",
+  fontSize: "15px",
+  outline: "none",
+  transition: "border-color 0.15s",
+};
+
+const labelStyle: React.CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 700,
+  color: "#57534e",
+  display: "block",
+  marginBottom: "6px",
+};
+
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -56,9 +75,7 @@ function RegisterForm() {
 
     if (!photoFile) {
       setLoading(false);
-      setError(
-        "A current selfie is required — add a photo now to complete registration. Invites and your profile use this picture so people know it’s you.",
-      );
+      setError("A selfie is required — add a photo to complete registration.");
       return;
     }
 
@@ -71,15 +88,13 @@ function RegisterForm() {
       setLoading(false);
       setError(
         minorInvite
-          ? "Date of birth is required for this family invite so we can apply the right Boundaries."
-          : "Date of birth is required for this family invite so we can confirm you are 18 or older.",
+          ? "Date of birth is required for this invite."
+          : "Date of birth is required for this invite.",
       );
       return;
     }
 
     try {
-      // 1. Register account
-
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -92,7 +107,6 @@ function RegisterForm() {
         return;
       }
 
-      // 2. Upload photo if provided
       if (photoFile) {
         const fd = new FormData();
         fd.append("photo", photoFile);
@@ -111,117 +125,174 @@ function RegisterForm() {
     setForm((f) => ({ ...f, [field]: e.target.value }));
 
   return (
-    <div style={{ padding:"36px 40px" }} className="space-y-6">
+    <div style={{ padding: "32px 36px" }}>
       {/* Back */}
       <button
         type="button"
         onClick={() => router.push("/")}
-        style={{ display:"flex", alignItems:"center", gap:"6px", background:"none", border:"none", cursor:"pointer", fontSize:"13px", fontWeight:700, color:"#6b7280", padding:0, marginBottom:"4px" }}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          background: "none",
+          border: "none",
+          cursor: "pointer",
+          fontSize: "13px",
+          fontWeight: 600,
+          color: "#78716c",
+          padding: 0,
+          marginBottom: "24px",
+        }}
       >
-        ← Back
+        <ArrowLeft style={{ width: 14, height: 14 }} />
+        Back
       </button>
 
       {/* Header */}
-      <div className="text-center space-y-1">
-        <div className="flex items-center justify-center gap-2 mb-3">
-          <TreePine className="w-6 h-6 text-stone-800" />
+      <div style={{ textAlign: "center", marginBottom: "24px" }}>
+        <div
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: "16px",
+            background: "linear-gradient(135deg, #7c3aed, #c026d3)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            margin: "0 auto 16px",
+          }}
+        >
+          <Shield style={{ width: 26, height: 26, color: "white" }} />
         </div>
-        <h1 className="text-2xl font-bold text-stone-900 tracking-tight">
-          {inviteToken ? "Join the family tree" : "Start your family tree"}
+        <h1 style={{ fontSize: "24px", fontWeight: 800, color: "#1c1917", margin: "0 0 6px" }}>
+          {inviteToken ? "Join the network" : "Create your account"}
         </h1>
-        <p className="text-sm text-stone-500">
+        <p style={{ fontSize: "14px", color: "#78716c", margin: 0, lineHeight: 1.5 }}>
           {inviteToken
             ? minorInvite
-              ? "Create your account to complete your invitation. Children and teens join with Boundaries on by default."
+              ? "Complete your invitation to join."
               : adultChildInvite
-                ? "Create your account to join as an adult family member — no child Boundaries."
-                : "Create your account to complete your invitation"
+                ? "Join as an adult family member."
+                : "Complete your invitation"
             : "You'll be the founding member"}
         </p>
       </div>
 
-      {error && <div className="alert-error">{error}</div>}
+      {error && (
+        <div
+          style={{
+            background: "#fef2f2",
+            borderLeft: "4px solid #dc2626",
+            borderRadius: "10px",
+            padding: "12px 14px",
+            fontSize: "13px",
+            color: "#991b1b",
+            marginBottom: "20px",
+            lineHeight: 1.5,
+          }}
+        >
+          {error}
+        </div>
+      )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
         {/* Photo upload */}
-        <div className="flex flex-col items-center gap-3">
-          <div className="relative">
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+          <div style={{ position: "relative" }}>
             <div
-              className={`w-20 h-20 rounded-full overflow-hidden bg-stone-100 flex items-center justify-center ring-2 ${
-                photoFile ? "ring-stone-200 border-0" : "ring-red-500 ring-offset-2 ring-offset-white"
-              }`}
+              style={{
+                width: 88,
+                height: 88,
+                borderRadius: "50%",
+                overflow: "hidden",
+                background: photoFile ? "transparent" : "#faf5ff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: photoFile ? "3px solid #7c3aed" : "3px dashed #c4b5fd",
+              }}
             >
               {photoPreview ? (
-                <img src={photoPreview} alt="Preview" className="w-full h-full object-cover" />
+                <img src={photoPreview} alt="Preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               ) : (
-                <span className="text-3xl text-stone-300">👤</span>
+                <Camera style={{ width: 32, height: 32, color: "#a78bfa" }} />
               )}
             </div>
             <label
               htmlFor="photo-upload"
-              className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-stone-900 text-white
-                         flex items-center justify-center cursor-pointer hover:bg-stone-700 transition-colors"
+              style={{
+                position: "absolute",
+                bottom: -4,
+                right: -4,
+                width: 28,
+                height: 28,
+                borderRadius: "50%",
+                background: "#7c3aed",
+                color: "white",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                boxShadow: "0 2px 6px rgba(124,58,237,0.3)",
+              }}
             >
-              <Upload className="w-3.5 h-3.5" />
+              <Upload style={{ width: 14, height: 14 }} />
             </label>
             <input
               id="photo-upload"
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handlePhotoChange}
-              className="hidden"
+              style={{ display: "none" }}
             />
           </div>
-          {photoFile ? (
-            <p className="text-xs font-semibold text-center text-emerald-700 max-w-xs">
-              Photo added — you can finish creating your account.
-            </p>
-          ) : (
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-red-600 text-center max-w-xs leading-snug">
-              Required — submit a current selfie to complete registration. Use a clear, recent photo of your face (this
-              is how your family will recognize you).
-            </p>
-          )}
-          <p className="text-xs text-stone-500 text-center">
-            {inviteToken
-              ? "This same photo is used when you send invites."
-              : "You’ll use this photo when you invite family to join."}
+          <div
+            style={{
+              fontSize: "12px",
+              fontWeight: 700,
+              color: photoFile ? "#16a34a" : "#dc2626",
+              textAlign: "center",
+            }}
+          >
+            {photoFile ? "✓ Photo added" : "Required — add a selfie"}
+          </div>
+          <p style={{ fontSize: "12px", color: "#78716c", textAlign: "center", margin: 0 }}>
+            This photo is used for identity verification.
           </p>
         </div>
 
         {/* Name row */}
-        <div className="grid grid-cols-2 gap-3">
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
           <div>
-            <label className="field-label">First name</label>
+            <label style={labelStyle}>First name</label>
             <input
-              className="field-input"
               type="text"
               placeholder="Jane"
               value={form.firstName}
               onChange={set("firstName")}
               required
               autoComplete="given-name"
+              style={inputStyle}
             />
           </div>
           <div>
-            <label className="field-label">Last name</label>
+            <label style={labelStyle}>Last name</label>
             <input
-              className="field-input"
               type="text"
               placeholder="Smith"
               value={form.lastName}
               onChange={set("lastName")}
               required
               autoComplete="family-name"
+              style={inputStyle}
             />
           </div>
         </div>
 
         {/* Email */}
         <div>
-          <label className="field-label">Email</label>
+          <label style={labelStyle}>Email</label>
           <input
-            className="field-input"
             type="email"
             placeholder="jane@example.com"
             value={form.email}
@@ -229,9 +300,10 @@ function RegisterForm() {
             required
             readOnly={!!prefillEmail}
             autoComplete="email"
+            style={{ ...inputStyle, background: prefillEmail ? "#f9fafb" : "white", color: prefillEmail ? "#78716c" : "inherit" }}
           />
           {prefillEmail && (
-            <p className="text-xs text-stone-400 mt-1">
+            <p style={{ fontSize: "12px", color: "#a8a29e", marginTop: "4px" }}>
               This is the email your invite was sent to
             </p>
           )}
@@ -239,10 +311,9 @@ function RegisterForm() {
 
         {/* Password */}
         <div>
-          <label className="field-label">Password</label>
-          <div className="relative">
+          <label style={labelStyle}>Password</label>
+          <div style={{ position: "relative" }}>
             <input
-              className="field-input pr-10"
               type={showPassword ? "text" : "password"}
               placeholder="At least 8 characters"
               value={form.password}
@@ -250,33 +321,48 @@ function RegisterForm() {
               required
               minLength={8}
               autoComplete="new-password"
+              style={{ ...inputStyle, paddingRight: "44px" }}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
+              style={{
+                position: "absolute",
+                right: "12px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                color: "#a8a29e",
+                display: "flex",
+              }}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff style={{ width: 18, height: 18 }} /> : <Eye style={{ width: 18, height: 18 }} />}
             </button>
           </div>
         </div>
 
-        {/* Date of birth */}
+        {/* Date of birth - only show if required or optional */}
         <div>
-          <label className="field-label">Date of birth <span className="text-stone-400 font-normal">(optional)</span></label>
-          <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 2fr", gap:"8px" }}>
+          <label style={labelStyle}>
+            Date of birth{" "}
+            {!requiresDob && !minorInvite && !adultChildInvite && (
+              <span style={{ color: "#a8a29e", fontWeight: 400 }}>(optional)</span>
+            )}
+          </label>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 2fr", gap: "8px" }}>
             <input
-              className="field-input"
               type="text"
               inputMode="numeric"
-              placeholder="Month (1–12)"
+              placeholder="Month"
               maxLength={2}
               value={dob.month}
               onChange={(e) => setDob((d) => ({ ...d, month: e.target.value.replace(/\D/g, "") }))}
               autoComplete="bday-month"
+              style={inputStyle}
             />
             <input
-              className="field-input"
               type="text"
               inputMode="numeric"
               placeholder="Day"
@@ -284,28 +370,45 @@ function RegisterForm() {
               value={dob.day}
               onChange={(e) => setDob((d) => ({ ...d, day: e.target.value.replace(/\D/g, "") }))}
               autoComplete="bday-day"
+              style={inputStyle}
             />
             <input
-              className="field-input"
               type="text"
               inputMode="numeric"
-              placeholder="Year (e.g. 1955)"
+              placeholder="Year"
               maxLength={4}
               value={dob.year}
               onChange={(e) => setDob((d) => ({ ...d, year: e.target.value.replace(/\D/g, "") }))}
               autoComplete="bday-year"
+              style={inputStyle}
             />
           </div>
         </div>
 
-        <button type="submit" className="btn-primary w-full mt-2" disabled={loading}>
-          {loading ? "Creating account…" : "Create account"}
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            height: "48px",
+            background: "linear-gradient(135deg, #7c3aed, #c026d3)",
+            color: "white",
+            fontWeight: 700,
+            borderRadius: "12px",
+            fontSize: "15px",
+            border: "none",
+            cursor: "pointer",
+            opacity: loading ? 0.75 : 1,
+            marginTop: "4px",
+            boxShadow: "0 8px 24px rgba(124,58,237,0.25)",
+          }}
+        >
+          {loading ? "Creating account…" : "Create Account →"}
         </button>
       </form>
 
-      <p className="text-center text-sm text-stone-500" style={{ paddingBottom:"8px" }}>
+      <p style={{ textAlign: "center", fontSize: "14px", color: "#78716c", marginTop: "24px", paddingBottom: "8px" }}>
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-stone-900 hover:underline">
+        <Link href="/login" style={{ color: "#7c3aed", fontWeight: 700, textDecoration: "none" }}>
           Sign in
         </Link>
       </p>
@@ -313,10 +416,9 @@ function RegisterForm() {
   );
 }
 
-// ── page shell — provides the Suspense boundary ────────────────────────────────
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div style={{ padding:"36px 40px", textAlign:"center", color:"#6b7280" }}>Loading…</div>}>
+    <Suspense fallback={<div style={{ padding: "36px 40px", textAlign: "center", color: "#6b7280" }}>Loading…</div>}>
       <RegisterForm />
     </Suspense>
   );
