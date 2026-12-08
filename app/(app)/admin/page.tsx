@@ -13,10 +13,12 @@ import { getPendingTrustRequestsSafe, serializeTrustGateRequests } from "@/lib/t
 import { getDatabaseHostHint } from "@/lib/db/databaseHostHint";
 import { formatDisplayName } from "@/lib/user/display-name";
 
-const card = {
-  background:"white", borderRadius:"16px",
-  border:"1px solid #ece9e3", overflow:"hidden",
-  boxShadow:"0 1px 4px rgba(0,0,0,0.05)",
+const card: React.CSSProperties = {
+  background: "white",
+  borderRadius: "18px",
+  border: "1px solid #e7e5e4",
+  overflow: "hidden",
+  boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
 };
 
 const isAdmin = (role: string) => role === "founder" || role === "admin";
@@ -54,9 +56,9 @@ export default async function AdminPage() {
   ]);
 
   const stats = [
-    { label:"Members", value:totalMembers, color:"#6366f1", hint:"Accounts in the family network" },
-    { label:"Invites", value:totalInvites, color:"#f59e0b", hint:`${pendingInvites} pending` },
-    { label:"Waitlist", value:waitlistCount, color:"#f43f5e", hint:"People waiting for an invite" },
+    { label: "Members", value: totalMembers, color: "#7c3aed", hint: "Verified humans in network" },
+    { label: "Invites", value: totalInvites, color: "#c026d3", hint: `${pendingInvites} pending` },
+    { label: "Waitlist", value: waitlistCount, color: "#f59e0b", hint: "Waiting for verification" },
   ];
 
   const serializedTrustGate = serializeTrustGateRequests(pendingTrustRequests, user.id);
@@ -64,24 +66,50 @@ export default async function AdminPage() {
   const dbHost = getDatabaseHostHint();
 
   return (
-    <div style={{display:"flex",flexDirection:"column",gap:"28px"}}>
-      <div style={{...card,padding:"22px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:"18px",background:"linear-gradient(135deg,#fff7ed,#fff1f2)"}}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+      {/* Admin header card */}
+      <div
+        style={{
+          ...card,
+          padding: "24px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "18px",
+          background: "linear-gradient(135deg, #faf5ff, #fdf4ff)",
+          border: "1px solid #e9d5ff",
+        }}
+      >
         <div>
-          <p style={{fontSize:"14px",fontWeight:700,color:"#9a3412",marginBottom:"4px"}}>
-            Signed in as admin
+          <p style={{ fontSize: "12px", fontWeight: 700, color: "#7c3aed", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            Admin Dashboard
           </p>
-          <p style={{fontSize:"18px",fontWeight:800,color:"#0f1729"}}>
+          <p style={{ fontSize: "20px", fontWeight: 800, color: "#1c1917", margin: 0 }}>
             {formatDisplayName(user)}
           </p>
-          <p style={{fontSize:"14px",color:"#78716c",marginTop:"2px"}}>
+          <p style={{ fontSize: "14px", color: "#78716c", marginTop: "4px" }}>
             {user.email} · {user.role}
           </p>
         </div>
-        <Link href="/profile" style={{padding:"10px 18px",background:"#0f1729",color:"white",borderRadius:"10px",fontSize:"14px",fontWeight:700,textDecoration:"none",whiteSpace:"nowrap"}}>
+        <Link
+          href="/profile"
+          style={{
+            padding: "12px 20px",
+            background: "linear-gradient(135deg, #7c3aed, #c026d3)",
+            color: "white",
+            borderRadius: "12px",
+            fontSize: "14px",
+            fontWeight: 700,
+            textDecoration: "none",
+            whiteSpace: "nowrap",
+            boxShadow: "0 4px 12px rgba(124,58,237,0.25)",
+          }}
+        >
           View profile →
         </Link>
       </div>
 
+      {/* System info bar */}
       <p
         style={{
           margin: 0,
@@ -90,25 +118,33 @@ export default async function AdminPage() {
           lineHeight: 1.5,
           padding: "0 4px",
         }}
-        title="Matches DATABASE_URL on this server (host only). If this differs from your laptop .env.production.local host, you were querying a different database."
+        title="Matches DATABASE_URL on this server (host only)."
       >
         <strong style={{ color: "#57534e" }}>Database:</strong> {dbHost}
         <span style={{ margin: "0 8px", color: "#d6d3d1" }}>|</span>
-        <strong style={{ color: "#57534e" }}>Invite rows:</strong> {totalInvites} total ({pendingInvites} pending)
+        <strong style={{ color: "#57534e" }}>Invites:</strong> {totalInvites} total ({pendingInvites} pending)
         <span style={{ margin: "0 8px", color: "#d6d3d1" }}>|</span>
-        <Link href="/admin/tools" style={{ color: "#0369a1", fontWeight: 700 }}>
-          Tools / Scripts / Services →
+        <Link href="/admin/tools" style={{ color: "#7c3aed", fontWeight: 700 }}>
+          Tools →
         </Link>
       </p>
 
+      {/* Stats grid */}
       <div className="admin-stats-grid">
         {stats.map((stat) => (
-          <div key={stat.label} style={{...card, padding:"12px 16px", borderLeft:`4px solid ${stat.color}`}}>
-            <div style={{display:"flex",alignItems:"baseline",gap:"8px"}}>
-              <span style={{fontSize:"22px",fontWeight:800,color:"#1c1917",lineHeight:1}}>{stat.value}</span>
-              <span style={{fontSize:"13px",fontWeight:700,color:"#1c1917"}}>{stat.label}</span>
+          <div
+            key={stat.label}
+            style={{
+              ...card,
+              padding: "16px 20px",
+              borderLeft: `4px solid ${stat.color}`,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
+              <span style={{ fontSize: "28px", fontWeight: 800, color: "#1c1917", lineHeight: 1 }}>{stat.value}</span>
+              <span style={{ fontSize: "14px", fontWeight: 700, color: "#57534e" }}>{stat.label}</span>
             </div>
-            <div style={{fontSize:"12px",color:"#78716c",marginTop:"3px"}}>{stat.hint}</div>
+            <div style={{ fontSize: "12px", color: "#78716c", marginTop: "4px" }}>{stat.hint}</div>
           </div>
         ))}
       </div>

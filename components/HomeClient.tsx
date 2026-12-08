@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { FormEvent, MouseEvent } from "react";
 import Link from "next/link";
-import { Check, Eye, EyeOff, LogIn, Mail, Send, TreePine, Users, UserCheck } from "lucide-react";
+import { Check, Eye, EyeOff, LogIn, Mail, Send, Shield, Users, UserCheck } from "lucide-react";
 import { ContactModal } from "@/components/marketing/ContactModal";
 import { FaqModal } from "@/components/marketing/FaqModal";
+import { colors, gradients, radii, shadows, typography, transitions } from "@/lib/design/tokens";
 
 type Modal        = "sign-in" | "join" | "invite-flow" | "send-invite" | null;
 type JoinStep     = "invite" | "waitlist" | "success";
@@ -64,11 +65,10 @@ async function dataUrlToFile(dataUrl: string, filename: string): Promise<File> {
   return new File([blob], filename, { type: blob.type || "image/jpeg" });
 }
 
-const CARDS = [
-  { id:"sign-in",    icon:LogIn, label:"Sign In",          sub:"Already a member? Welcome back to your family.",           bg:"rgba(255,255,255,0.92)", border:"rgba(124,58,237,0.28)",   hoverBg:"rgba(250,245,255,0.98)" },
-  { id:"invite",     icon:Mail,  label:"I Have an Invite", sub:"Got an invite from family? Start here.",                   bg:"rgba(255,255,255,0.9)", border:"rgba(234,88,12,0.35)",    hoverBg:"rgba(255,247,237,0.97)" },
-  { id:"waitlist",   icon:Users, label:"Need an Invite?",  sub:"Not in the network yet? Get on the list — we'll reach out.", bg:"rgba(255,255,255,0.88)", border:"rgba(219,39,119,0.32)", hoverBg:"rgba(253,242,248,0.97)" },
-  { id:"send-invite",icon:Send,  label:"Send an Invite",   sub:"Already a member? Invite someone into your family tree.",   bg:"rgba(255,255,255,0.9)", border:"rgba(14,165,233,0.32)", hoverBg:"rgba(240,249,255,0.98)" },
+const HERO_ACTIONS = [
+  { id:"sign-in",    icon:LogIn, label:"Sign In",          sub:"Already a member",      primary: true },
+  { id:"invite",     icon:Mail,  label:"Use My Invite",    sub:"Got an invite?",        primary: false },
+  { id:"waitlist",   icon:Users, label:"Get an Invite",    sub:"Join the waitlist",     primary: false },
 ];
 
 function HomeModalShell({
@@ -96,16 +96,28 @@ function HomeModalShell({
       aria-labelledby={ariaLabelledBy}
       onClick={onBackdrop}
       style={{
-        position:"fixed", inset:0, background:"rgba(248,250,252,0.72)", zIndex:200,
-        display:"flex", alignItems:"center", justifyContent:"center", padding:"20px", backdropFilter:"blur(4px)",
+        position: "fixed", 
+        inset: 0, 
+        background: "rgba(28, 25, 23, 0.4)", 
+        zIndex: 200,
+        display: "flex", 
+        alignItems: "center", 
+        justifyContent: "center", 
+        padding: "20px", 
+        backdropFilter: "blur(8px)",
       }}
     >
       <div
         className="modal-card"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width:"100%", maxWidth, background:"white", borderRadius:"22px", padding:"40px",
-          boxShadow:"0 32px 80px rgba(124,58,237,0.25)", boxSizing:"border-box",
+          width: "100%", 
+          maxWidth, 
+          background: colors.surface.card, 
+          borderRadius: radii["2xl"], 
+          padding: "36px 40px",
+          boxShadow: shadows.elevated, 
+          boxSizing: "border-box",
           ...cardStyle,
         }}
       >
@@ -342,9 +354,15 @@ export function HomeClient() {
   };
 
   const inputStyle: React.CSSProperties = {
-    height:"46px", border:"1.5px solid #e5e7eb", borderRadius:"10px",
-    padding:"0 14px", fontSize:"15px", outlineColor:"#c026d3",
-    width:"100%", boxSizing:"border-box",
+    height: "46px", 
+    border: `1.5px solid ${colors.border.default}`, 
+    borderRadius: radii.md,
+    padding: "0 14px", 
+    fontSize: typography.fontSize.base, 
+    outline: "none",
+    width: "100%", 
+    boxSizing: "border-box",
+    transition: `border-color ${transitions.fast}`,
   };
 
   // -- handlers --
@@ -499,106 +517,162 @@ export function HomeClient() {
 
   // -- render --
   return (
-    <main style={{ minHeight:"100vh", background:"#fdf8ff" }}>
+    <main style={{ minHeight:"100vh", background:colors.surface.page }}>
       <style>{`
-        .home-card:hover { transform:translateY(-5px) !important; background:var(--hbg) !important; }
-        .home-card { transition:transform 0.2s,background 0.2s,box-shadow 0.2s; }
-        .feat-card:hover { transform:translateY(-3px); box-shadow:0 20px 48px rgba(124,58,237,0.12) !important; }
-        .feat-card { transition:transform 0.2s,box-shadow 0.2s; }
-        /* Framed tray around hero CTAs only (does not affect nav / headline / body copy) */
-        .hero-action-tray{
-          border-radius:18px;
-          border:1px solid rgba(124,58,237,0.24);
-          background:rgba(255,255,255,0.78);
-          backdrop-filter:blur(12px);
-          -webkit-backdrop-filter:blur(12px);
-          box-shadow:0 12px 44px rgba(124,58,237,0.12), inset 0 1px 0 rgba(255,255,255,0.85);
-          padding:14px 16px;
+        .home-btn { transition: transform ${transitions.normal}, box-shadow ${transitions.normal}, background ${transitions.normal}; }
+        .home-btn:hover { transform: translateY(-2px); }
+        .home-btn:active { transform: translateY(0); }
+        .feat-card { transition: transform ${transitions.normal}, box-shadow ${transitions.normal}; }
+        .feat-card:hover { transform: translateY(-4px); box-shadow: ${shadows.lg} !important; }
+        @media(max-width:768px) {
+          .hero-h { font-size: 36px !important; letter-spacing: -1.5px !important; }
+          .hero-sub { font-size: 15px !important; max-width: 90% !important; }
+          .hero-actions { flex-direction: column !important; }
+          .features-grid { grid-template-columns: 1fr !important; }
+          .steps-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+          .modal-card { position: fixed !important; inset: 0 !important; border-radius: 0 !important; padding: 24px !important; overflow-y: auto !important; }
+          .join-grid, .wl-grid { grid-template-columns: 1fr !important; }
         }
-        /* Hero CTAs: 4 equal cols inside the tray until narrow breakpoints */
-        @media(max-width:640px){ .action-row{grid-template-columns:repeat(2,minmax(0,1fr)) !important} }
-        @media(max-width:380px){ .action-row{grid-template-columns:minmax(0,1fr) !important} }
-        @media(max-width:860px){ .hero-h{font-size:40px !important} .exclusivity-pill{font-size:14px !important;padding:12px 18px !important} }
-        @media(max-width:640px){ .modal-card{position:fixed !important;inset:0 !important;border-radius:0 !important;padding:28px !important;overflow-y:auto !important} .join-grid,.wl-grid{grid-template-columns:1fr !important} }
+        @media(max-width:480px) {
+          .hero-h { font-size: 28px !important; }
+          .hero-tagline { font-size: 11px !important; padding: 10px 16px !important; }
+        }
       `}</style>
 
-      {/* -- HERO -- full-bleed artwork, no overlay masks */}
+      {/* -- HERO -- Clean, focused */}
       <section
         style={{
-          position:"relative",
-          minHeight:"100vh",
-          overflow:"hidden",
-          display:"flex",
-          flexDirection:"column",
-          padding:"22px 28px 80px",
-          color:"#1e1b4b",
-          backgroundImage:"url('/uploads/Index%20bkgrn%204.jpg')",
-          backgroundSize:"cover",
-          backgroundPosition:"center center",
-          backgroundRepeat:"no-repeat",
+          position: "relative",
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          background: `linear-gradient(135deg, ${colors.brand.violet[50]} 0%, #fdf4ff 50%, ${colors.brand.fuchsia[500]}08 100%)`,
         }}
       >
-
-        <nav style={{ position:"relative", zIndex:3, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-          <div style={{ display:"flex", alignItems:"center", gap:"11px" }}>
-            <div style={{ width:40, height:40, borderRadius:"12px", overflow:"hidden", border:"1px solid rgba(30,27,75,0.12)", boxShadow:"0 2px 8px rgba(124,58,237,0.08)" }}>
-              <img src="/images/amihuman-logo.png" alt="AMIHUMAN.NET" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+        {/* Nav */}
+        <nav style={{ 
+          display: "flex", 
+          alignItems: "center", 
+          justifyContent: "space-between", 
+          padding: "20px 24px",
+          maxWidth: "1200px",
+          width: "100%",
+          margin: "0 auto",
+          boxSizing: "border-box",
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ 
+              width: 40, 
+              height: 40, 
+              borderRadius: radii.lg, 
+              overflow: "hidden", 
+              border: `1px solid ${colors.border.default}`,
+              boxShadow: shadows.sm,
+            }}>
+              <img src="/images/amihuman-logo.png" alt="AMIHUMAN.NET" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             </div>
-            <span style={{ fontSize:"20px", fontWeight:900, letterSpacing:"-0.5px" }}>AMIHUMAN.NET</span>
+            <span style={{ fontSize: typography.fontSize.xl, fontWeight: typography.fontWeight.black, letterSpacing: typography.letterSpacing.tight, color: colors.text.primary }}>
+              AMIHUMAN.NET
+            </span>
           </div>
-          <div style={{ display:"flex", gap:"10px" }}>
-            <button onClick={() => setFaqOpen(true)} style={{ border:"1px solid rgba(124,58,237,0.35)", borderRadius:"999px", background:"rgba(255,255,255,0.85)", backdropFilter:"blur(8px)", color:"#4c1d95", fontSize:"14px", fontWeight:700, padding:"9px 22px", cursor:"pointer", boxShadow:"0 2px 12px rgba(124,58,237,0.08)" }}>FAQ</button>
-            <button onClick={() => setContactOpen(true)} style={{ border:"1px solid rgba(192,38,211,0.35)", borderRadius:"999px", background:"rgba(255,255,255,0.92)", backdropFilter:"blur(8px)", color:"#86198f", fontSize:"14px", fontWeight:700, padding:"10px 22px", cursor:"pointer", boxShadow:"0 2px 12px rgba(192,38,211,0.1)" }}>Contact</button>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button 
+              onClick={() => setFaqOpen(true)} 
+              className="home-btn"
+              style={{ 
+                border: `1px solid ${colors.border.default}`, 
+                borderRadius: radii.full, 
+                background: colors.surface.card, 
+                color: colors.text.secondary, 
+                fontSize: typography.fontSize.sm, 
+                fontWeight: typography.fontWeight.semibold, 
+                padding: "8px 18px", 
+                cursor: "pointer",
+              }}
+            >
+              FAQ
+            </button>
+            <button 
+              onClick={() => setContactOpen(true)} 
+              className="home-btn"
+              style={{ 
+                border: `1px solid ${colors.brand.violet[200]}`, 
+                borderRadius: radii.full, 
+                background: colors.surface.card, 
+                color: colors.brand.violet[700], 
+                fontSize: typography.fontSize.sm, 
+                fontWeight: typography.fontWeight.semibold, 
+                padding: "8px 18px", 
+                cursor: "pointer",
+              }}
+            >
+              Contact
+            </button>
           </div>
         </nav>
 
-        <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", textAlign:"center", position:"relative", zIndex:3, paddingTop:"32px" }}>
+        {/* Hero Content */}
+        <div style={{ 
+          flex: 1, 
+          display: "flex", 
+          flexDirection: "column", 
+          alignItems: "center", 
+          justifyContent: "center", 
+          textAlign: "center", 
+          padding: "0 24px 80px",
+          maxWidth: "800px",
+          margin: "0 auto",
+        }}>
+          {/* Resume invite banner */}
           {inviteResumeVisible && (
             <div
               role="region"
               aria-label="Invite in progress"
               style={{
-                width:"100%",
-                maxWidth:560,
-                marginBottom:20,
-                padding:"14px 18px",
-                borderRadius:14,
-                background:"rgba(255,255,255,0.92)",
-                border:"1px solid rgba(124,58,237,0.28)",
-                boxShadow:"0 8px 28px rgba(124,58,237,0.1)",
-                boxSizing:"border-box",
+                width: "100%",
+                maxWidth: 480,
+                marginBottom: 24,
+                padding: "16px 20px",
+                borderRadius: radii.xl,
+                background: colors.surface.card,
+                border: `1px solid ${colors.brand.violet[200]}`,
+                boxShadow: shadows.md,
               }}
             >
-              <p style={{ margin:"0 0 12px", fontWeight:800, fontSize:15, color:"#1e1b4b" }}>Your invite is in progress.</p>
-              <div style={{ display:"flex", flexWrap:"wrap", gap:10, justifyContent:"center" }}>
+              <p style={{ margin: "0 0 12px", fontWeight: typography.fontWeight.bold, fontSize: typography.fontSize.sm, color: colors.text.primary }}>
+                Your invite is in progress
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
                 <button
                   type="button"
                   onClick={continueInviteFromDraft}
+                  className="home-btn"
                   style={{
-                    padding:"10px 18px",
-                    borderRadius:10,
-                    border:"none",
-                    background:"linear-gradient(135deg,#7c3aed,#c026d3)",
-                    color:"white",
-                    fontWeight:800,
-                    fontSize:14,
-                    cursor:"pointer",
+                    padding: "10px 20px",
+                    borderRadius: radii.md,
+                    border: "none",
+                    background: gradients.brand,
+                    color: colors.text.inverse,
+                    fontWeight: typography.fontWeight.bold,
+                    fontSize: typography.fontSize.sm,
+                    cursor: "pointer",
                   }}
                 >
-                  Continue Invite
+                  Continue
                 </button>
                 <button
                   type="button"
                   onClick={startOverInviteFromBanner}
+                  className="home-btn"
                   style={{
-                    padding:"10px 18px",
-                    borderRadius:10,
-                    border:"1px solid #e7e5e4",
-                    background:"#fafafa",
-                    color:"#44403c",
-                    fontWeight:700,
-                    fontSize:14,
-                    cursor:"pointer",
+                    padding: "10px 20px",
+                    borderRadius: radii.md,
+                    border: `1px solid ${colors.border.default}`,
+                    background: colors.surface.muted,
+                    color: colors.text.secondary,
+                    fontWeight: typography.fontWeight.semibold,
+                    fontSize: typography.fontSize.sm,
+                    cursor: "pointer",
                   }}
                 >
                   Start Over
@@ -606,73 +680,228 @@ export function HomeClient() {
               </div>
             </div>
           )}
-          <div className="exclusivity-pill" style={{ display:"inline-flex", flexDirection:"column", alignItems:"center", gap:"5px", padding:"15px 30px", borderRadius:"999px", background:"rgba(255,255,255,0.78)", border:"1px solid rgba(124,58,237,0.22)", fontSize:"20px", fontWeight:900, letterSpacing:"0.04em", marginBottom:"24px", backdropFilter:"blur(10px)", boxShadow:"0 10px 36px rgba(124,58,237,0.1)", textTransform:"uppercase", color:"#312e81" }}>
-            <span>INVITATION ONLY &nbsp;|&nbsp; RELATIONSHIP-FIRST &nbsp;|&nbsp; COMPLETELY PRIVATE</span>
-            <span style={{ fontSize:"13px", letterSpacing:"0.12em", color:"#64748b" }}>NO ADS &nbsp;|&nbsp; NO BOTS &nbsp;|&nbsp; NO DATA MINING &nbsp;|&nbsp; EVER.</span>
-          </div>
-          <h1 className="hero-h" style={{ fontSize:"62px", fontWeight:900, lineHeight:1.03, letterSpacing:"-2.5px", margin:"0 0 18px", maxWidth:"720px", color:"#1e1b4b" }}>
-            Your Private<br />Family{" "}
-            <span style={{ background:"linear-gradient(90deg,#fde68a,#fca5a5)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Network.</span>
-          </h1>
-          <p style={{ fontSize:"17px", lineHeight:1.7, color:"#475569", maxWidth:"560px", margin:"0 0 44px" }}>
-            A private social network built exclusively for families. Invitation-only. Just the people who matter most. No strangers or bots. All conversations are private.
-          </p>
 
-          <div
-            className="action-row hero-action-tray"
-            style={{
-              display:"grid",
-              gridTemplateColumns:"repeat(4, minmax(0, 1fr))",
-              gap:"12px",
-              width:"100%",
-              maxWidth:"720px",
-              marginInline:"auto",
-              boxSizing:"border-box",
+          {/* Tagline badge */}
+          <div 
+            className="hero-tagline"
+            style={{ 
+              display: "inline-flex", 
+              alignItems: "center", 
+              gap: "8px",
+              padding: "12px 24px", 
+              borderRadius: radii.full, 
+              background: colors.surface.card, 
+              border: `1px solid ${colors.brand.violet[200]}`, 
+              fontSize: typography.fontSize.xs, 
+              fontWeight: typography.fontWeight.bold, 
+              letterSpacing: typography.letterSpacing.wider, 
+              marginBottom: "28px", 
+              boxShadow: shadows.sm, 
+              textTransform: "uppercase", 
+              color: colors.brand.violet[700],
             }}
           >
-            {CARDS.map((card) => {
-              const Icon = card.icon;
+            <Shield style={{ width: 14, height: 14 }} />
+            Human Multi-Sig · Invitation Only · Private
+          </div>
+
+          {/* Main headline */}
+          <h1 
+            className="hero-h" 
+            style={{ 
+              fontSize: "52px", 
+              fontWeight: typography.fontWeight.black, 
+              lineHeight: typography.lineHeight.tight, 
+              letterSpacing: "-2px", 
+              margin: "0 0 20px", 
+              color: colors.text.primary,
+            }}
+          >
+            Crypto solved trust for money.<br />
+            <span style={{ background: gradients.brand, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              We solve trust for people.
+            </span>
+          </h1>
+
+          <p 
+            className="hero-sub"
+            style={{ 
+              fontSize: typography.fontSize.lg, 
+              lineHeight: typography.lineHeight.relaxed, 
+              color: colors.text.secondary, 
+              maxWidth: "540px", 
+              margin: "0 0 40px",
+            }}
+          >
+            Human multi-sig: you're verified only when enough people in your trust unit — 
+            the ~12 who actually know you — vouch for you. No math problem. No bot. Just humans.
+          </p>
+
+          {/* CTA buttons */}
+          <div 
+            className="hero-actions"
+            style={{ 
+              display: "flex", 
+              gap: "12px", 
+              flexWrap: "wrap", 
+              justifyContent: "center",
+            }}
+          >
+            {HERO_ACTIONS.map((action) => {
+              const Icon = action.icon;
               return (
-                <button key={card.id} type="button" className="home-card"
+                <button
+                  key={action.id}
+                  type="button"
+                  className="home-btn"
                   onClick={() => {
-                    if (card.id === "sign-in") openSignIn();
-                    else if (card.id === "invite") openInvite();
-                    else if (card.id === "send-invite") openSendInviteModal();
+                    if (action.id === "sign-in") openSignIn();
+                    else if (action.id === "invite") openInvite();
                     else openJoin("waitlist");
                   }}
-                  style={{ ["--hbg" as any]:card.hoverBg, background:card.bg, border:`1px solid ${card.border}`, borderRadius:"12px", padding:"10px 10px", cursor:"pointer", textAlign:"left", color:"#1e1b4b", backdropFilter:"blur(10px)", boxShadow:"0 4px 14px rgba(124,58,237,0.06)", minHeight:0, width:"100%", minWidth:0 }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    padding: "14px 24px",
+                    borderRadius: radii.lg,
+                    border: action.primary ? "none" : `1px solid ${colors.border.default}`,
+                    background: action.primary ? gradients.brand : colors.surface.card,
+                    color: action.primary ? colors.text.inverse : colors.text.primary,
+                    fontSize: typography.fontSize.base,
+                    fontWeight: typography.fontWeight.bold,
+                    cursor: "pointer",
+                    boxShadow: action.primary ? shadows.brand : shadows.sm,
+                  }}
                 >
-                  <div style={{ width:28, height:28, borderRadius:"8px", background:"rgba(124,58,237,0.1)", color:"#6d28d9", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"8px", flexShrink:0 }}>
-                    <Icon style={{ width:14, height:14 }} strokeWidth={2.25} />
-                  </div>
-                  <div style={{ fontSize:"12px", fontWeight:800, marginBottom:"4px", letterSpacing:"-0.2px", lineHeight:1.25 }}>{card.label}</div>
-                  <div style={{ fontSize:"10px", lineHeight:1.4, color:"#64748b", display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical" as const, overflow:"hidden" }}>{card.sub}</div>
-                  <div style={{ marginTop:"8px", fontSize:"12px", color:"#a855f7", fontWeight:700 }}>→</div>
+                  <Icon style={{ width: 18, height: 18 }} />
+                  <span>{action.label}</span>
                 </button>
               );
             })}
           </div>
+
+          {/* Member path link */}
+          <p style={{ 
+            marginTop: "20px", 
+            fontSize: typography.fontSize.sm, 
+            color: colors.text.tertiary,
+          }}>
+            Already a member?{" "}
+            <button 
+              type="button"
+              onClick={openSendInviteModal}
+              style={{ 
+                background: "none", 
+                border: "none", 
+                color: colors.brand.violet[700], 
+                fontWeight: typography.fontWeight.semibold, 
+                cursor: "pointer",
+                textDecoration: "underline",
+                textUnderlineOffset: "2px",
+              }}
+            >
+              Send an invite
+            </button>
+          </p>
         </div>
       </section>
 
       <FaqModal open={faqOpen} onClose={() => setFaqOpen(false)} />
       <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
 
-      {/* -- WHY AMIHUMAN.NET -- */}
-      <section style={{ background:"#fdf8ff", padding:"96px 24px" }}>
-        <div style={{ maxWidth:"940px", margin:"0 auto", textAlign:"center" }}>
-          <div style={{ fontSize:"11px", fontWeight:800, letterSpacing:"0.18em", color:"#c026d3", marginBottom:"12px" }}>WHY AMIHUMAN.NET</div>
-          <h2 style={{ fontSize:"36px", fontWeight:800, color:"#1e1b4b", letterSpacing:"-1px", margin:"0 0 48px" }}>Finally! The social network built on trust.<br />Designed for family.</h2>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"24px", textAlign:"left" }}>
+      {/* -- WHY NOW -- */}
+      <section style={{ background: colors.surface.card, padding: "96px 24px" }}>
+        <div style={{ maxWidth: "960px", margin: "0 auto", textAlign: "center" }}>
+          <div style={{ 
+            fontSize: typography.fontSize.xs, 
+            fontWeight: typography.fontWeight.bold, 
+            letterSpacing: typography.letterSpacing.widest, 
+            color: colors.brand.fuchsia[600], 
+            marginBottom: "12px",
+            textTransform: "uppercase",
+          }}>
+            Why Now
+          </div>
+          <h2 style={{ 
+            fontSize: typography.fontSize["4xl"], 
+            fontWeight: typography.fontWeight.extrabold, 
+            color: colors.text.primary, 
+            letterSpacing: typography.letterSpacing.tight, 
+            margin: "0 0 20px",
+            lineHeight: typography.lineHeight.snug,
+          }}>
+            Every digital system runs on trust.<br />Trust is the thing that breaks.
+          </h2>
+          <p style={{
+            fontSize: typography.fontSize.base,
+            lineHeight: typography.lineHeight.relaxed,
+            color: colors.text.secondary,
+            maxWidth: "640px",
+            margin: "0 auto 56px",
+          }}>
+            Crypto multi-sig requires several signers to approve a transaction — "the future of distributed trust." 
+            But it secures money, not identity. It can't prove a human is behind the wallet.
+          </p>
+          <div className="features-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "24px", textAlign: "left" }}>
             {[
-              { title:"Your family. Your rules.", body:"You decide who gets in — and who doesn't. Every member is invited, verified, and personally connected. No random followers. No unknowns. Ever.", accent:"#7c3aed", bg:"#faf5ff", border:"#e9d5ff" },
-              { title:"No ads. No tracking. No selling your data.", body:"We don't monetize your family. Period. No ad feeds. No behavioral tracking. No third-party sharing. This is your space — not a product.", accent:"#db2777", bg:"#fff1f7", border:"#fbcfe8" },
-              { title:"A real network for real families.", body:"Posts, photos, timelines, and your family tree — all in one place. Private by default. Built for connection, not attention. Connections form trusted family units — not just followers.", accent:"#ea580c", bg:"#fff7ed", border:"#fed7aa" },
+              { 
+                title: "Human multi-sig", 
+                body: "You're verified only when enough people in your trust unit — the ~12 who actually know you — vouch for you. Real humans, not cryptographic keys.", 
+                accent: colors.brand.violet[700], 
+                bg: colors.brand.violet[50], 
+                border: colors.brand.violet[200],
+              },
+              { 
+                title: "Math-independent trust", 
+                body: "RSA and public-key encryption rest on math assumed to be hard. Quantum and complexity breakthroughs threaten those assumptions. Trust vouched by humans doesn't depend on any math problem staying unsolved.", 
+                accent: colors.brand.fuchsia[600], 
+                bg: "#fdf4ff", 
+                border: colors.brand.fuchsia[500] + "30",
+              },
+              { 
+                title: "Invitation only", 
+                body: "Every member is personally vouched for by someone already in the network. No anonymous sign-ups. No bots. No strangers.", 
+                accent: colors.semantic.warning.main, 
+                bg: colors.semantic.warning.light, 
+                border: "#fed7aa",
+              },
             ].map(({ title, body, accent, bg, border }) => (
-              <div key={title} className="feat-card" style={{ background:bg, border:`1px solid ${border}`, borderRadius:"18px", padding:"28px", boxShadow:"0 4px 20px rgba(124,58,237,0.06)" }}>
-                <div style={{ width:10, height:10, borderRadius:"50%", background:accent, marginBottom:"18px", boxShadow:`0 0 12px ${accent}80` }} />
-                <h3 style={{ fontSize:"17px", fontWeight:800, color:"#1e1b4b", margin:"0 0 10px" }}>{title}</h3>
-                <p style={{ fontSize:"15px", lineHeight:1.75, color:"#6b7280", margin:0 }}>{body}</p>
+              <div 
+                key={title} 
+                className="feat-card" 
+                style={{ 
+                  background: bg, 
+                  border: `1px solid ${border}`, 
+                  borderRadius: radii.xl, 
+                  padding: "28px", 
+                  boxShadow: shadows.sm,
+                }}
+              >
+                <div style={{ 
+                  width: 10, 
+                  height: 10, 
+                  borderRadius: radii.full, 
+                  background: accent, 
+                  marginBottom: "20px", 
+                  boxShadow: `0 0 12px ${accent}60`,
+                }} />
+                <h3 style={{ 
+                  fontSize: typography.fontSize.lg, 
+                  fontWeight: typography.fontWeight.extrabold, 
+                  color: colors.text.primary, 
+                  margin: "0 0 10px",
+                }}>
+                  {title}
+                </h3>
+                <p style={{ 
+                  fontSize: typography.fontSize.sm, 
+                  lineHeight: typography.lineHeight.relaxed, 
+                  color: colors.text.tertiary, 
+                  margin: 0,
+                }}>
+                  {body}
+                </p>
               </div>
             ))}
           </div>
@@ -680,34 +909,141 @@ export function HomeClient() {
       </section>
 
       {/* -- HOW IT WORKS -- */}
-      <section style={{ background:"linear-gradient(135deg,#fdf4ff,#fce7f3,#fff7ed)", padding:"96px 24px 72px" }}>
-        <div style={{ maxWidth:"860px", margin:"0 auto", textAlign:"center" }}>
-          <div style={{ fontSize:"11px", fontWeight:800, letterSpacing:"0.18em", color:"#c026d3", marginBottom:"12px" }}>HOW IT WORKS</div>
-          <h2 style={{ fontSize:"36px", fontWeight:800, color:"#1e1b4b", letterSpacing:"-1px", margin:"0 0 52px" }}>Three steps to bring your family together.</h2>
-          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"36px" }}>
+      <section style={{ background: colors.surface.page, padding: "96px 24px 80px" }}>
+        <div style={{ maxWidth: "900px", margin: "0 auto", textAlign: "center" }}>
+          <div style={{ 
+            fontSize: typography.fontSize.xs, 
+            fontWeight: typography.fontWeight.bold, 
+            letterSpacing: typography.letterSpacing.widest, 
+            color: colors.brand.fuchsia[600], 
+            marginBottom: "12px",
+            textTransform: "uppercase",
+          }}>
+            How it works
+          </div>
+          <h2 style={{ 
+            fontSize: typography.fontSize["4xl"], 
+            fontWeight: typography.fontWeight.extrabold, 
+            color: colors.text.primary, 
+            letterSpacing: typography.letterSpacing.tight, 
+            margin: "0 0 56px",
+          }}>
+            Three steps to verified human.
+          </h2>
+          <div className="steps-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "48px" }}>
             {[
-              { n:1, title:"Get invited",        body:"A family member sends you a personal invite. No invite? Join the waitlist — we'll reach out the moment someone adds you.", color:"#7c3aed" },
-              { n:2, title:"Verify you're family",body:"Confirm who invited you from a photo. Our identity gate means only real connections get in. Always.", color:"#db2777" },
-              { n:3, title:"Connect & share",    body:"Your profile, family tree, posts and photos — private to your family. No strangers ever.", color:"#ea580c" },
+              { n: 1, title: "Get invited", body: "Receive a personal invite from someone already in the network. Each invite is a vouch.", color: colors.brand.violet[700] },
+              { n: 2, title: "Pass the identity gate", body: "Prove you know who invited you. Photo-based challenge, three attempts. Bots can't pass.", color: colors.brand.fuchsia[600] },
+              { n: 3, title: "Build your trust unit", body: "Connect with ~12 people who actually know you. They vouch for you; you vouch for them.", color: colors.semantic.warning.main },
             ].map(({ n, title, body, color }) => (
               <div key={n}>
-                <div style={{ width:52, height:52, borderRadius:"50%", background:`linear-gradient(135deg,${color}ee,${color}99)`, color:"white", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"22px", fontWeight:900, margin:"0 auto 20px", boxShadow:`0 8px 24px ${color}40` }}>{n}</div>
-                <h3 style={{ fontSize:"17px", fontWeight:800, color:"#1e1b4b", margin:"0 0 10px" }}>{title}</h3>
-                <p style={{ fontSize:"14px", lineHeight:1.75, color:"#6b7280", margin:0 }}>{body}</p>
+                <div style={{ 
+                  width: 56, 
+                  height: 56, 
+                  borderRadius: radii.full, 
+                  background: `linear-gradient(135deg, ${color}ee, ${color}99)`, 
+                  color: colors.text.inverse, 
+                  display: "flex", 
+                  alignItems: "center", 
+                  justifyContent: "center", 
+                  fontSize: typography.fontSize["2xl"], 
+                  fontWeight: typography.fontWeight.black, 
+                  margin: "0 auto 20px", 
+                  boxShadow: `0 8px 24px ${color}40`,
+                }}>
+                  {n}
+                </div>
+                <h3 style={{ 
+                  fontSize: typography.fontSize.lg, 
+                  fontWeight: typography.fontWeight.extrabold, 
+                  color: colors.text.primary, 
+                  margin: "0 0 8px",
+                }}>
+                  {title}
+                </h3>
+                <p style={{ 
+                  fontSize: typography.fontSize.sm, 
+                  lineHeight: typography.lineHeight.relaxed, 
+                  color: colors.text.tertiary, 
+                  margin: 0,
+                }}>
+                  {body}
+                </p>
               </div>
             ))}
           </div>
-          <div style={{ marginTop:"72px", padding:"48px 36px", borderRadius:"24px", background:"linear-gradient(135deg,#7c3aed,#c026d3,#e11d48)", boxShadow:"0 24px 64px rgba(124,58,237,0.3)" }}>
-            <h2 style={{ fontSize:"30px", fontWeight:900, color:"white", letterSpacing:"-0.8px", margin:"0 0 8px" }}>Ready to bring your family together?</h2>
-            <p style={{ fontSize:"16px", color:"rgba(255,255,255,0.72)", margin:"0 0 28px" }}>It starts with one invite.</p>
-            <div style={{ display:"flex", gap:"12px", justifyContent:"center", flexWrap:"wrap" }}>
-              <button onClick={openSignIn} style={{ padding:"13px 26px", border:"1px solid rgba(255,255,255,0.4)", borderRadius:"999px", background:"rgba(255,255,255,0.14)", color:"white", fontSize:"15px", fontWeight:700, cursor:"pointer", backdropFilter:"blur(6px)" }}>Sign In</button>
-              <button onClick={() => openJoin("waitlist")} style={{ padding:"13px 26px", border:"none", borderRadius:"999px", background:"white", color:"#7c3aed", fontSize:"15px", fontWeight:800, cursor:"pointer", boxShadow:"0 4px 20px rgba(0,0,0,0.15)" }}>Need an Invite? →</button>
+
+          {/* CTA banner */}
+          <div style={{ 
+            marginTop: "72px", 
+            padding: "48px 36px", 
+            borderRadius: radii["2xl"], 
+            background: gradients.hero, 
+            boxShadow: shadows.brandStrong,
+          }}>
+            <h2 style={{ 
+              fontSize: typography.fontSize["3xl"], 
+              fontWeight: typography.fontWeight.black, 
+              color: colors.text.inverse, 
+              letterSpacing: typography.letterSpacing.tight, 
+              margin: "0 0 8px",
+            }}>
+              Ready to be verified?
+            </h2>
+            <p style={{ 
+              fontSize: typography.fontSize.base, 
+              color: "rgba(255,255,255,0.75)", 
+              margin: "0 0 28px",
+            }}>
+              It starts with one human who knows you.
+            </p>
+            <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
+              <button 
+                onClick={openSignIn} 
+                className="home-btn"
+                style={{ 
+                  padding: "14px 28px", 
+                  border: "1px solid rgba(255,255,255,0.3)", 
+                  borderRadius: radii.full, 
+                  background: "rgba(255,255,255,0.15)", 
+                  color: colors.text.inverse, 
+                  fontSize: typography.fontSize.base, 
+                  fontWeight: typography.fontWeight.semibold, 
+                  cursor: "pointer", 
+                  backdropFilter: "blur(8px)",
+                }}
+              >
+                Sign In
+              </button>
+              <button 
+                onClick={() => openJoin("waitlist")} 
+                className="home-btn"
+                style={{ 
+                  padding: "14px 28px", 
+                  border: "none", 
+                  borderRadius: radii.full, 
+                  background: colors.surface.card, 
+                  color: colors.brand.violet[700], 
+                  fontSize: typography.fontSize.base, 
+                  fontWeight: typography.fontWeight.bold, 
+                  cursor: "pointer", 
+                  boxShadow: shadows.lg,
+                }}
+              >
+                Get an Invite →
+              </button>
             </div>
           </div>
         </div>
-        <footer style={{ textAlign:"center", fontSize:"12px", color:"#9ca3af", marginTop:"64px" }}>
-          &copy; 2026 AMIHUMAN.NET &middot; Private family network &middot; No ads &middot; No data sold &middot; Ever.
+
+        {/* Footer */}
+        <footer style={{ 
+          textAlign: "center", 
+          fontSize: typography.fontSize.xs, 
+          color: colors.text.muted, 
+          marginTop: "64px",
+        }}>
+          © 2026 AMIHUMAN.NET · Human multi-sig identity · No ads · No data sold · Ever.
         </footer>
       </section>
 
@@ -715,46 +1051,46 @@ export function HomeClient() {
       {modal === "sign-in" && (
         <HomeModalShell onBackdrop={overlay} ariaLabelledBy="home-sign-in-title">
             <div style={{ textAlign:"center", marginBottom:"28px" }}>
-              <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
-                <TreePine style={{ width:26, height:26, color:"white" }} />
+              <div style={{ width:52, height:52, borderRadius:radii.xl, background:gradients.brand, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+                <Shield style={{ width:26, height:26, color:colors.text.inverse }} />
               </div>
-              <h2 id="home-sign-in-title" style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 5px" }}>Welcome back</h2>
-              <p style={{ fontSize:"14px", color:"#6b7280", margin:0 }}>Sign in to your family tree</p>
+              <h2 id="home-sign-in-title" style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 5px" }}>Welcome back</h2>
+              <p style={{ fontSize:typography.fontSize.sm, color:colors.text.tertiary, margin:0 }}>Sign in to your network</p>
             </div>
-            {siError && <div style={{ background:"#fdf2f8", borderLeft:"4px solid #db2777", color:"#9d174d", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{siError}</div>}
+            {siError && <div style={{ background:colors.semantic.error.light, borderLeft:`4px solid ${colors.semantic.error.main}`, color:colors.semantic.error.dark, padding:"11px 14px", borderRadius:radii.md, fontSize:typography.fontSize.sm, marginBottom:"16px" }}>{siError}</div>}
             <form onSubmit={handleLogin} style={{ display:"flex", flexDirection:"column", gap:"14px" }}>
-              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:"13px", fontWeight:700, color:"#374151" }}>
+              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:typography.fontSize.sm, fontWeight:typography.fontWeight.bold, color:colors.text.secondary }}>
                 Email
                 <input name="email" type="email" value={siEmail} onChange={e=>setSiEmail(e.target.value)} required autoFocus autoComplete="email" placeholder="jane@example.com" style={inputStyle} />
               </label>
-              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:"13px", fontWeight:700, color:"#374151" }}>
+              <label style={{ display:"flex", flexDirection:"column", gap:"6px", fontSize:typography.fontSize.sm, fontWeight:typography.fontWeight.bold, color:colors.text.secondary }}>
                 <span style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:"8px" }}>
                   <span>Password</span>
                   <Link
                     href={siEmail.trim() ? `/login?forgot=1&email=${encodeURIComponent(siEmail.trim())}` : "/login?forgot=1"}
-                    style={{ fontSize:"12px", fontWeight:600, color:"#c026d3", textDecoration:"none" }}
+                    style={{ fontSize:typography.fontSize.xs, fontWeight:typography.fontWeight.semibold, color:colors.brand.fuchsia[600], textDecoration:"none" }}
                   >
                     Forgot password?
                   </Link>
                 </span>
                 <div style={{ position:"relative" }}>
                   <input name="password" type={showPw?"text":"password"} value={siPw} onChange={e=>setSiPw(e.target.value)} required autoComplete="current-password" placeholder="Your password" style={inputStyle} />
-                  <button type="button" onClick={()=>setShowPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:"#9ca3af", cursor:"pointer", display:"flex" }}>
+                  <button type="button" onClick={()=>setShowPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:colors.text.muted, cursor:"pointer", display:"flex" }}>
                     {showPw ? <EyeOff style={{width:18,height:18}}/> : <Eye style={{width:18,height:18}}/>}
                   </button>
                 </div>
               </label>
-              <button type="submit" disabled={siLoading} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:siLoading?0.75:1, boxShadow:"0 8px 24px rgba(124,58,237,0.35)" }}>
+              <button type="submit" disabled={siLoading} style={{ height:"48px", border:"none", borderRadius:radii.lg, background:gradients.brand, color:colors.text.inverse, fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, cursor:"pointer", opacity:siLoading?0.75:1, boxShadow:shadows.brand }}>
                 {siLoading ? "Signing in…" : "Sign In →"}
               </button>
             </form>
-            <p style={{ textAlign:"center", fontSize:"14px", color:"#6b7280", margin:"20px 0 0" }}>
+            <p style={{ textAlign:"center", fontSize:typography.fontSize.sm, color:colors.text.tertiary, margin:"20px 0 0" }}>
               Need an invite?{" "}
-              <button type="button" onClick={()=>openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:"#c026d3", fontWeight:700, cursor:"pointer" }}>Join the waitlist</button>
+              <button type="button" onClick={()=>openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:colors.brand.fuchsia[600], fontWeight:typography.fontWeight.bold, cursor:"pointer" }}>Join the waitlist</button>
             </p>
-            <p style={{ textAlign:"center", fontSize:"13px", color:"#9ca3af", margin:"14px 0 0" }}>
-              Trouble here?{" "}
-              <Link href="/login" style={{ color:"#6366f1", fontWeight:600, textDecoration:"none" }}>Use the full sign-in page</Link>
+            <p style={{ textAlign:"center", fontSize:typography.fontSize.sm, color:colors.text.muted, margin:"14px 0 0" }}>
+              Trouble?{" "}
+              <Link href="/login" style={{ color:colors.brand.violet[700], fontWeight:typography.fontWeight.semibold, textDecoration:"none" }}>Use the full sign-in page</Link>
             </p>
         </HomeModalShell>
       )}
@@ -765,21 +1101,21 @@ export function HomeClient() {
             {joinStep === "invite" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"26px" }}>
-                  <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>Do you have an invite?</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", lineHeight:1.6, margin:0 }}>AMIHUMAN.NET is invite-only — every member is personally vouched for.</p>
+                  <h2 style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 8px" }}>Do you have an invite?</h2>
+                  <p style={{ fontSize:typography.fontSize.sm, color:colors.text.tertiary, lineHeight:typography.lineHeight.relaxed, margin:0 }}>AMIHUMAN is invite-only — every member is personally vouched for.</p>
                 </div>
                 <div className="join-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"14px" }}>
-                  <button onClick={openInvite} style={{ textAlign:"left", background:"#faf5ff", border:"2px solid #e9d5ff", borderRadius:"16px", padding:"22px", cursor:"pointer" }}>
-                    <div style={{ width:36, height:36, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px" }}>
-                      <Check style={{ width:18, height:18, color:"white" }} />
+                  <button onClick={openInvite} style={{ textAlign:"left", background:colors.brand.violet[50], border:`2px solid ${colors.brand.violet[200]}`, borderRadius:radii.xl, padding:"22px", cursor:"pointer" }}>
+                    <div style={{ width:36, height:36, borderRadius:radii.full, background:gradients.brand, display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px" }}>
+                      <Check style={{ width:18, height:18, color:colors.text.inverse }} />
                     </div>
-                    <h3 style={{ fontSize:"15px", fontWeight:800, color:"#1e1b4b", margin:"0 0 6px" }}>Yes — use my invite</h3>
-                    <p style={{ fontSize:"13px", lineHeight:1.5, color:"#6b7280", margin:0 }}>Verify your identity and create your account.</p>
+                    <h3 style={{ fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, color:colors.text.primary, margin:"0 0 6px" }}>Yes — use my invite</h3>
+                    <p style={{ fontSize:typography.fontSize.sm, lineHeight:typography.lineHeight.normal, color:colors.text.tertiary, margin:0 }}>Verify your identity and create your account.</p>
                   </button>
-                  <button onClick={()=>setJoinStep("waitlist")} style={{ textAlign:"left", background:"#fff1f7", border:"2px solid #fbcfe8", borderRadius:"16px", padding:"22px", cursor:"pointer" }}>
-                    <div style={{ width:36, height:36, borderRadius:"50%", background:"linear-gradient(135deg,#db2777,#e11d48)", display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px", fontWeight:800, color:"white", fontSize:"20px" }}>?</div>
-                    <h3 style={{ fontSize:"15px", fontWeight:800, color:"#1e1b4b", margin:"0 0 6px" }}>Not yet — need one</h3>
-                    <p style={{ fontSize:"13px", lineHeight:1.5, color:"#6b7280", margin:0 }}>Join the waitlist and we'll reach out when your family adds you.</p>
+                  <button onClick={()=>setJoinStep("waitlist")} style={{ textAlign:"left", background:"#fdf4ff", border:`2px solid ${colors.brand.fuchsia[500]}30`, borderRadius:radii.xl, padding:"22px", cursor:"pointer" }}>
+                    <div style={{ width:36, height:36, borderRadius:radii.full, background:`linear-gradient(135deg, ${colors.brand.fuchsia[600]}, #e11d48)`, display:"flex", alignItems:"center", justifyContent:"center", marginBottom:"12px", fontWeight:typography.fontWeight.extrabold, color:colors.text.inverse, fontSize:typography.fontSize.xl }}>?</div>
+                    <h3 style={{ fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, color:colors.text.primary, margin:"0 0 6px" }}>Not yet — need one</h3>
+                    <p style={{ fontSize:typography.fontSize.sm, lineHeight:typography.lineHeight.normal, color:colors.text.tertiary, margin:0 }}>Join the waitlist — we'll reach out when someone invites you.</p>
                   </button>
                 </div>
               </>
@@ -787,12 +1123,12 @@ export function HomeClient() {
 
             {joinStep === "waitlist" && (
               <>
-                <button onClick={()=>setJoinStep("invite")} style={{ border:"none", background:"transparent", color:"#6b7280", fontSize:"14px", fontWeight:700, cursor:"pointer", padding:0, marginBottom:"18px" }}>← Back</button>
+                <button onClick={()=>setJoinStep("invite")} style={{ border:"none", background:"transparent", color:colors.text.tertiary, fontSize:typography.fontSize.sm, fontWeight:typography.fontWeight.bold, cursor:"pointer", padding:0, marginBottom:"18px" }}>← Back</button>
                 <div style={{ textAlign:"center", marginBottom:"22px" }}>
-                  <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>Request an Invite</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", lineHeight:1.6, margin:0 }}>The moment someone in your family adds you, we'll reach out immediately.</p>
+                  <h2 style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 8px" }}>Request an Invite</h2>
+                  <p style={{ fontSize:typography.fontSize.sm, color:colors.text.tertiary, lineHeight:typography.lineHeight.relaxed, margin:0 }}>We'll reach out the moment someone invites you.</p>
                 </div>
-                {wErr && <div style={{ background:"#fdf2f8", borderLeft:"4px solid #db2777", color:"#9d174d", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{wErr}</div>}
+                {wErr && <div style={{ background:colors.semantic.error.light, borderLeft:`4px solid ${colors.semantic.error.main}`, color:colors.semantic.error.dark, padding:"11px 14px", borderRadius:radii.md, fontSize:typography.fontSize.sm, marginBottom:"16px" }}>{wErr}</div>}
                 <form onSubmit={handleWaitlist} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
                   <div className="wl-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"12px" }}>
                     <input value={wFirst} onChange={e=>setWFirst(e.target.value)} required placeholder="First Name" style={inputStyle} />
@@ -800,7 +1136,7 @@ export function HomeClient() {
                   </div>
                   <input type="email" value={wEmail} onChange={e=>setWEmail(e.target.value)} required placeholder="Email address" style={inputStyle} />
                   <input type="tel"   value={wPhone} onChange={e=>setWPhone(e.target.value)} placeholder="Phone (optional)" style={inputStyle} />
-                  <button type="submit" disabled={wLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#db2777,#e11d48)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:wLoad?0.75:1, boxShadow:"0 8px 24px rgba(219,39,119,0.3)" }}>
+                  <button type="submit" disabled={wLoad} style={{ height:"48px", border:"none", borderRadius:radii.lg, background:`linear-gradient(135deg, ${colors.brand.fuchsia[600]}, #e11d48)`, color:colors.text.inverse, fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, cursor:"pointer", opacity:wLoad?0.75:1, boxShadow:`0 8px 24px ${colors.brand.fuchsia[600]}40` }}>
                     {wLoad ? "Saving…" : "Save My Spot →"}
                   </button>
                 </form>
@@ -809,12 +1145,12 @@ export function HomeClient() {
 
             {joinStep === "success" && (
               <div style={{ textAlign:"center" }}>
-                <div style={{ width:68, height:68, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 18px" }}>
-                  <Check style={{ width:32, height:32, color:"white" }} />
+                <div style={{ width:68, height:68, borderRadius:radii.full, background:gradients.brand, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 18px" }}>
+                  <Check style={{ width:32, height:32, color:colors.text.inverse }} />
                 </div>
-                <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>You're on the list! 🎉</h2>
-                <p style={{ fontSize:"15px", color:"#6b7280", lineHeight:1.6, margin:"0 0 24px" }}>We'll contact you the moment your invite is ready. Watch your inbox.</p>
-                <button onClick={close} style={{ height:"46px", padding:"0 28px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer" }}>Done</button>
+                <h2 style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 8px" }}>You're on the list!</h2>
+                <p style={{ fontSize:typography.fontSize.base, color:colors.text.tertiary, lineHeight:typography.lineHeight.relaxed, margin:"0 0 24px" }}>We'll contact you the moment your invite is ready.</p>
+                <button onClick={close} style={{ height:"46px", padding:"0 28px", border:"none", borderRadius:radii.lg, background:gradients.brand, color:colors.text.inverse, fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, cursor:"pointer" }}>Done</button>
               </div>
             )}
         </HomeModalShell>
@@ -822,31 +1158,30 @@ export function HomeClient() {
 
       {/* MODAL: Send invite (member path → sign in) */}
       {modal === "send-invite" && (
-        <HomeModalShell maxWidth="540px" onBackdrop={overlay}>
+        <HomeModalShell maxWidth="480px" onBackdrop={overlay}>
           <div style={{ textAlign:"center", marginBottom:"26px" }}>
-            <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#0ea5e9,#6366f1)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
-              <Send style={{ width:24, height:24, color:"white" }} />
+            <div style={{ width:52, height:52, borderRadius:radii.xl, background:"linear-gradient(135deg, #0ea5e9, #6366f1)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+              <Send style={{ width:24, height:24, color:colors.text.inverse }} />
             </div>
-            <h2 style={{ fontSize:"26px", fontWeight:900, color:"#1e1b4b", margin:"0 0 8px" }}>Send an invite</h2>
-            <p style={{ fontSize:"14px", color:"#6b7280", lineHeight:1.65, margin:0 }}>
-              Invite someone by email with a photo-based identity check — they prove who invited them before they join.
-              Sign in to compose and send invites from your dashboard.
+            <h2 style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 8px" }}>Send an invite</h2>
+            <p style={{ fontSize:typography.fontSize.sm, color:colors.text.tertiary, lineHeight:typography.lineHeight.relaxed, margin:0 }}>
+              Invite someone with a photo-based identity check. Sign in to send invites.
             </p>
           </div>
           <button
             type="button"
             onClick={() => { setSiErr(""); setModal("sign-in"); }}
-            style={{ width:"100%", height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", boxShadow:"0 8px 24px rgba(124,58,237,0.35)", marginBottom:"12px" }}
+            style={{ width:"100%", height:"48px", border:"none", borderRadius:radii.lg, background:gradients.brand, color:colors.text.inverse, fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, cursor:"pointer", boxShadow:shadows.brand, marginBottom:"12px" }}
           >
             Sign in to send invites →
           </button>
-          <p style={{ textAlign:"center", fontSize:"14px", color:"#6b7280", margin:"0 0 14px" }}>
-            Not a member yet?{" "}
-            <button type="button" onClick={() => openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:"#c026d3", fontWeight:700, cursor:"pointer" }}>Request an invite</button>
+          <p style={{ textAlign:"center", fontSize:typography.fontSize.sm, color:colors.text.tertiary, margin:"0 0 14px" }}>
+            Not a member?{" "}
+            <button type="button" onClick={() => openJoin("waitlist")} style={{ border:"none", background:"transparent", padding:0, color:colors.brand.fuchsia[600], fontWeight:typography.fontWeight.bold, cursor:"pointer" }}>Request an invite</button>
           </p>
-          <p style={{ textAlign:"center", fontSize:"13px", color:"#9ca3af", margin:0 }}>
+          <p style={{ textAlign:"center", fontSize:typography.fontSize.sm, color:colors.text.muted, margin:0 }}>
             Got an email invite?{" "}
-            <button type="button" onClick={openInvite} style={{ border:"none", background:"transparent", padding:0, color:"#6366f1", fontWeight:700, cursor:"pointer" }}>Use my invite</button>
+            <button type="button" onClick={openInvite} style={{ border:"none", background:"transparent", padding:0, color:colors.brand.violet[700], fontWeight:typography.fontWeight.bold, cursor:"pointer" }}>Use my invite</button>
           </p>
         </HomeModalShell>
       )}

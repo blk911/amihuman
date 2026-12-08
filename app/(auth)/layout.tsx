@@ -1,38 +1,72 @@
 // app/(auth)/layout.tsx
 
 import Link from "next/link";
-import { TreePine } from "lucide-react";
+import { Shield } from "lucide-react";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="min-h-screen flex flex-col"
       style={{
-        backgroundImage: "url('/uploads/index-bg3.webp')",
-        backgroundSize: "cover",
-        backgroundPosition: "center center",
+        background: "linear-gradient(135deg, #faf5ff 0%, #fdf4ff 50%, #f3e8ff 100%)",
         position: "relative",
       }}
     >
-      {/* Overlay */}
-      <div style={{ position:"absolute", inset:0, background:"linear-gradient(160deg,rgba(4,6,28,0.55) 0%,rgba(10,8,40,0.38) 50%,rgba(4,6,28,0.62) 100%)", zIndex:0 }} />
-
       {/* Nav */}
-      <nav style={{ position:"relative", zIndex:1, display:"flex", alignItems:"center", justifyContent:"center", padding:"20px 24px", borderBottom:"1px solid rgba(255,255,255,0.1)" }}>
-        <Link href="/" style={{ display:"flex", alignItems:"center", gap:"9px", textDecoration:"none" }}>
-          <div style={{ width:34, height:34, borderRadius:"10px", background:"rgba(255,255,255,0.15)", border:"1px solid rgba(255,255,255,0.3)", backdropFilter:"blur(6px)", display:"flex", alignItems:"center", justifyContent:"center" }}>
-            <TreePine style={{ width:18, height:18, color:"white" }} />
+      <nav style={{ 
+        position: "relative", 
+        zIndex: 1, 
+        display: "flex", 
+        alignItems: "center", 
+        justifyContent: "center", 
+        padding: "24px",
+      }}>
+        <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}>
+          <div style={{ 
+            width: 36, 
+            height: 36, 
+            borderRadius: "12px", 
+            overflow: "hidden",
+            border: "1px solid #e7e5e4",
+            boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+          }}>
+            <img src="/images/amihuman-logo.png" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
-          <span style={{ fontSize:"17px", fontWeight:800, color:"white", letterSpacing:"-0.3px" }}>AMIHUMAN.NET</span>
+          <span style={{ fontSize: "18px", fontWeight: 800, color: "#1c1917", letterSpacing: "-0.3px" }}>AMIHUMAN.NET</span>
         </Link>
       </nav>
 
       {/* Centered card */}
-      <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", padding:"24px", position:"relative", zIndex:1 }}>
-        <div style={{ width:"100%", maxWidth:"460px", background:"rgba(255,255,255,0.97)", borderRadius:"22px", boxShadow:"0 24px 64px rgba(0,0,0,0.35)", backdropFilter:"blur(12px)" }}>
+      <div style={{ 
+        flex: 1, 
+        display: "flex", 
+        alignItems: "center", 
+        justifyContent: "center", 
+        padding: "24px", 
+        position: "relative", 
+        zIndex: 1,
+      }}>
+        <div style={{ 
+          width: "100%", 
+          maxWidth: "440px", 
+          background: "white", 
+          borderRadius: "22px", 
+          boxShadow: "0 16px 48px rgba(124,58,237,0.12), 0 4px 16px rgba(0,0,0,0.06)",
+          border: "1px solid #f5f5f4",
+        }}>
           {children}
         </div>
       </div>
+
+      {/* Footer */}
+      <footer style={{ 
+        textAlign: "center", 
+        padding: "16px 24px 24px", 
+        fontSize: "12px", 
+        color: "#78716c",
+      }}>
+        © 2026 AMIHUMAN.NET · Invitation-only human network
+      </footer>
     </div>
   );
 }
