@@ -141,32 +141,355 @@ export async function getDemoStats(): Promise<DemoStats> {
 
 export async function clearDemoData(): Promise<ClearResult> {
   try {
-    await prisma.trustUnitMember.deleteMany({
-      where: { trustUnit: { isDemo: true } },
+    // Get demo user IDs and demo trust unit IDs upfront
+    const demoUsers = await prisma.user.findMany({
+      where: { isDemo: true },
+      select: { id: true },
     });
-    
-    const triadsDeleted = await prisma.trustUnit.deleteMany({ where: { isDemo: true } });
-    const invitesDeleted = await prisma.invite.deleteMany({ where: { isDemo: true } });
-    
-    await prisma.profile.deleteMany({ where: { user: { isDemo: true } } });
-    await prisma.session.deleteMany({ where: { user: { isDemo: true } } });
-    
-    const membersDeleted = await prisma.user.deleteMany({ where: { isDemo: true } });
+    const demoUserIds = demoUsers.map(u => u.id);
+
+    const demoTrustUnits = await prisma.trustUnit.findMany({
+      where: { isDemo: true },
+      select: { id: true },
+    });
+    const demoTrustUnitIds = demoTrustUnits.map(tu => tu.id);
+
+    // Get demo invite IDs
+    const demoInvites = await prisma.invite.findMany({
+      where: { isDemo: true },
+      select: { id: true },
+    });
+    const demoInviteIds = demoInvites.map(i => i.id);
+
+    if (demoUserIds.length === 0 && demoTrustUnitIds.length === 0 && demoInviteIds.length === 0) {
+      return {
+        success: true,
+        membersDeleted: 0,
+        invitesDeleted: 0,
+        triadsDeleted: 0,
+      };
+    }
+
+    // Run the entire clear in a transaction for atomicity
+    const result = await prisma.$transaction(async (tx) => {
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 1: Null out FKs on non-demo users pointing to demo users
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      // Null invitedById on non-demo users pointing to demo users
+      if (demoUserIds.length > 0) {
+        await tx.user.updateMany({
+          where: {
+            isDemo: false,
+            invitedById: { in: demoUserIds },
+          },
+          data: { invitedById: null },
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 2: Delete Msg Vault rows referencing demo users (Restrict FKs)
+      // Order: governance events → messages → participants → notices → conversations
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      if (demoUserIds.length > 0) {
+        // AihMsgGovernanceEvent — actorUserId is Restrict
+        await tx.aihMsgGovernanceEvent.deleteMany({
+          where: { actorUserId: { in: demoUserIds } },
+        });
+
+        // AihMsgMessage — authorId is Restrict
+        await tx.aihMsgMessage.deleteMany({
+          where: { authorId: { in: demoUserIds } },
+        });
+
+        // AihMsgParticipant — userId is Restrict
+        await tx.aihMsgParticipant.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        // AihMsgNotice — userId is Cascade but let's be explicit
+        await tx.aihMsgNotice.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        // AihMsgConversation — createdById is Restrict
+        await tx.aihMsgConversation.deleteMany({
+          where: { createdById: { in: demoUserIds } },
+        });
+      }
+
+      // Also delete Msg Vault rows referencing demo trust units
+      if (demoTrustUnitIds.length > 0) {
+        // First get conversation IDs for demo trust units
+        const convos = await tx.aihMsgConversation.findMany({
+          where: { trustUnitId: { in: demoTrustUnitIds } },
+          select: { id: true },
+        });
+        const convoIds = convos.map(c => c.id);
+
+        if (convoIds.length > 0) {
+          await tx.aihMsgGovernanceEvent.deleteMany({
+            where: { conversationId: { in: convoIds } },
+          });
+          await tx.aihMsgMessage.deleteMany({
+            where: { conversationId: { in: convoIds } },
+          });
+          await tx.aihMsgParticipant.deleteMany({
+            where: { conversationId: { in: convoIds } },
+          });
+          await tx.aihMsgNotice.deleteMany({
+            where: { conversationId: { in: convoIds } },
+          });
+          await tx.aihMsgConversation.deleteMany({
+            where: { id: { in: convoIds } },
+          });
+        }
+      }
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 3: Delete AIH Safe activity rows (Restrict FKs)
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      if (demoUserIds.length > 0) {
+        // AihActivityComment — authorId is Restrict
+        await tx.aihActivityComment.deleteMany({
+          where: { authorId: { in: demoUserIds } },
+        });
+
+        // AihActivityPost — authorId is Restrict
+        await tx.aihActivityPost.deleteMany({
+          where: { authorId: { in: demoUserIds } },
+        });
+      }
+
+      // Delete activity posts on demo trust units
+      if (demoTrustUnitIds.length > 0) {
+        // First delete comments on those posts
+        const postsOnDemoTU = await tx.aihActivityPost.findMany({
+          where: { trustUnitId: { in: demoTrustUnitIds } },
+          select: { id: true },
+        });
+        const postIds = postsOnDemoTU.map(p => p.id);
+        if (postIds.length > 0) {
+          await tx.aihActivityComment.deleteMany({
+            where: { postId: { in: postIds } },
+          });
+        }
+        await tx.aihActivityPost.deleteMany({
+          where: { trustUnitId: { in: demoTrustUnitIds } },
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 4: Delete AIH Safe governance rows (Restrict FKs)
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      if (demoUserIds.length > 0) {
+        // AihApprovalRequest — requestorId and approverId are Restrict
+        await tx.aihApprovalRequest.deleteMany({
+          where: {
+            OR: [
+              { requestorId: { in: demoUserIds } },
+              { approverId: { in: demoUserIds } },
+            ],
+          },
+        });
+
+        // AihGuardianRelationship — guardianUserId and childUserId are Restrict
+        await tx.aihGuardianRelationship.deleteMany({
+          where: {
+            OR: [
+              { guardianUserId: { in: demoUserIds } },
+              { childUserId: { in: demoUserIds } },
+            ],
+          },
+        });
+
+        // AihFamilyUnitMember — userId is Restrict
+        await tx.aihFamilyUnitMember.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        // AihFamilyUnit — createdByUserId is Restrict
+        await tx.aihFamilyUnit.deleteMany({
+          where: { createdByUserId: { in: demoUserIds } },
+        });
+
+        // AihPolicyProfile — userId is Cascade but be explicit
+        await tx.aihPolicyProfile.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 5: Delete Trust Unit related rows
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      if (demoTrustUnitIds.length > 0) {
+        // AihTrustUnitMeta — trustUnitId is Restrict
+        await tx.aihTrustUnitMeta.deleteMany({
+          where: { trustUnitId: { in: demoTrustUnitIds } },
+        });
+
+        // TrustUnitMember for demo trust units (includes anchor's membership in demo units)
+        await tx.trustUnitMember.deleteMany({
+          where: { trustUnitId: { in: demoTrustUnitIds } },
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 6: Delete user-related rows with Cascade (explicit for safety)
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      if (demoUserIds.length > 0) {
+        // Trust graph — user relations
+        await tx.trustUnitMember.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        await tx.trustUnitApproval.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        await tx.trustUnitRequestMember.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        await tx.trustUnitRequest.deleteMany({
+          where: { createdById: { in: demoUserIds } },
+        });
+
+        await tx.connectionRequest.deleteMany({
+          where: {
+            OR: [
+              { requesterId: { in: demoUserIds } },
+              { targetId: { in: demoUserIds } },
+            ],
+          },
+        });
+
+        await tx.treeViewPreference.deleteMany({
+          where: {
+            OR: [
+              { viewerId: { in: demoUserIds } },
+              { targetId: { in: demoUserIds } },
+            ],
+          },
+        });
+
+        // Identity change workflow
+        await tx.identityChangeAcknowledgment.deleteMany({
+          where: { inviteeId: { in: demoUserIds } },
+        });
+
+        await tx.identityChangeRequest.deleteMany({
+          where: { requesterId: { in: demoUserIds } },
+        });
+
+        // Social / feed
+        await tx.like.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        await tx.comment.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        await tx.postVisibility.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        await tx.dashboardSpaceMember.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        // Studios
+        await tx.studioBuilderDraft.deleteMany({
+          where: { ownerUserId: { in: demoUserIds } },
+        });
+
+        await tx.studio.deleteMany({
+          where: { ownerId: { in: demoUserIds } },
+        });
+
+        // Sessions and profiles
+        await tx.session.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+
+        await tx.profile.deleteMany({
+          where: { userId: { in: demoUserIds } },
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 7: Delete invite-related rows
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      if (demoInviteIds.length > 0) {
+        // TrustUnitRequestPendingInvite — inviteId is Cascade
+        await tx.trustUnitRequestPendingInvite.deleteMany({
+          where: { inviteId: { in: demoInviteIds } },
+        });
+
+        // InviteResetRequest — inviteId is Cascade
+        await tx.inviteResetRequest.deleteMany({
+          where: { inviteId: { in: demoInviteIds } },
+        });
+      }
+
+      // Also delete invite reset requests created by demo users
+      if (demoUserIds.length > 0) {
+        await tx.inviteResetRequest.deleteMany({
+          where: { requesterId: { in: demoUserIds } },
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 8: Delete the demo trust units
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      const triadsDeleted = await tx.trustUnit.deleteMany({
+        where: { isDemo: true },
+      });
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 9: Delete the demo invites
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      const invitesDeleted = await tx.invite.deleteMany({
+        where: { isDemo: true },
+      });
+
+      // ═══════════════════════════════════════════════════════════════════════
+      // PHASE 10: Finally delete the demo users
+      // ═══════════════════════════════════════════════════════════════════════
+      
+      const membersDeleted = await tx.user.deleteMany({
+        where: { isDemo: true },
+      });
+
+      return {
+        membersDeleted: membersDeleted.count,
+        invitesDeleted: invitesDeleted.count,
+        triadsDeleted: triadsDeleted.count,
+      };
+    });
 
     return {
       success: true,
-      membersDeleted: membersDeleted.count,
-      invitesDeleted: invitesDeleted.count,
-      triadsDeleted: triadsDeleted.count,
+      ...result,
     };
   } catch (error) {
-    console.error("Failed to clear demo data:", error);
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Failed to clear demo data:", errorMessage, error);
     return {
       success: false,
       membersDeleted: 0,
       invitesDeleted: 0,
       triadsDeleted: 0,
-      error: error instanceof Error ? error.message : "Unknown error",
+      error: errorMessage,
     };
   }
 }
