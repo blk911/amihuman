@@ -92,6 +92,7 @@ export default function InviteChallengePage() {
 
   // ── Not found / expired ──────────────────────────────────
   if (stage === "not_found" || stage === "expired") {
+    const wasLockedByGuesses = stage === "expired" && attemptsLeft === 0;
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: colors.surface.page, padding: "24px" }}>
         <div style={{ maxWidth: "400px", width: "100%", textAlign: "center", background: colors.surface.card, borderRadius: radii["2xl"], padding: "32px", boxShadow: shadows.elevated }}>
@@ -99,15 +100,19 @@ export default function InviteChallengePage() {
             <AlertTriangle style={{ width: 24, height: 24, color: colors.semantic.error.main }} />
           </div>
           <h1 style={{ fontSize: typography.fontSize.xl, fontWeight: typography.fontWeight.bold, color: colors.text.primary, margin: "0 0 8px" }}>
-            {stage === "expired" ? "Invite expired" : "Invite not found"}
+            {wasLockedByGuesses ? "Invite locked" : stage === "expired" ? "Invite expired" : "Invite not found"}
           </h1>
           <p style={{ fontSize: typography.fontSize.sm, color: colors.text.tertiary, margin: "0 0 8px" }}>
-            {stage === "expired"
-              ? "This invite has expired due to too many failed attempts or it timed out."
-              : "This invite link is invalid or has already been used."}
+            {wasLockedByGuesses
+              ? "This invite was locked because the name didn't match after 3 attempts."
+              : stage === "expired"
+                ? "This invite has expired."
+                : "This invite link is invalid or has already been used."}
           </p>
           <p style={{ fontSize: typography.fontSize.sm, color: colors.text.muted, margin: "0 0 20px" }}>
-            Ask the person who invited you to send a new invite.
+            {wasLockedByGuesses
+              ? "Ask the person who invited you to request a reset from their sent invites list."
+              : "Ask the person who invited you to send a new invite."}
           </p>
           <Link href="/" style={{ display: "block", padding: "12px 20px", background: colors.surface.muted, border: `1px solid ${colors.border.default}`, borderRadius: radii.lg, color: colors.text.primary, fontWeight: typography.fontWeight.semibold, fontSize: typography.fontSize.sm, textDecoration: "none" }}>
             Go to AMIHUMAN.NET

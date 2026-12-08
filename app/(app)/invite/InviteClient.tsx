@@ -28,10 +28,12 @@ import {
 
 interface Invite {
   id: string;
+  token: string;
   recipientEmail: string;
   relationship: string | null;
   status: "PENDING" | "ACCEPTED" | "REGISTERED" | "EXPIRED" | "CANCELLED";
   attempts: number;
+  maxAttempts: number;
   expiresAt: string;
   acceptedAt: string | null;
   createdAt: string;
@@ -42,6 +44,7 @@ interface Invite {
     lastName: string;
     status: string;
   } | null;
+  resetRequests?: Array<{ id: string; status: string; createdAt: string }>;
 }
 
 export interface Me {
@@ -332,6 +335,9 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
   const [targetUser,       setTargetUser]       = useState<ExistingUser | null>(null);
   const [trustCandidates,  setTrustCandidates]  = useState<ExistingUser[]>([]);
   const [inviteListError,  setInviteListError]  = useState<string | null>(null);
+  const [requestingReset,  setRequestingReset]  = useState<string | null>(null); // invite id being reset
+  const [canRequestReset,  setCanRequestReset]  = useState(true);
+  const [nextResetAvailable, setNextResetAvailable] = useState<string | null>(null);
 
   // ── derived values — computed BEFORE any handler that references them ──
   const hasEmail      = recipientEmail.includes("@");
@@ -395,6 +401,42 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
     }
     setActioning(null);
   };
+
+  const handleRequestReset = async (inviteId: string) => {
+    setRequestingReset(inviteId);
+    try {
+      const res = await fetch("/api/invite/reset-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inviteId }),
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (res.ok) {
+        await loadInvites();
+        await loadResetCooldown();
+      } else {
+        alert(data.error || "Failed to request reset");
+      }
+    } catch {
+      alert("Failed to request reset");
+    } finally {
+      setRequestingReset(null);
+    }
+  };
+
+  const loadResetCooldown = async () => {
+    try {
+      const res = await fetch("/api/invite/reset-request", { credentials: "include" });
+      const data = await res.json();
+      setCanRequestReset(data.canRequest ?? true);
+      setNextResetAvailable(data.nextResetAvailable ?? null);
+    } catch {
+      // Ignore error, default to allowing
+    }
+  };
+
+  useEffect(() => { loadResetCooldown(); }, []);
 
   const handleDelete = async (id: string) => {
     setActioning(id);
@@ -1072,6 +1114,42 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                       <Icon style={{ width:12, height:12 }} />
                       {cfg.label}
                     </span>
+
+                    {/* Locked indicator and reset request button */}
+                    {(invite.status === "EXPIRED" && invite.attempts >= (invite.maxAttempts || 3)) && (() => {
+                      const hasPendingRequest = invite.resetRequests?.some(r => r.status === "PENDING");
+                      const hasApprovedRequest = invite.resetRequests?.some(r => r.status === "APPROVED");
+                      return (
+                        <div style={{ display:"flex", alignItems:"center", gap:"6px", flexShrink:0 }}>
+                          <span style={{ display:"flex", alignItems:"center", gap:"4px", fontSize:"11px", fontWeight:700, padding:"4px 10px", borderRadius:"999px", background:"#fef2f2", color:"#dc2626", border:"1px solid #fecaca" }}>
+                            <AlertCircle style={{ width:12, height:12 }} />
+                            Locked: name didn't match
+                          </span>
+                          {hasPendingRequest ? (
+                            <span style={{ fontSize:"11px", fontWeight:600, color:"#f59e0b", padding:"4px 10px", borderRadius:"8px", background:"#fef9c3", border:"1px solid #fde68a" }}>
+                              Reset pending
+                            </span>
+                          ) : hasApprovedRequest ? (
+                            <span style={{ fontSize:"11px", fontWeight:600, color:"#16a34a", padding:"4px 10px", borderRadius:"8px", background:"#dcfce7", border:"1px solid #bbf7d0" }}>
+                              Reset approved
+                            </span>
+                          ) : canRequestReset ? (
+                            <button
+                              onClick={() => handleRequestReset(invite.id)}
+                              disabled={requestingReset === invite.id}
+                              style={{ display:"flex", alignItems:"center", gap:"4px", padding:"4px 10px", border:"1px solid #d8b4fe", borderRadius:"8px", background:"#faf5ff", color:"#7c3aed", fontSize:"11px", fontWeight:700, cursor:"pointer", opacity: requestingReset === invite.id ? 0.6 : 1 }}
+                            >
+                              <RefreshCw style={{ width:12, height:12 }} />
+                              {requestingReset === invite.id ? "Requesting…" : "Request reset"}
+                            </button>
+                          ) : (
+                            <span style={{ fontSize:"10px", color:"#78716c" }} title={nextResetAvailable ? `Available after ${new Date(nextResetAvailable).toLocaleDateString()}` : ""}>
+                              1 reset / 30 days
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {invite.status === "REGISTERED" && invite.recipientAccount && (
                       <span

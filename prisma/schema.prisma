@@ -106,6 +106,10 @@ model User {
   aihMsgNotices              AihMsgNotice[]
   aihMsgGovernanceEvents     AihMsgGovernanceEvent[]  @relation("AihMsgGovernanceEventActor")
 
+  // Invite reset requests
+  inviteResetRequestsCreated    InviteResetRequest[]  @relation("InviteResetRequester")
+  inviteResetRequestsAdministered InviteResetRequest[] @relation("InviteResetAdmin")
+
   @@map("users")
 }
 
@@ -488,8 +492,35 @@ model Invite {
   isDemo         Boolean      @default(false) @map("is_demo")
 
   trustUnitPendingSlots TrustUnitRequestPendingInvite[]
+  resetRequests         InviteResetRequest[]
 
   @@map("invites")
+}
+
+// Reset request for a locked invite (3 wrong name guesses)
+// Members can request 1 approved reset per 30 days; admin approves/denies.
+model InviteResetRequest {
+  id          String                   @id @default(cuid())
+  inviteId    String
+  invite      Invite                   @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+  requesterId String
+  requester   User                     @relation("InviteResetRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  status      InviteResetRequestStatus @default(PENDING)
+  adminId     String?
+  admin       User?                    @relation("InviteResetAdmin", fields: [adminId], references: [id], onDelete: SetNull)
+  createdAt   DateTime                 @default(now())
+  decidedAt   DateTime?
+
+  @@index([inviteId])
+  @@index([requesterId])
+  @@index([status])
+  @@map("invite_reset_requests")
+}
+
+enum InviteResetRequestStatus {
+  PENDING
+  APPROVED
+  DENIED
 }
 
 enum InviteStatus {
