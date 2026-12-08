@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, Users, Mail,
-  LogOut, Settings, ChevronDown, ShieldCheck, Building2, Tv2, LineChart,
+  LogOut, Settings, ChevronDown, ShieldCheck, Building2, Tv2, LineChart, FlaskConical,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import type { User as PrismaUser } from "@prisma/client";
@@ -36,6 +36,12 @@ const INVITE = { href: "/invite", label: "Invite", icon: Mail };
 
 const MSG_VAULT_HREF = "/msg-vault";
 const FAMILY_SAFE_HREF = "/aihsafe";
+const DISCOVERY_HREF = "/discovery";
+
+const TECH_LABS_ITEMS = [
+  { href: FAMILY_SAFE_HREF, label: "Family Safe", icon: ShieldCheck },
+  { href: DISCOVERY_HREF, label: "Discovery", icon: Tv2 },
+];
 
 const FAMILY_ITEMS = [
   { href: "/tree", label: "My People" },
@@ -57,9 +63,16 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
   const platformAdminActive = isPlatformAdminSidebarActive(pathname);
   const settingsActive = isSettingsSidebarActive(pathname);
 
+  const techLabsActive =
+    pathname === FAMILY_SAFE_HREF ||
+    pathname.startsWith(`${FAMILY_SAFE_HREF}/`) ||
+    pathname === DISCOVERY_HREF ||
+    pathname.startsWith(`${DISCOVERY_HREF}/`);
+
   const [settingsOpen, setSettingsOpen] = useState(settingsActive);
   const [marketIntelOpen, setMarketIntelOpen] = useState(marketIntelActive);
   const [platformAdminOpen, setPlatformAdminOpen] = useState(platformAdminActive);
+  const [techLabsOpen, setTechLabsOpen] = useState(techLabsActive);
 
   /** Expand Settings submenu when navigating to a settings route. */
   useEffect(() => {
@@ -73,6 +86,10 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
   useEffect(() => {
     if (platformAdminActive) setPlatformAdminOpen(true);
   }, [platformAdminActive]);
+
+  useEffect(() => {
+    if (techLabsActive) setTechLabsOpen(true);
+  }, [techLabsActive]);
 
   const handleLogout = async () => {
     try {
@@ -214,24 +231,6 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
               {vaultNotificationCount > 99 ? "99+" : vaultNotificationCount}
             </span>
           )}
-        </Link>
-
-        {/* Family Safe — governance & policy (separate from Msg Vault) */}
-        <Link
-          href={FAMILY_SAFE_HREF}
-          style={linkStyle(pathname === FAMILY_SAFE_HREF || pathname.startsWith(`${FAMILY_SAFE_HREF}/`))}
-        >
-          <ShieldCheck style={{width:"18px",height:"18px",flexShrink:0}} />
-          Family Safe
-        </Link>
-
-        {/* Discovery Channel — family-safe learning hub */}
-        <Link
-          href="/discovery"
-          style={linkStyle(pathname === "/discovery" || pathname.startsWith("/discovery/"))}
-        >
-          <Tv2 style={{width:"18px",height:"18px",flexShrink:0}} />
-          Discovery Channel
         </Link>
 
         {/* Platform Admin — discovery, social, operators, members, invites, VMB product */}
@@ -422,6 +421,61 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
           <Building2 style={{width:"18px",height:"18px",flexShrink:0}} />
           AIH Studios
         </Link>
+
+        {/* Tech Labs — experimental features (Family Safe, Discovery) */}
+        <button
+          onClick={() => {
+            if (!techLabsActive) {
+              router.push(FAMILY_SAFE_HREF);
+              setTechLabsOpen(true);
+              return;
+            }
+            setTechLabsOpen((v) => !v);
+          }}
+          style={{
+            ...linkStyle(techLabsActive),
+            width: "100%",
+            background: techLabsActive
+              ? "linear-gradient(135deg,rgba(139,92,246,0.75),rgba(167,139,250,0.55))"
+              : "transparent",
+            border: techLabsActive ? "1px solid rgba(255,255,255,0.12)" : "1px solid transparent",
+            cursor: "pointer",
+          }}
+        >
+          <FlaskConical style={{ width: "18px", height: "18px", flexShrink: 0 }} />
+          <span style={{ flex: 1, textAlign: "left" }}>Tech Labs</span>
+          <ChevronDown
+            style={{
+              width: "15px",
+              height: "15px",
+              flexShrink: 0,
+              transform: techLabsOpen ? "rotate(180deg)" : "rotate(0deg)",
+              transition: "transform 0.2s",
+            }}
+          />
+        </button>
+
+        {techLabsOpen && (
+          <div style={{ marginBottom: "3px" }}>
+            {TECH_LABS_ITEMS.map(({ href, label, icon: Icon }) => {
+              const active =
+                pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <Link key={href} href={href} style={subLinkStyle(active)}>
+                  <Icon
+                    style={{
+                      width: "14px",
+                      height: "14px",
+                      flexShrink: 0,
+                      opacity: active ? 1 : 0.6,
+                    }}
+                  />
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        )}
 
       </SidebarNav>
 
