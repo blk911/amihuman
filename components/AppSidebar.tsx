@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import type { User as PrismaUser } from "@prisma/client";
-import { getCurrentUserStudioHref, isStudiosPrimaryNavActive } from "@/lib/studios/getCurrentUserStudioHref";
 import { formatDisplayInitials, formatDisplayName } from "@/lib/user/display-name";
 import {
   SidebarFooter,
@@ -41,6 +40,7 @@ const DISCOVERY_HREF = "/discovery";
 const TECH_LABS_ITEMS = [
   { href: FAMILY_SAFE_HREF, label: "Family Safe", icon: ShieldCheck },
   { href: DISCOVERY_HREF, label: "Discovery", icon: Tv2 },
+  { href: "/studios", label: "AIH Studios", icon: Building2 },
 ];
 
 const FAMILY_ITEMS = [
@@ -67,7 +67,9 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
     pathname === FAMILY_SAFE_HREF ||
     pathname.startsWith(`${FAMILY_SAFE_HREF}/`) ||
     pathname === DISCOVERY_HREF ||
-    pathname.startsWith(`${DISCOVERY_HREF}/`);
+    pathname.startsWith(`${DISCOVERY_HREF}/`) ||
+    pathname === "/studios" ||
+    pathname.startsWith("/studios/");
 
   const [settingsOpen, setSettingsOpen] = useState(settingsActive);
   const [marketIntelOpen, setMarketIntelOpen] = useState(marketIntelActive);
@@ -101,8 +103,6 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
   };
 
   const initials = formatDisplayInitials(user);
-
-  const studiosHref = getCurrentUserStudioHref(user);
 
   const linkStyle = (active: boolean) => ({
     display:"flex", alignItems:"center", gap:"13px",
@@ -407,7 +407,7 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
           </Link>
         )}
 
-        {/* Separates core trust/network nav from AIH Studios (connected platform). */}
+        {/* Separates core trust/network nav from Tech Labs. */}
         <div
           role="separator"
           aria-orientation="horizontal"
@@ -417,12 +417,7 @@ export function AppSidebar({ user, open = false, vaultNotificationCount = 0 }: P
           }}
         />
 
-        <Link href={studiosHref} style={linkStyle(isStudiosPrimaryNavActive(pathname, studiosHref))}>
-          <Building2 style={{width:"18px",height:"18px",flexShrink:0}} />
-          AIH Studios
-        </Link>
-
-        {/* Tech Labs — experimental features (Family Safe, Discovery) */}
+        {/* Tech Labs — experimental features (Family Safe, Discovery, AIH Studios) */}
         <button
           onClick={() => {
             if (!techLabsActive) {
