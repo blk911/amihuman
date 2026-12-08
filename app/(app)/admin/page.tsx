@@ -10,6 +10,7 @@ import { AdminIdentityQueue } from "@/components/admin/AdminIdentityQueue";
 import { IncomingIdentityAcks } from "@/components/dashboard/IncomingIdentityAcks";
 import { DashboardTrustUnitGate } from "@/components/dashboard/DashboardTrustUnitGate";
 import { DemoNetworkControls } from "@/components/admin/DemoNetworkControls";
+import { InviteResetRequestsList } from "@/components/admin/InviteResetRequestsList";
 import { getPendingTrustRequestsSafe, serializeTrustGateRequests } from "@/lib/trust";
 import { getDatabaseHostHint } from "@/lib/db/databaseHostHint";
 import { formatDisplayName } from "@/lib/user/display-name";
@@ -157,6 +158,8 @@ export default async function AdminPage() {
       <AnnouncementComposer />
 
       <AdminLists members={recentMembers} invites={recentInvites} waitlist={recentWaitlist} />
+
+      <InviteResetRequestsList />
 
       <DemoNetworkControls />
 
