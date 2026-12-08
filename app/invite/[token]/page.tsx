@@ -3,10 +3,11 @@
 // The "Who Am I?" identity challenge page
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Shield, ShieldCheck, AlertTriangle, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { colors, gradients, radii, shadows, typography, transitions } from "@/lib/design/tokens";
+import { WelcomeModal } from "@/components/invite/WelcomeModal";
 
 type InviteInfo = {
   inviteId: string;
@@ -16,11 +17,15 @@ type InviteInfo = {
   attemptsLeft: number;
 };
 
-type Stage = "loading" | "challenge" | "success" | "expired" | "not_found";
+type Stage = "loading" | "welcome" | "challenge" | "success" | "expired" | "not_found";
 
 export default function InviteChallengePage() {
   const { token } = useParams<{ token: string }>();
+  const searchParams = useSearchParams();
   const router = useRouter();
+
+  // Check for preview mode (either welcome-preview token or ?preview=1)
+  const isPreviewMode = token === "welcome-preview" || searchParams.get("preview") === "1";
 
   const [stage, setStage] = useState<Stage>("loading");
   const [invite, setInvite] = useState<InviteInfo | null>(null);
@@ -29,8 +34,31 @@ export default function InviteChallengePage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [attemptsLeft, setAttemptsLeft] = useState(3);
 
+  // Check if welcome was already dismissed for this token
+  const getWelcomeDismissedKey = (t: string) => `welcome_dismissed_${t}`;
+  const wasWelcomeDismissed = () => {
+    if (typeof window === "undefined") return false;
+    return sessionStorage.getItem(getWelcomeDismissedKey(token)) === "true";
+  };
+  const markWelcomeDismissed = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(getWelcomeDismissedKey(token), "true");
+    }
+  };
+
+  const handleWelcomeDismiss = () => {
+    markWelcomeDismissed();
+    setStage("challenge");
+  };
+
   // Load invite info
   useEffect(() => {
+    // Preview mode: skip API call and show welcome directly
+    if (isPreviewMode) {
+      setStage("welcome");
+      return;
+    }
+
     fetch(`/api/invite/${token}`)
       .then((r) => r.json())
       .then((data) => {
@@ -39,11 +67,16 @@ export default function InviteChallengePage() {
         } else {
           setInvite(data);
           setAttemptsLeft(data.attemptsLeft);
-          setStage("challenge");
+          // Show welcome modal if not dismissed, otherwise go straight to challenge
+          if (wasWelcomeDismissed()) {
+            setStage("challenge");
+          } else {
+            setStage("welcome");
+          }
         }
       })
       .catch(() => setStage("not_found"));
-  }, [token]);
+  }, [token, isPreviewMode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,6 +119,25 @@ export default function InviteChallengePage() {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: colors.surface.page }}>
         <div style={{ color: colors.text.muted, fontSize: typography.fontSize.sm }}>Loading your invite…</div>
+      </div>
+    );
+  }
+
+  // ── Welcome modal ────────────────────────────────────────
+  if (stage === "welcome") {
+    // In preview mode, clicking the button just resets to welcome (no challenge behind it)
+    const handlePreviewDismiss = () => {
+      if (isPreviewMode) {
+        // Stay on welcome in preview mode, just show a brief confirmation
+        alert("In preview mode — normally this would proceed to the identity challenge.");
+        return;
+      }
+      handleWelcomeDismiss();
+    };
+
+    return (
+      <div style={{ minHeight: "100vh", background: colors.surface.page }}>
+        <WelcomeModal onDismiss={handlePreviewDismiss} />
       </div>
     );
   }
