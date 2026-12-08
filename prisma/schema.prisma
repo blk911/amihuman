@@ -80,6 +80,9 @@ model User {
   /// Founder flag — displayed as "Founder" on ledger instead of "invited by [admin]"
   isFounder Boolean @default(false) @map("is_founder")
 
+  /// Login count — tracks successful logins for first-sign-in reminder modal
+  loginCount Int @default(0) @map("login_count")
+
   studiosOwned Studio[]
   studioBuilderDrafts StudioBuilderDraft[]
 
