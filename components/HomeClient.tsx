@@ -685,24 +685,43 @@ export function HomeClient() {
           <div 
             className="hero-tagline"
             style={{ 
-              display: "inline-flex", 
+              display: "flex", 
+              flexDirection: "column",
               alignItems: "center", 
               gap: "8px",
-              padding: "12px 24px", 
-              borderRadius: radii.full, 
-              background: colors.surface.card, 
-              border: `1px solid ${colors.brand.violet[200]}`, 
-              fontSize: typography.fontSize.xs, 
-              fontWeight: typography.fontWeight.bold, 
-              letterSpacing: typography.letterSpacing.wider, 
               marginBottom: "28px", 
-              boxShadow: shadows.sm, 
-              textTransform: "uppercase", 
-              color: colors.brand.violet[700],
             }}
           >
-            <Shield style={{ width: 14, height: 14 }} />
-            Human Multi-Sig · Invitation Only · Private
+            <div
+              style={{ 
+                display: "inline-flex", 
+                alignItems: "center", 
+                gap: "8px",
+                padding: "12px 24px", 
+                borderRadius: radii.full, 
+                background: colors.surface.card, 
+                border: `1px solid ${colors.brand.violet[200]}`, 
+                fontSize: typography.fontSize.xs, 
+                fontWeight: typography.fontWeight.bold, 
+                letterSpacing: typography.letterSpacing.wider, 
+                boxShadow: shadows.sm, 
+                textTransform: "uppercase", 
+                color: colors.brand.violet[700],
+              }}
+            >
+              <Shield style={{ width: 14, height: 14 }} />
+              Human Multi-Sig · Invitation Only · Private
+            </div>
+            <div
+              style={{
+                fontSize: typography.fontSize.xs,
+                fontWeight: typography.fontWeight.medium,
+                color: colors.text.tertiary,
+                letterSpacing: typography.letterSpacing.wide,
+              }}
+            >
+              No ads · No bots · No data mining · Ever.
+            </div>
           </div>
 
           {/* Main headline */}
@@ -733,8 +752,8 @@ export function HomeClient() {
               margin: "0 0 40px",
             }}
           >
-            Human multi-sig: you're verified only when enough people in your trust unit — 
-            the ~12 who actually know you — vouch for you. No math problem. No bot. Just humans.
+            Human multi-sig: you're verified when the people who actually know you vouch for you, 
+            in small trust units of three, growing layer by layer. No math problem. No bot. Just humans.
           </p>
 
           {/* CTA buttons */}
@@ -847,7 +866,7 @@ export function HomeClient() {
             {[
               { 
                 title: "Human multi-sig", 
-                body: "You're verified only when enough people in your trust unit — the ~12 who actually know you — vouch for you. Real humans, not cryptographic keys.", 
+                body: "Trust units are triads — three people who each know and vouch for the other two. Your verification grows layer by layer as you build connected trust units.", 
                 accent: colors.brand.violet[700], 
                 bg: colors.brand.violet[50], 
                 border: colors.brand.violet[200],
@@ -934,7 +953,7 @@ export function HomeClient() {
             {[
               { n: 1, title: "Get invited", body: "Receive a personal invite from someone already in the network. Each invite is a vouch.", color: colors.brand.violet[700] },
               { n: 2, title: "Pass the identity gate", body: "Prove you know who invited you. Photo-based challenge, three attempts. Bots can't pass.", color: colors.brand.fuchsia[600] },
-              { n: 3, title: "Build your trust unit", body: "Connect with ~12 people who actually know you. They vouch for you; you vouch for them.", color: colors.semantic.warning.main },
+              { n: 3, title: "Build trust units", body: "Form triads with people who know you. Reach 10 trust units to become fully verified — 'Doxed'.", color: colors.semantic.warning.main },
             ].map(({ n, title, body, color }) => (
               <div key={n}>
                 <div style={{ 
@@ -1197,11 +1216,11 @@ export function HomeClient() {
               <div style={{ display:"flex", alignItems:"center", gap:"6px", marginBottom:"28px", justifyContent:"center" }}>
                 {(["email","challenge","register"] as InviteStep[]).map((s, i) => (
                   <div key={s} style={{ display:"flex", alignItems:"center", gap:"6px" }}>
-                    <div style={{ width:28, height:28, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"12px", fontWeight:800,
-                      background: inviteStep === s ? "linear-gradient(135deg,#7c3aed,#c026d3)" : (["email","challenge","register"].indexOf(inviteStep) > i ? "#d1fae5" : "#f3f4f6"),
-                      color: inviteStep === s ? "white" : (["email","challenge","register"].indexOf(inviteStep) > i ? "#065f46" : "#9ca3af"),
+                    <div style={{ width:28, height:28, borderRadius:radii.full, display:"flex", alignItems:"center", justifyContent:"center", fontSize:typography.fontSize.xs, fontWeight:typography.fontWeight.extrabold,
+                      background: inviteStep === s ? gradients.brand : (["email","challenge","register"].indexOf(inviteStep) > i ? colors.semantic.success.light : colors.neutral[100]),
+                      color: inviteStep === s ? colors.text.inverse : (["email","challenge","register"].indexOf(inviteStep) > i ? colors.semantic.success.dark : colors.text.muted),
                     }}>{i + 1}</div>
-                    {i < 2 && <div style={{ width:24, height:2, background: ["email","challenge","register"].indexOf(inviteStep) > i ? "#7c3aed" : "#e5e7eb", borderRadius:"1px" }} />}
+                    {i < 2 && <div style={{ width:24, height:2, background: ["email","challenge","register"].indexOf(inviteStep) > i ? colors.brand.violet[700] : colors.neutral[200], borderRadius:"1px" }} />}
                   </div>
                 ))}
               </div>
@@ -1211,22 +1230,22 @@ export function HomeClient() {
             {inviteStep === "email" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"26px" }}>
-                  <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
-                    <Mail style={{ width:24, height:24, color:"white" }} />
+                  <div style={{ width:52, height:52, borderRadius:radii.xl, background:gradients.brand, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
+                    <Mail style={{ width:24, height:24, color:colors.text.inverse }} />
                   </div>
-                  <h2 style={{ fontSize:"24px", fontWeight:900, color:"#1e1b4b", margin:"0 0 6px" }}>Enter your invite email</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", margin:0, lineHeight:1.6 }}>Enter the email address your family member sent the invite to.</p>
+                  <h2 style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 6px" }}>Enter your invite email</h2>
+                  <p style={{ fontSize:typography.fontSize.sm, color:colors.text.tertiary, margin:0, lineHeight:typography.lineHeight.relaxed }}>Enter the email address your family member sent the invite to.</p>
                 </div>
-                {ifLookErr && <div style={{ background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{ifLookErr}</div>}
+                {ifLookErr && <div style={{ background:colors.semantic.error.light, borderLeft:`4px solid ${colors.semantic.error.main}`, color:colors.semantic.error.main, padding:"11px 14px", borderRadius:radii.md, fontSize:typography.fontSize.sm, marginBottom:"16px" }}>{ifLookErr}</div>}
                 <form onSubmit={handleLookup} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
                   <input type="email" value={ifEmail} onChange={e=>{ setIfEmail(e.target.value); setIfLookErr(""); }} required autoFocus placeholder="jane@example.com" style={inputStyle} />
-                  <button type="submit" disabled={ifLookup} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:ifLookup?0.75:1, boxShadow:"0 8px 24px rgba(124,58,237,0.3)" }}>
+                  <button type="submit" disabled={ifLookup} style={{ height:"48px", border:"none", borderRadius:radii.lg, background:gradients.brand, color:colors.text.inverse, fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, cursor:"pointer", opacity:ifLookup?0.75:1, boxShadow:shadows.brand }}>
                     {ifLookup ? "Checking…" : "Find My Invite →"}
                   </button>
                 </form>
-                <p style={{ textAlign:"center", fontSize:"13px", color:"#9ca3af", marginTop:"16px" }}>
+                <p style={{ textAlign:"center", fontSize:typography.fontSize.sm, color:colors.text.muted, marginTop:"16px" }}>
                   No invite?{" "}
-                  <button onClick={goWaitlist} style={{ border:"none", background:"transparent", padding:0, color:"#c026d3", fontWeight:700, cursor:"pointer" }}>Join the waitlist</button>
+                  <button onClick={goWaitlist} style={{ border:"none", background:"transparent", padding:0, color:colors.brand.fuchsia[600], fontWeight:typography.fontWeight.bold, cursor:"pointer" }}>Join the waitlist</button>
                 </p>
               </>
             )}
@@ -1235,29 +1254,29 @@ export function HomeClient() {
             {inviteStep === "challenge" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"22px" }}>
-                  <h2 style={{ fontSize:"24px", fontWeight:900, color:"#1e1b4b", margin:"0 0 6px" }}>Who invited you?</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", margin:0, lineHeight:1.6 }}>
+                  <h2 style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 6px" }}>Who invited you?</h2>
+                  <p style={{ fontSize:typography.fontSize.sm, color:colors.text.tertiary, margin:0, lineHeight:typography.lineHeight.relaxed }}>
                     Identify the person in this photo.<br />
-                    <strong style={{ color:"#dc2626" }}>You have three attempts.</strong>
+                    <strong style={{ color:colors.semantic.error.main }}>You have three attempts.</strong>
                   </p>
                 </div>
 
                 {/* Sender photo */}
                 <div style={{ display:"flex", justifyContent:"center", marginBottom:"22px" }}>
-                  <div style={{ width:120, height:120, borderRadius:"50%", overflow:"hidden", border:"4px solid #ede9fe", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 8px 32px rgba(124,58,237,0.25)" }}>
+                  <div style={{ width:120, height:120, borderRadius:radii.full, overflow:"hidden", border:`4px solid ${colors.brand.violet[100]}`, background:gradients.brand, display:"flex", alignItems:"center", justifyContent:"center", boxShadow:shadows.brand }}>
                     {ifPhoto
                       ? <img src={ifPhoto} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
-                      : <UserCheck style={{ width:48, height:48, color:"white" }} />}
+                      : <UserCheck style={{ width:48, height:48, color:colors.text.inverse }} />}
                   </div>
                 </div>
 
-                {ifChallErr && <div style={{ background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{ifChallErr}</div>}
+                {ifChallErr && <div style={{ background:colors.semantic.error.light, borderLeft:`4px solid ${colors.semantic.error.main}`, color:colors.semantic.error.main, padding:"11px 14px", borderRadius:radii.md, fontSize:typography.fontSize.sm, marginBottom:"16px" }}>{ifChallErr}</div>}
 
                 <form onSubmit={handleChallenge} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px" }}>
                     <div>
-                      <label style={{ fontSize:"12px", fontWeight:700, color:"#374151", display:"block", marginBottom:"5px" }}>
-                        First name <span style={{ color:"#dc2626" }}>*</span>
+                      <label style={{ fontSize:typography.fontSize.xs, fontWeight:typography.fontWeight.bold, color:colors.text.secondary, display:"block", marginBottom:"5px" }}>
+                        First name <span style={{ color:colors.semantic.error.main }}>*</span>
                       </label>
                       <input
                         type="text" value={ifFirst} onChange={e=>{ setIfFirst(e.target.value); setIfChallErr(""); }}
@@ -1266,8 +1285,8 @@ export function HomeClient() {
                       />
                     </div>
                     <div>
-                      <label style={{ fontSize:"12px", fontWeight:700, color:"#374151", display:"block", marginBottom:"5px" }}>
-                        Last name <span style={{ color:"#dc2626" }}>*</span>
+                      <label style={{ fontSize:typography.fontSize.xs, fontWeight:typography.fontWeight.bold, color:colors.text.secondary, display:"block", marginBottom:"5px" }}>
+                        Last name <span style={{ color:colors.semantic.error.main }}>*</span>
                       </label>
                       <input
                         type="text" value={ifLast} onChange={e=>{ setIfLast(e.target.value); setIfChallErr(""); }}
@@ -1276,10 +1295,10 @@ export function HomeClient() {
                       />
                     </div>
                   </div>
-                  <div style={{ background:"#fff7ed", border:"1px solid #fed7aa", borderRadius:"10px", padding:"10px 12px", fontSize:"13px", color:"#92400e" }}>
+                  <div style={{ background:colors.semantic.warning.light, border:`1px solid #fed7aa`, borderRadius:radii.md, padding:"10px 12px", fontSize:typography.fontSize.sm, color:colors.semantic.warning.dark }}>
                     ⚠️ Three attempts total — if they run out, this invite expires.
                   </div>
-                  <button type="submit" disabled={ifChallLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"15px", fontWeight:800, cursor:"pointer", opacity:ifChallLoad?0.75:1, boxShadow:"0 8px 24px rgba(124,58,237,0.3)" }}>
+                  <button type="submit" disabled={ifChallLoad} style={{ height:"48px", border:"none", borderRadius:radii.lg, background:gradients.brand, color:colors.text.inverse, fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, cursor:"pointer", opacity:ifChallLoad?0.75:1, boxShadow:shadows.brand }}>
                     {ifChallLoad ? "Verifying…" : "Confirm Identity →"}
                   </button>
                 </form>
@@ -1290,13 +1309,13 @@ export function HomeClient() {
             {inviteStep === "register" && (
               <>
                 <div style={{ textAlign:"center", marginBottom:"22px" }}>
-                  <div style={{ width:52, height:52, borderRadius:"16px", background:"linear-gradient(135deg,#16a34a,#15803d)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}>
-                    <Check style={{ width:26, height:26, color:"white" }} />
+                  <div style={{ width:52, height:52, borderRadius:radii.xl, background:`linear-gradient(135deg, ${colors.semantic.success.main}, ${colors.semantic.success.dark})`, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 12px" }}>
+                    <Check style={{ width:26, height:26, color:colors.text.inverse }} />
                   </div>
-                  <h2 style={{ fontSize:"24px", fontWeight:900, color:"#1e1b4b", margin:"0 0 6px" }}>Identity confirmed!</h2>
-                  <p style={{ fontSize:"14px", color:"#6b7280", margin:0 }}>Create your account to join the family tree.</p>
+                  <h2 style={{ fontSize:typography.fontSize["2xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 6px" }}>Identity confirmed!</h2>
+                  <p style={{ fontSize:typography.fontSize.sm, color:colors.text.tertiary, margin:0 }}>Create your account to join the network.</p>
                 </div>
-                {regErr && <div style={{ background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626", padding:"11px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"16px" }}>{regErr}</div>}
+                {regErr && <div style={{ background:colors.semantic.error.light, borderLeft:`4px solid ${colors.semantic.error.main}`, color:colors.semantic.error.main, padding:"11px 14px", borderRadius:radii.md, fontSize:typography.fontSize.sm, marginBottom:"16px" }}>{regErr}</div>}
                 <form onSubmit={handleRegister} style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
 
                   {/* Photo — first, required */}
@@ -1305,16 +1324,16 @@ export function HomeClient() {
                       ref={regPhotoRef}
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      style={{display:"none"}}
+                      style={{ position:"absolute", left:"-9999px", opacity:0, width:"1px", height:"1px" }}
                       onChange={e=>e.target.files?.[0] && handleRegPhoto(e.target.files[0])}
                     />
                     <div
                       onClick={()=>regPhotoRef.current?.click()}
                       style={{
-                        width:"96px", height:"96px", borderRadius:"50%", margin:"0 auto 10px",
+                        width:"96px", height:"96px", borderRadius:radii.full, margin:"0 auto 10px",
                         overflow:"hidden", cursor:"pointer", flexShrink:0,
-                        border: hasInviteRegPhoto ? "3px solid #7c3aed" : "3px dashed #c4b5fd",
-                        background: hasInviteRegPhoto ? "transparent" : "#faf5ff",
+                        border: hasInviteRegPhoto ? `3px solid ${colors.brand.violet[700]}` : `3px dashed ${colors.brand.violet[300]}`,
+                        background: hasInviteRegPhoto ? "transparent" : colors.brand.violet[50],
                         display:"flex", alignItems:"center", justifyContent:"center",
                       }}
                     >
@@ -1322,11 +1341,11 @@ export function HomeClient() {
                         ? <img src={regPreview} alt="Your photo" style={{width:"100%",height:"100%",objectFit:"cover"}} />
                         : <div style={{textAlign:"center",padding:"8px"}}>
                             <div style={{fontSize:"26px",marginBottom:"4px"}}>📸</div>
-                            <div style={{fontSize:"10px",fontWeight:800,color:"#7c3aed",lineHeight:1.2}}>TAP TO<br/>ADD SELFIE</div>
+                            <div style={{fontSize:typography.fontSize.xs,fontWeight:typography.fontWeight.extrabold,color:colors.brand.violet[700],lineHeight:1.2}}>TAP TO<br/>ADD SELFIE</div>
                           </div>
                       }
                     </div>
-                    <div style={{fontSize:"12px",fontWeight:700,color: hasInviteRegPhoto ? "#16a34a" : "#dc2626"}}>
+                    <div style={{fontSize:typography.fontSize.xs,fontWeight:typography.fontWeight.bold,color: hasInviteRegPhoto ? colors.semantic.success.main : colors.semantic.error.main}}>
                       {hasInviteRegPhoto ? "✓ Photo added" : "* Required — add your selfie"}
                     </div>
                   </div>
@@ -1335,15 +1354,15 @@ export function HomeClient() {
                     <input type="text" value={regFirst} onChange={e=>setRegFirst(e.target.value)} required placeholder="First name" style={inputStyle} autoFocus />
                     <input type="text" value={regLast}  onChange={e=>setRegLast(e.target.value)}  required placeholder="Last name"  style={inputStyle} />
                   </div>
-                  <input type="email" value={ifEmail} readOnly style={{ ...inputStyle, background:"#f9fafb", color:"#6b7280" }} />
+                  <input type="email" value={ifEmail} readOnly style={{ ...inputStyle, background:colors.neutral[50], color:colors.text.tertiary }} />
                   <div style={{ position:"relative" }}>
                     <input type={showRegPw?"text":"password"} value={regPw} onChange={e=>setRegPw(e.target.value)} required minLength={8} placeholder="Password (8+ characters)" style={inputStyle} />
-                    <button type="button" onClick={()=>setShowRegPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:"#9ca3af", cursor:"pointer", display:"flex" }}>
+                    <button type="button" onClick={()=>setShowRegPw(v=>!v)} style={{ position:"absolute", right:"12px", top:"50%", transform:"translateY(-50%)", border:"none", background:"transparent", color:colors.text.muted, cursor:"pointer", display:"flex" }}>
                       {showRegPw ? <EyeOff style={{width:18,height:18}}/> : <Eye style={{width:18,height:18}}/>}
                     </button>
                   </div>
-                  <button type="submit" disabled={regLoad} style={{ height:"48px", border:"none", borderRadius:"12px", background: hasInviteRegPhoto ? "linear-gradient(135deg,#7c3aed,#c026d3)" : "#d1d5db", color:"white", fontSize:"15px", fontWeight:800, cursor: hasInviteRegPhoto ? "pointer" : "not-allowed", opacity:regLoad?0.75:1, boxShadow: hasInviteRegPhoto ? "0 8px 24px rgba(124,58,237,0.3)" : "none" }}>
-                    {regLoad ? "Creating account…" : "Join the Family Tree →"}
+                  <button type="submit" disabled={regLoad} style={{ height:"48px", border:"none", borderRadius:radii.lg, background: hasInviteRegPhoto ? gradients.brand : colors.neutral[300], color:colors.text.inverse, fontSize:typography.fontSize.base, fontWeight:typography.fontWeight.extrabold, cursor: hasInviteRegPhoto ? "pointer" : "not-allowed", opacity:regLoad?0.75:1, boxShadow: hasInviteRegPhoto ? shadows.brand : "none" }}>
+                    {regLoad ? "Creating account…" : "Join AMIHUMAN →"}
                   </button>
                 </form>
               </>
@@ -1353,17 +1372,17 @@ export function HomeClient() {
             {inviteStep === "welcome" && (
               <div style={{ textAlign:"center" }}>
                 <div style={{ fontSize:"56px", marginBottom:"12px" }}>🎉</div>
-                <h2 style={{ fontSize:"28px", fontWeight:900, color:"#1e1b4b", margin:"0 0 10px" }}>
+                <h2 style={{ fontSize:typography.fontSize["3xl"], fontWeight:typography.fontWeight.black, color:colors.text.primary, margin:"0 0 10px" }}>
                   Welcome, {welcomeName}!
                 </h2>
-                <p style={{ fontSize:"15px", color:"#6b7280", lineHeight:1.6, margin:"0 0 28px" }}>
-                  You're officially part of the family tree. Your profile is ready — start exploring and connecting.
+                <p style={{ fontSize:typography.fontSize.base, color:colors.text.tertiary, lineHeight:typography.lineHeight.relaxed, margin:"0 0 28px" }}>
+                  You're officially part of the AMIHUMAN network. Your profile is ready — start building your trust unit.
                 </p>
                 <button
                   onClick={() => { clearInviteDraftStorage(); window.location.href = "/dashboard"; }}
-                  style={{ height:"50px", padding:"0 32px", border:"none", borderRadius:"12px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"16px", fontWeight:800, cursor:"pointer", boxShadow:"0 8px 24px rgba(124,58,237,0.35)" }}
+                  style={{ height:"50px", padding:"0 32px", border:"none", borderRadius:radii.lg, background:gradients.brand, color:colors.text.inverse, fontSize:typography.fontSize.lg, fontWeight:typography.fontWeight.extrabold, cursor:"pointer", boxShadow:shadows.brandStrong }}
                 >
-                  Go to My Profile →
+                  Go to My Dashboard →
                 </button>
               </div>
             )}

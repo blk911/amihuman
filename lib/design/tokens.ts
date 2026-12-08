@@ -21,6 +21,9 @@ export const colors = {
       900: '#581c87',
     },
     fuchsia: {
+      50: '#fdf4ff',
+      100: '#fae8ff',
+      200: '#f5d0fe',
       500: '#d946ef',
       600: '#c026d3', // Accent
       700: '#a21caf',

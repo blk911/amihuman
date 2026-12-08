@@ -4,8 +4,9 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { TreePine, ShieldCheck, AlertTriangle, CheckCircle } from "lucide-react";
+import { Shield, ShieldCheck, AlertTriangle, CheckCircle } from "lucide-react";
 import Link from "next/link";
+import { colors, gradients, radii, shadows, typography, transitions } from "@/lib/design/tokens";
 
 type InviteInfo = {
   inviteId: string;
@@ -83,8 +84,8 @@ export default function InviteChallengePage() {
   // ── Loading ──────────────────────────────────────────────
   if (stage === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
-        <div className="text-stone-400 text-sm animate-pulse">Loading your invite…</div>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: colors.surface.page }}>
+        <div style={{ color: colors.text.muted, fontSize: typography.fontSize.sm }}>Loading your invite…</div>
       </div>
     );
   }
@@ -92,23 +93,23 @@ export default function InviteChallengePage() {
   // ── Not found / expired ──────────────────────────────────
   if (stage === "not_found" || stage === "expired") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50 p-6">
-        <div className="auth-card max-w-md w-full text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto">
-            <AlertTriangle className="w-6 h-6 text-red-600" />
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: colors.surface.page, padding: "24px" }}>
+        <div style={{ maxWidth: "400px", width: "100%", textAlign: "center", background: colors.surface.card, borderRadius: radii["2xl"], padding: "32px", boxShadow: shadows.elevated }}>
+          <div style={{ width: 48, height: 48, borderRadius: radii.full, background: colors.semantic.error.light, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <AlertTriangle style={{ width: 24, height: 24, color: colors.semantic.error.main }} />
           </div>
-          <h1 className="text-xl font-bold text-stone-900">
+          <h1 style={{ fontSize: typography.fontSize.xl, fontWeight: typography.fontWeight.bold, color: colors.text.primary, margin: "0 0 8px" }}>
             {stage === "expired" ? "Invite expired" : "Invite not found"}
           </h1>
-          <p className="text-sm text-stone-500">
+          <p style={{ fontSize: typography.fontSize.sm, color: colors.text.tertiary, margin: "0 0 8px" }}>
             {stage === "expired"
               ? "This invite has expired due to too many failed attempts or it timed out."
               : "This invite link is invalid or has already been used."}
           </p>
-          <p className="text-sm text-stone-400">
+          <p style={{ fontSize: typography.fontSize.sm, color: colors.text.muted, margin: "0 0 20px" }}>
             Ask the person who invited you to send a new invite.
           </p>
-          <Link href="/" className="btn-secondary w-full">
+          <Link href="/" style={{ display: "block", padding: "12px 20px", background: colors.surface.muted, border: `1px solid ${colors.border.default}`, borderRadius: radii.lg, color: colors.text.primary, fontWeight: typography.fontWeight.semibold, fontSize: typography.fontSize.sm, textDecoration: "none" }}>
             Go to AMIHUMAN.NET
           </Link>
         </div>
@@ -119,95 +120,112 @@ export default function InviteChallengePage() {
   // ── Success ──────────────────────────────────────────────
   if (stage === "success") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50 p-6">
-        <div className="auth-card max-w-md w-full text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mx-auto">
-            <CheckCircle className="w-6 h-6 text-green-600" />
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: colors.surface.page, padding: "24px" }}>
+        <div style={{ maxWidth: "400px", width: "100%", textAlign: "center", background: colors.surface.card, borderRadius: radii["2xl"], padding: "32px", boxShadow: shadows.elevated }}>
+          <div style={{ width: 48, height: 48, borderRadius: radii.full, background: colors.semantic.success.light, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+            <CheckCircle style={{ width: 24, height: 24, color: colors.semantic.success.main }} />
           </div>
-          <h1 className="text-xl font-bold text-stone-900">Identity confirmed!</h1>
-          <p className="text-sm text-stone-500">
+          <h1 style={{ fontSize: typography.fontSize.xl, fontWeight: typography.fontWeight.bold, color: colors.text.primary, margin: "0 0 8px" }}>Identity confirmed!</h1>
+          <p style={{ fontSize: typography.fontSize.sm, color: colors.text.tertiary, margin: "0 0 16px" }}>
             You're in. Setting up your account now…
           </p>
-          <div className="w-6 h-6 border-2 border-stone-300 border-t-stone-800 rounded-full animate-spin mx-auto" />
+          <div style={{ width: 24, height: 24, border: `2px solid ${colors.neutral[300]}`, borderTopColor: colors.brand.violet[700], borderRadius: radii.full, margin: "0 auto", animation: "spin 0.8s linear infinite" }} />
+          <style jsx>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       </div>
     );
   }
 
   // ── Challenge ────────────────────────────────────────────
+  const inputStyle: React.CSSProperties = {
+    height: "50px",
+    border: `1.5px solid ${colors.border.default}`,
+    borderRadius: radii.md,
+    padding: "0 16px",
+    fontSize: typography.fontSize.lg,
+    outline: "none",
+    width: "100%",
+    boxSizing: "border-box",
+    textAlign: "center",
+    transition: `border-color ${transitions.fast}, box-shadow ${transitions.fast}`,
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50">
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: colors.surface.page }}>
       {/* Nav */}
-      <nav className="flex items-center justify-center px-6 py-5 border-b border-stone-200 bg-white">
-        <div className="flex items-center gap-2 text-stone-900">
-          <TreePine className="w-5 h-5" />
-          <span className="font-semibold tracking-tight">AMIHUMAN.NET</span>
+      <nav style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "20px 24px", borderBottom: `1px solid ${colors.border.default}`, background: colors.surface.card }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", color: colors.text.primary }}>
+          <Shield style={{ width: 20, height: 20, color: colors.brand.violet[700] }} />
+          <span style={{ fontWeight: typography.fontWeight.bold, letterSpacing: typography.letterSpacing.tight }}>AMIHUMAN.NET</span>
         </div>
       </nav>
 
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="auth-card max-w-md w-full space-y-6">
+      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}>
+        <div style={{ maxWidth: "420px", width: "100%", background: colors.surface.card, borderRadius: radii["2xl"], padding: "32px", boxShadow: shadows.elevated }}>
           {/* Security badge */}
-          <div className="flex items-center justify-center gap-2 text-xs text-stone-500 bg-stone-50 rounded-lg px-3 py-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-green-600" />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: typography.fontSize.xs, color: colors.text.tertiary, background: colors.brand.violet[50], borderRadius: radii.lg, padding: "8px 12px", marginBottom: "24px" }}>
+            <ShieldCheck style={{ width: 14, height: 14, color: colors.semantic.success.main }} />
             Identity verification required to join
           </div>
 
-          <div className="text-center space-y-2">
-            <h1 className="text-2xl font-bold text-stone-900 tracking-tight">
+          <div style={{ textAlign: "center", marginBottom: "20px" }}>
+            <h1 style={{ fontSize: typography.fontSize["2xl"], fontWeight: typography.fontWeight.bold, color: colors.text.primary, margin: "0 0 8px", letterSpacing: typography.letterSpacing.tight }}>
               Who invited you?
             </h1>
-            <p className="text-sm text-stone-500">
-              Someone sent you this invite. Identify them to join their family tree.
+            <p style={{ fontSize: typography.fontSize.sm, color: colors.text.tertiary, margin: 0 }}>
+              Identify the person in this photo to join their network.
             </p>
           </div>
 
           {/* Sender photo */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-stone-200 bg-stone-100 shadow-sm">
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
+            <div style={{ width: 128, height: 128, borderRadius: radii.full, overflow: "hidden", border: `4px solid ${colors.brand.violet[200]}`, background: colors.neutral[100], boxShadow: shadows.brand }}>
               {invite?.senderPhotoUrl ? (
                 <img
                   src={invite.senderPhotoUrl}
                   alt="Who is this person?"
-                  className="w-full h-full object-cover"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-5xl text-stone-300">
+                <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "48px", color: colors.neutral[300] }}>
                   👤
                 </div>
               )}
             </div>
-            <p className="text-xs text-stone-400">Do you recognise this person?</p>
+            <p style={{ fontSize: typography.fontSize.xs, color: colors.text.muted }}>Do you recognise this person?</p>
           </div>
 
           {/* Attempt counter */}
-          <div className="flex justify-center gap-2">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "20px" }}>
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className={`w-2 h-2 rounded-full transition-colors ${
-                  i < attemptsLeft ? "bg-stone-800" : "bg-stone-200"
-                }`}
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: radii.full,
+                  background: i < attemptsLeft ? colors.brand.violet[700] : colors.neutral[200],
+                  transition: `background ${transitions.fast}`,
+                }}
               />
             ))}
-            <span className="text-xs text-stone-400 ml-1">
+            <span style={{ fontSize: typography.fontSize.xs, color: colors.text.muted, marginLeft: "4px" }}>
               {attemptsLeft} attempt{attemptsLeft !== 1 ? "s" : ""} remaining
             </span>
           </div>
 
           {/* Name input */}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit}>
             {errorMsg && (
-              <div className="alert-error flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <div style={{ display: "flex", alignItems: "flex-start", gap: "8px", background: colors.semantic.error.light, borderLeft: `4px solid ${colors.semantic.error.main}`, color: colors.semantic.error.main, padding: "12px 14px", borderRadius: radii.md, fontSize: typography.fontSize.sm, marginBottom: "16px" }}>
+                <AlertTriangle style={{ width: 16, height: 16, marginTop: "2px", flexShrink: 0 }} />
                 {errorMsg}
               </div>
             )}
 
-            <div>
-              <label className="field-label">Type their name</label>
+            <div style={{ marginBottom: "16px" }}>
+              <label style={{ display: "block", fontSize: typography.fontSize.sm, fontWeight: typography.fontWeight.bold, color: colors.text.secondary, marginBottom: "6px" }}>Type their name</label>
               <input
-                className="field-input text-center text-lg"
                 type="text"
                 placeholder="e.g. Grandma Sue or Susan Smith"
                 value={guessedName}
@@ -216,22 +234,38 @@ export default function InviteChallengePage() {
                 autoFocus
                 autoComplete="off"
                 autoCorrect="off"
+                style={inputStyle}
+                onFocus={(e) => { e.currentTarget.style.borderColor = colors.brand.violet[400]; e.currentTarget.style.boxShadow = `0 0 0 3px ${colors.brand.violet[100]}`; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = colors.border.default; e.currentTarget.style.boxShadow = "none"; }}
               />
-              <p className="text-xs text-stone-400 mt-1.5 text-center">
+              <p style={{ fontSize: typography.fontSize.xs, color: colors.text.muted, marginTop: "6px", textAlign: "center" }}>
                 First name, last name, or nickname all work
               </p>
             </div>
 
             <button
               type="submit"
-              className="btn-primary w-full"
               disabled={submitting || !guessedName.trim()}
+              style={{
+                width: "100%",
+                height: "48px",
+                border: "none",
+                borderRadius: radii.lg,
+                background: guessedName.trim() ? gradients.brand : colors.neutral[300],
+                color: colors.text.inverse,
+                fontSize: typography.fontSize.base,
+                fontWeight: typography.fontWeight.extrabold,
+                cursor: guessedName.trim() ? "pointer" : "not-allowed",
+                opacity: submitting ? 0.75 : 1,
+                boxShadow: guessedName.trim() ? shadows.brand : "none",
+                transition: `all ${transitions.fast}`,
+              }}
             >
               {submitting ? "Checking…" : "That's who it is →"}
             </button>
           </form>
 
-          <p className="text-center text-xs text-stone-400">
+          <p style={{ textAlign: "center", fontSize: typography.fontSize.xs, color: colors.text.muted, marginTop: "20px" }}>
             Don't recognise this person? Simply ignore this email.
           </p>
         </div>
