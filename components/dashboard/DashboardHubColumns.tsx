@@ -10,6 +10,8 @@ import {
 } from "@/components/dashboard/DashboardVaultTabs";
 import { DashboardContextRail } from "@/components/dashboard/DashboardContextRail";
 import { DashboardPrivateThreadsProvider } from "@/components/vault/DashboardPrivateThreadsContext";
+import { TrustUnitVisualization } from "@/components/dashboard/TrustUnitVisualization";
+import { ValidationStatusIndicator } from "@/components/dashboard/ValidationStatusIndicator";
 import type { SerializedDashboardPost } from "@/components/dashboard/DashboardPostsPanel";
 import { HubGrid, HubGridMainColumn, HubGridRail } from "@/components/ui/hub-grid";
 

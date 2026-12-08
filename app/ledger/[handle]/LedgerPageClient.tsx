@@ -155,6 +155,7 @@ function MemberCard({
   photoUrl,
   visibility,
   isDoxed,
+  isFounder,
   subtitle,
   onClick,
 }: {
@@ -163,6 +164,7 @@ function MemberCard({
   photoUrl: string | null;
   visibility: LedgerVisibility;
   isDoxed?: boolean;
+  isFounder?: boolean;
   subtitle?: string;
   onClick?: () => void;
 }) {
@@ -239,6 +241,22 @@ function MemberCard({
             ) : (
               <Shield style={{ width: 14, height: 14, color: colors.brand.violet[500], flexShrink: 0 }} />
             )
+          )}
+          {isFounder && (
+            <span
+              style={{
+                padding: "2px 6px",
+                borderRadius: radii.full,
+                background: colors.brand.fuchsia[50],
+                border: `1px solid ${colors.brand.fuchsia[200]}`,
+                fontSize: "10px",
+                fontWeight: typography.fontWeight.bold,
+                color: colors.brand.fuchsia[700],
+                flexShrink: 0,
+              }}
+            >
+              Founder
+            </span>
           )}
         </div>
         {subtitle && (
@@ -466,6 +484,22 @@ export function LedgerPageClient({ profile }: { profile: LedgerProfile }) {
                   {member.trustUnitCount} trust unit{member.trustUnitCount !== 1 ? "s" : ""}
                   {!member.isDoxed && ` / ${DOXED_THRESHOLD}`}
                 </span>
+
+                {member.isFounder && (
+                  <span
+                    style={{
+                      padding: "4px 10px",
+                      borderRadius: radii.full,
+                      background: colors.brand.fuchsia[50],
+                      border: `1px solid ${colors.brand.fuchsia[200]}`,
+                      fontSize: typography.fontSize.xs,
+                      fontWeight: typography.fontWeight.bold,
+                      color: colors.brand.fuchsia[700],
+                    }}
+                  >
+                    ✨ Founder
+                  </span>
+                )}
               </div>
 
               {/* Meta info */}
@@ -563,6 +597,7 @@ export function LedgerPageClient({ profile }: { profile: LedgerProfile }) {
                         photoUrl={node.photoUrl}
                         visibility={node.visibility}
                         isDoxed={node.isDoxed}
+                        isFounder={node.isFounder}
                       />
                     </div>
                   </div>

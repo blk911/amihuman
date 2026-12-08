@@ -9,6 +9,7 @@ import { AnnouncementComposer } from "@/components/admin/AnnouncementComposer";
 import { AdminIdentityQueue } from "@/components/admin/AdminIdentityQueue";
 import { IncomingIdentityAcks } from "@/components/dashboard/IncomingIdentityAcks";
 import { DashboardTrustUnitGate } from "@/components/dashboard/DashboardTrustUnitGate";
+import { DemoNetworkControls } from "@/components/admin/DemoNetworkControls";
 import { getPendingTrustRequestsSafe, serializeTrustGateRequests } from "@/lib/trust";
 import { getDatabaseHostHint } from "@/lib/db/databaseHostHint";
 import { formatDisplayName } from "@/lib/user/display-name";
@@ -47,7 +48,7 @@ export default async function AdminPage() {
       orderBy:{ createdAt:"desc" },
       take: 50,
       select:{
-        id:true, recipientEmail:true, status:true, createdAt:true, expiresAt:true, acceptedAt:true,
+        id:true, token:true, recipientEmail:true, status:true, createdAt:true, expiresAt:true, acceptedAt:true,
         sender:{ select:{ id:true, firstName:true, lastName:true } },
       },
     }),
@@ -156,6 +157,8 @@ export default async function AdminPage() {
       <AnnouncementComposer />
 
       <AdminLists members={recentMembers} invites={recentInvites} waitlist={recentWaitlist} />
+
+      <DemoNetworkControls />
 
       <AdminIdentityQueue />
     </div>

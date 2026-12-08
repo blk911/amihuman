@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Ban, Mail, Send, CheckCircle, Trash2, KeyRound } from "lucide-react";
+import { Ban, Mail, Send, CheckCircle, Trash2, KeyRound, Copy, Check } from "lucide-react";
 import { formatDisplayInitials, formatDisplayName } from "@/lib/user/display-name";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -52,6 +52,7 @@ function RelBadge({ value }: { value: string | null }) {
 
 type Invite = {
   id: string;
+  token: string;
   recipientEmail: string;
   status: string; // PENDING | ACCEPTED | EXPIRED | CANCELLED
   createdAt: Date | string;
@@ -197,6 +198,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
   const [selectedWaitlist, setSelectedWaitlist] = useState<WaitlistPerson | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null); // memberId
   const [inviteActioning, setInviteActioning] = useState<string | null>(null); // inviteId
+  const [copiedInviteId, setCopiedInviteId] = useState<string | null>(null); // invite whose link was just copied
   const [waitlistActioning, setWaitlistActioning] = useState<string | null>(null); // waitlist id
   const [deleteConfirmMember, setDeleteConfirmMember] = useState<Member | null>(null);
   const [deleteSubmitting, setDeleteSubmitting] = useState(false);
@@ -305,6 +307,19 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
       if (res.ok) setInvites((prev) => prev.filter((inv) => inv.id !== inviteId));
     } finally {
       setInviteActioning(null);
+    }
+  };
+
+  const handleCopyInviteLink = async (invite: Invite) => {
+    const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+    const inviteUrl = `${baseUrl}/invite/${invite.token}`;
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopiedInviteId(invite.id);
+      setTimeout(() => setCopiedInviteId(null), 2000);
+    } catch (err) {
+      console.error("Failed to copy invite link:", err);
+      window.prompt("Copy this invite link:", inviteUrl);
     }
   };
 
@@ -639,38 +654,66 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 {/* Status badge */}
                 <StatusBadge label={invite.status} colors={statusColors} />
 
-                {/* Cancel (pending) or Delete (accepted/expired) */}
-                {isPending ? (
-                  <button
-                    disabled={loading}
-                    onClick={() => handleInviteCancel(invite.id)}
-                    style={{
-                      display:"flex", alignItems:"center", gap:"4px",
-                      background:"#fef2f2", color:"#dc2626",
-                      border:"1px solid #fecaca", borderRadius:"6px",
-                      fontSize:"11px", fontWeight:700,
-                      padding:"3px 8px", cursor:"pointer", flexShrink:0,
-                    }}
-                  >
-                    <Ban style={{width:"11px",height:"11px"}} />
-                    {loading ? "…" : "Cancel"}
-                  </button>
-                ) : (
-                  <button
-                    disabled={loading}
-                    onClick={() => handleInviteDelete(invite.id)}
-                    style={{
-                      display:"flex", alignItems:"center", gap:"4px",
-                      background:"#f5f5f4", color:"#78716c",
-                      border:"1px solid #e7e5e4", borderRadius:"6px",
-                      fontSize:"11px", fontWeight:700,
-                      padding:"3px 8px", cursor:"pointer", flexShrink:0,
-                    }}
-                  >
-                    <Trash2 style={{width:"11px",height:"11px"}} />
-                    {loading ? "…" : "Delete"}
-                  </button>
-                )}
+                {/* Action buttons */}
+                <div style={{display:"flex",gap:"4px",flexShrink:0}}>
+                  {/* Copy Invite Link — always available for PENDING invites */}
+                  {isPending && (
+                    <button
+                      type="button"
+                      title="Copy invite link to clipboard (for manual delivery if email failed)"
+                      onClick={() => handleCopyInviteLink(invite)}
+                      style={{
+                        display:"flex", alignItems:"center", gap:"4px",
+                        background: copiedInviteId === invite.id ? "#dcfce7" : "#eff6ff",
+                        color: copiedInviteId === invite.id ? "#166534" : "#1d4ed8",
+                        border: copiedInviteId === invite.id ? "1px solid #86efac" : "1px solid #bfdbfe",
+                        borderRadius:"6px",
+                        fontSize:"11px", fontWeight:700,
+                        padding:"3px 8px", cursor:"pointer", flexShrink:0,
+                        transition:"all 0.15s",
+                      }}
+                    >
+                      {copiedInviteId === invite.id ? (
+                        <><Check style={{width:"11px",height:"11px"}} /> Copied!</>
+                      ) : (
+                        <><Copy style={{width:"11px",height:"11px"}} /> Copy Link</>
+                      )}
+                    </button>
+                  )}
+
+                  {/* Cancel (pending) or Delete (accepted/expired) */}
+                  {isPending ? (
+                    <button
+                      disabled={loading}
+                      onClick={() => handleInviteCancel(invite.id)}
+                      style={{
+                        display:"flex", alignItems:"center", gap:"4px",
+                        background:"#fef2f2", color:"#dc2626",
+                        border:"1px solid #fecaca", borderRadius:"6px",
+                        fontSize:"11px", fontWeight:700,
+                        padding:"3px 8px", cursor:"pointer", flexShrink:0,
+                      }}
+                    >
+                      <Ban style={{width:"11px",height:"11px"}} />
+                      {loading ? "…" : "Cancel"}
+                    </button>
+                  ) : (
+                    <button
+                      disabled={loading}
+                      onClick={() => handleInviteDelete(invite.id)}
+                      style={{
+                        display:"flex", alignItems:"center", gap:"4px",
+                        background:"#f5f5f4", color:"#78716c",
+                        border:"1px solid #e7e5e4", borderRadius:"6px",
+                        fontSize:"11px", fontWeight:700,
+                        padding:"3px 8px", cursor:"pointer", flexShrink:0,
+                      }}
+                    >
+                      <Trash2 style={{width:"11px",height:"11px"}} />
+                      {loading ? "…" : "Delete"}
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}

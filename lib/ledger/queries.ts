@@ -63,6 +63,7 @@ export async function findUserByHandle(handle: string) {
       photoUrl: true,
       createdAt: true,
       invitedById: true,
+      isFounder: true,
       profile: { select: { isPublicInTree: true } },
     },
   });
@@ -92,6 +93,7 @@ type InviterInfo = {
     firstName: string;
     lastName: string;
     photoUrl: string | null;
+    isFounder: boolean;
     profile: { isPublicInTree: boolean } | null;
   } | null;
 } | null;
@@ -112,6 +114,7 @@ async function getLineage(userId: string, maxDepth = 20): Promise<LedgerLineageN
             firstName: true,
             lastName: true,
             photoUrl: true,
+            isFounder: true,
             profile: { select: { isPublicInTree: true } },
           },
         },
@@ -132,6 +135,7 @@ async function getLineage(userId: string, maxDepth = 20): Promise<LedgerLineageN
       visibility,
       isDoxed: trustUnitCount >= DOXED_THRESHOLD,
       depth,
+      isFounder: inviter.isFounder,
     });
 
     currentUserId = userWithInviter.invitedById;
@@ -244,6 +248,7 @@ export async function getLedgerProfile(handle: string): Promise<LedgerProfile | 
     trustUnitCount,
     isDoxed: trustUnitCount >= DOXED_THRESHOLD,
     verifiedAt: user.createdAt.toISOString(),
+    isFounder: user.isFounder,
   };
 
   const [lineage, trustUnits, invitees] = await Promise.all([

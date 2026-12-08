@@ -22,6 +22,8 @@ export interface LedgerMember {
   isDoxed: boolean;
   /** Date the member was verified (joined the network) */
   verifiedAt: string;
+  /** Whether this is the network founder (genesis node) */
+  isFounder?: boolean;
 }
 
 export interface LedgerTrustUnit {
@@ -52,6 +54,8 @@ export interface LedgerLineageNode {
   isDoxed: boolean;
   /** Distance from the queried member (1 = direct inviter, 2 = inviter's inviter, etc.) */
   depth: number;
+  /** Whether this is the network founder (genesis node) */
+  isFounder?: boolean;
 }
 
 export interface LedgerProfile {

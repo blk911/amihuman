@@ -284,7 +284,10 @@ export async function sendInviteEmail(
 </html>`;
 
   const resend = getResend();
-  if (!resend) { console.log(`[email:skip] invite → ${invite.recipientEmail}`); return; }
+  if (!resend) {
+    console.error(`[email:MISSING_API_KEY] invite → ${invite.recipientEmail} — RESEND_API_KEY not set or is "re_skip"`);
+    throw new Error("Email service unavailable: RESEND_API_KEY is not configured. Set it in Vercel environment variables.");
+  }
   const out = await resend.emails.send({
     from: FROM,
     to: invite.recipientEmail,
