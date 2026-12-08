@@ -31,6 +31,7 @@ const SESSION_USER_CORE_SELECT = {
   updatedAt: true,
   invitedById: true,
   idleTimeoutMinutes: true,
+  loginCount: true,
 } as const;
 
 /**

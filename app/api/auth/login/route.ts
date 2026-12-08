@@ -25,6 +25,7 @@ const LOGIN_USER_SELECT = {
   photoUrl: true,
   status: true,
   lastLoginAt: true,
+  loginCount: true,
 } as const;
 
 export async function POST(req: NextRequest) {
@@ -70,13 +71,17 @@ export async function POST(req: NextRequest) {
 
     // Capture previous login time before overwriting it
     const prevLoginAt = user.lastLoginAt;
+    const currentLoginCount = user.loginCount ?? 0;
 
     // Limit RETURNING columns — an unscoped update asks Postgres for every User column and fails if DB lags schema.
     await Promise.all([
       setSessionCookie(user.id, req),
       prisma.user.update({
         where: { id: user.id },
-        data: { lastLoginAt: new Date() },
+        data: { 
+          lastLoginAt: new Date(),
+          loginCount: currentLoginCount + 1,
+        },
         select: { id: true },
       }),
     ]);
@@ -95,6 +100,8 @@ export async function POST(req: NextRequest) {
         role: user.role,
         photoUrl: user.photoUrl,
         prevLoginAt: prevLoginAt?.toISOString() ?? null,
+        // Return loginCount AFTER increment (currentLoginCount + 1)
+        loginCount: currentLoginCount + 1,
       },
     });
   } catch (err) {

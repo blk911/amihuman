@@ -10,6 +10,7 @@ import { TopBarUser } from "@/components/TopBarUser";
 import { AppPageHero } from "@/components/AppPageHero";
 import { SiteAnnouncementModal } from "@/components/SiteAnnouncementModal";
 import { IdleSessionGuard } from "@/components/IdleSessionGuard";
+import { FirstSignInReminderModal } from "@/components/FirstSignInReminderModal";
 import {
   AppAnnouncementBanner,
   AppBannerExpandButton,
@@ -127,9 +128,18 @@ export function AppShell({ user, coverUrl, children, vaultNotificationCount = 0 
     setModalOpen(true);
   };
 
+  const isAdmin = user.role === "founder" || user.role === "admin";
+
   return (
     <>
       <IdleSessionGuard idleTimeoutMinutes={user.idleTimeoutMinutes ?? 5} />
+
+      {/* First sign-in reminder modal — shows for first 3 logins, not for admins */}
+      <FirstSignInReminderModal
+        loginCount={user.loginCount ?? 0}
+        isAdmin={isAdmin}
+        onDismiss={() => {}}
+      />
 
       {modalOpen && annState && (
         <SiteAnnouncementModal
