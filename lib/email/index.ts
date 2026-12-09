@@ -322,7 +322,7 @@ export async function sendInviteEmail(
   const out = await resend.emails.send({
     from: FROM,
     to: invite.recipientEmail,
-    subject: `🌳 Someone invited you to their family tree — do you know who?`,
+    subject: `the trust project`,
     html,
   });
   assertResendOk(out, "invite");
