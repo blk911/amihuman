@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { IN_PROCESS_RESUME_WINDOW_DAYS } from "./index";
 
 /** Columns returned everywhere we list "invites I sent". Keeps dashboard /invite UI / API in sync. */
 export const sentInviteListSelect = {
@@ -48,7 +49,7 @@ export async function listSentInvitesForSender(senderId: string, opts?: { take?:
 
 /** Recipient profiles for REGISTERED invites — same enrichment GET /api/invite exposes to clients. */
 export async function enrichInvitesWithRegisteredAccounts<
-  T extends Pick<SentInviteListRow, "status" | "recipientEmail">,
+  T extends Pick<SentInviteListRow, "status" | "recipientEmail" | "acceptedAt">,
 >(
   invites: T[],
 ): Promise<
@@ -60,14 +61,19 @@ export async function enrichInvitesWithRegisteredAccounts<
       lastName: string;
       status: string;
     } | null;
+    /** For ACCEPTED invites: when the registration link expires */
+    inProcessExpiresAt: Date | null;
+    /** For ACCEPTED invites: whether a user has registered with this invite's email */
+    hasRegisteredUser: boolean;
   })[]
 > {
-  const regEmails = Array.from(
+  // Get emails that need user lookup (REGISTERED or ACCEPTED)
+  const lookupEmails = Array.from(
     new Set(
       invites
         .filter(
           (i) =>
-            i.status === "REGISTERED" &&
+            (i.status === "REGISTERED" || i.status === "ACCEPTED") &&
             typeof i.recipientEmail === "string" &&
             i.recipientEmail.trim().length > 0,
         )
@@ -75,11 +81,11 @@ export async function enrichInvitesWithRegisteredAccounts<
     ),
   );
   const recipients =
-    regEmails.length === 0
+    lookupEmails.length === 0
       ? []
       : await prisma.user.findMany({
           where: {
-            OR: regEmails.map((em) => ({
+            OR: lookupEmails.map((em) => ({
               email: { equals: em, mode: "insensitive" as const },
             })),
           },
@@ -91,12 +97,22 @@ export async function enrichInvitesWithRegisteredAccounts<
   return invites.map((inv) => {
     const email =
       typeof inv.recipientEmail === "string" ? inv.recipientEmail : "";
+    const registeredUser = byEmail.get(emailKey(email)) ?? null;
+    
+    // Calculate in-process expiry for ACCEPTED invites
+    let inProcessExpiresAt: Date | null = null;
+    if (inv.status === "ACCEPTED" && inv.acceptedAt) {
+      inProcessExpiresAt = new Date(inv.acceptedAt.getTime() + IN_PROCESS_RESUME_WINDOW_DAYS * 86_400_000);
+    }
+
     return {
       ...inv,
       recipientAccount:
-        inv.status === "REGISTERED"
-          ? (byEmail.get(emailKey(email)) ?? null)
+        inv.status === "REGISTERED" || (inv.status === "ACCEPTED" && registeredUser)
+          ? registeredUser
           : null,
+      inProcessExpiresAt,
+      hasRegisteredUser: !!registeredUser,
     };
   });
 }
