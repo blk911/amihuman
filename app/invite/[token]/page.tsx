@@ -64,6 +64,9 @@ export default function InviteChallengePage() {
       .then((data) => {
         if (data.error) {
           setStage("not_found");
+        } else if (data.redirectToRegister && data.status === "in_process") {
+          // In-process invite: skip welcome/challenge, go straight to registration
+          router.push(`/register?token=${token}&email=${encodeURIComponent(data.recipientEmail)}`);
         } else {
           setInvite(data);
           setAttemptsLeft(data.attemptsLeft);
@@ -76,7 +79,7 @@ export default function InviteChallengePage() {
         }
       })
       .catch(() => setStage("not_found"));
-  }, [token, isPreviewMode]);
+  }, [token, isPreviewMode, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

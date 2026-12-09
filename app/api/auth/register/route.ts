@@ -4,7 +4,7 @@ import { withApiTrace } from "@/lib/trace";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
-import { normalizeInviteEmail } from "@/lib/invite";
+import { normalizeInviteEmail, isInProcessExpired, IN_PROCESS_RESUME_WINDOW_DAYS } from "@/lib/invite";
 import { sendWelcomeEmail } from "@/lib/email";
 import { resolveTrustUnitPendingInvitesOnRegister } from "@/lib/trust/tuProposal";
 import { materializeInviteOutcome } from "@/lib/aihsafe/invites/materializeInviteOutcome";
@@ -60,9 +60,38 @@ export async function POST(req: NextRequest) {
 
     if (inviteToken) {
       const invite = await prisma.invite.findUnique({ where: { token: inviteToken } });
-      if (!invite || invite.status !== "ACCEPTED") {
+      if (!invite) {
+        return NextResponse.json(
+          { error: "Invalid invite token. The invite may have been deleted." },
+          { status: 403 }
+        );
+      }
+      if (invite.status === "CANCELLED") {
+        return NextResponse.json(
+          { error: "This invite has been cancelled by the sender. Please ask them to send a new invite." },
+          { status: 403 }
+        );
+      }
+      if (invite.status === "EXPIRED") {
+        return NextResponse.json(
+          { error: "This invite has expired. Please ask the sender to send a new invite." },
+          { status: 403 }
+        );
+      }
+      if (invite.status !== "ACCEPTED") {
         return NextResponse.json(
           { error: "Invalid or unverified invite token. Please complete the identity challenge first." },
+          { status: 403 }
+        );
+      }
+      // Check resume window expiry for in-process invites
+      if (isInProcessExpired(invite)) {
+        await prisma.invite.update({
+          where: { id: invite.id },
+          data: { status: "EXPIRED" },
+        });
+        return NextResponse.json(
+          { error: `Your registration link has expired. The link was valid for ${IN_PROCESS_RESUME_WINDOW_DAYS} days after verifying your identity. Please ask the person who invited you to send a new invite.` },
           { status: 403 }
         );
       }

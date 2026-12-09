@@ -122,10 +122,12 @@ const MEMBER_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
 };
 
 const INVITE_STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  PENDING:   { bg:"#fef9c3", color:"#854d0e" },
-  ACCEPTED:  { bg:"#dcfce7", color:"#166534" },
-  EXPIRED:   { bg:"#f1f5f9", color:"#475569" },
-  CANCELLED: { bg:"#fee2e2", color:"#991b1b" },
+  PENDING:    { bg:"#fef9c3", color:"#854d0e" },
+  ACCEPTED:   { bg:"#dcfce7", color:"#166534" },
+  IN_PROCESS: { bg:"#f0f9ff", color:"#0891b2" },
+  REGISTERED: { bg:"#dcfce7", color:"#166534" },
+  EXPIRED:    { bg:"#f1f5f9", color:"#475569" },
+  CANCELLED:  { bg:"#fee2e2", color:"#991b1b" },
 };
 
 function StatusBadge({ label, colors }: { label: string; colors: { bg: string; color: string } }) {
@@ -623,9 +625,14 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
           {invites.length === 0 ? (
             <div style={{padding:"24px",fontSize:"14px",color:"#a8a29e",textAlign:"center"}}>No invites sent yet.</div>
           ) : invites.map((invite, index) => {
-            const statusColors = INVITE_STATUS_COLORS[invite.status] ?? INVITE_STATUS_COLORS.PENDING;
+            // ACCEPTED without REGISTERED → "In process" (they verified but haven't registered yet)
+            // Note: Admin list doesn't have user lookup, so ACCEPTED = in-process for display
+            const displayStatus = invite.status === "ACCEPTED" ? "IN_PROCESS" : invite.status;
+            const displayLabel = displayStatus === "IN_PROCESS" ? "In process" : invite.status;
+            const statusColors = INVITE_STATUS_COLORS[displayStatus] ?? INVITE_STATUS_COLORS.PENDING;
             const isLast = index === invites.length - 1;
             const isPending = invite.status === "PENDING";
+            const isInProcess = invite.status === "ACCEPTED";
             const loading = inviteActioning === invite.id;
             return (
               <div
@@ -652,7 +659,7 @@ export function AdminLists({ members: initialMembers, invites: initialInvites, w
                 <div className="al-col-secondary" style={metaStyle}>{shortDate(invite.createdAt)}</div>
 
                 {/* Status badge */}
-                <StatusBadge label={invite.status} colors={statusColors} />
+                <StatusBadge label={displayLabel} colors={statusColors} />
 
                 {/* Action buttons */}
                 <div style={{display:"flex",gap:"4px",flexShrink:0}}>

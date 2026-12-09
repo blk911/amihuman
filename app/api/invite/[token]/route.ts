@@ -2,7 +2,13 @@
 
 import { withApiTrace } from "@/lib/trace";
 import { NextRequest, NextResponse } from "next/server";
-import { getInviteByToken, verifyIdentityChallenge } from "@/lib/invite";
+import {
+  getInviteByToken,
+  verifyIdentityChallenge,
+  getInProcessInviteByToken,
+  isInProcessExpired,
+  IN_PROCESS_RESUME_WINDOW_DAYS,
+} from "@/lib/invite";
 import { prisma } from "@/lib/db/prisma";
 import {
   requiresDateOfBirthAtRegister,
@@ -26,6 +32,16 @@ const { params } = routeCtx;
     if (!row || row.status !== "ACCEPTED") {
       return NextResponse.json({ error: "Invite not found or not ready for registration" }, { status: 404 });
     }
+    // Check resume window expiry
+    if (isInProcessExpired(row)) {
+      await prisma.invite.update({
+        where: { id: row.id },
+        data: { status: "EXPIRED" },
+      });
+      return NextResponse.json({
+        error: `Your registration link has expired. The link was valid for ${IN_PROCESS_RESUME_WINDOW_DAYS} days after verifying your identity. Please ask the person who invited you to send a new invite.`,
+      }, { status: 410 });
+    }
     const intent = resolveInviteIntentFromRow(row);
     return NextResponse.json({
       inviteId: row.id,
@@ -37,6 +53,19 @@ const { params } = routeCtx;
     });
   }
 
+  // First check if this is an in-process invite (ACCEPTED, within resume window)
+  const inProcessInvite = await getInProcessInviteByToken(params.token);
+  if (inProcessInvite) {
+    // Skip welcome/challenge, send straight to registration
+    return NextResponse.json({
+      inviteId: inProcessInvite.id,
+      recipientEmail: inProcessInvite.recipientEmail,
+      status: "in_process",
+      redirectToRegister: true,
+    });
+  }
+
+  // Check for PENDING invite (normal challenge flow)
   const invite = await getInviteByToken(params.token);
 
   if (!invite) {

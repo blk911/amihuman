@@ -10,6 +10,9 @@ import type { InviteIntentCreateFields } from "@/lib/aihsafe/invites/invite-fiel
 const INVITE_EXPIRES_DAYS = 7;
 const MAX_ATTEMPTS = 3;
 
+/** After passing the name challenge, the registration link stays valid for this many days */
+export const IN_PROCESS_RESUME_WINDOW_DAYS = 5;
+
 /** Lowercase + trim — Postgres `User.email` unique is case-sensitive; app treats addresses case-insensitively (see login). */
 export function normalizeInviteEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -131,4 +134,70 @@ export async function verifyIdentityChallenge(
   }
 
   return { success: false, reason: "wrong_name", attemptsLeft };
+}
+
+// ─── In-process invite helpers ───────────────────────────────
+
+/**
+ * Check if an ACCEPTED invite has a registered user.
+ * Uses recipientEmail match against User table (most reliable link).
+ */
+export async function hasInviteBeenRegistered(invite: Invite): Promise<boolean> {
+  if (invite.status === "REGISTERED") return true;
+  if (invite.status !== "ACCEPTED") return false;
+  
+  const user = await prisma.user.findFirst({
+    where: {
+      email: { equals: invite.recipientEmail, mode: "insensitive" },
+    },
+    select: { id: true },
+  });
+  return !!user;
+}
+
+/**
+ * Calculate when an in-process invite's resume window expires.
+ * Returns null if not ACCEPTED or no acceptedAt.
+ */
+export function getInProcessExpiresAt(invite: Invite): Date | null {
+  if (invite.status !== "ACCEPTED" || !invite.acceptedAt) return null;
+  return new Date(invite.acceptedAt.getTime() + IN_PROCESS_RESUME_WINDOW_DAYS * 86_400_000);
+}
+
+/**
+ * Check if an in-process invite's resume window has expired.
+ */
+export function isInProcessExpired(invite: Invite): boolean {
+  const expiresAt = getInProcessExpiresAt(invite);
+  if (!expiresAt) return false;
+  return expiresAt < new Date();
+}
+
+/**
+ * Fetch an ACCEPTED invite by token for registration resume.
+ * - Returns the invite if ACCEPTED and within resume window
+ * - Auto-expires if past the resume window
+ * - Returns null if not found, not ACCEPTED, or expired
+ */
+export async function getInProcessInviteByToken(
+  token: string
+): Promise<(Invite & { sender: User }) | null> {
+  const invite = await prisma.invite.findUnique({
+    where: { token },
+    include: { sender: true },
+  });
+
+  if (!invite) return null;
+  if (invite.status !== "ACCEPTED") return null;
+
+  // Check if resume window has expired
+  if (isInProcessExpired(invite)) {
+    await prisma.invite.update({
+      where: { id: invite.id },
+      data: { status: "EXPIRED" },
+    });
+    return null;
+  }
+
+  return invite;
 }

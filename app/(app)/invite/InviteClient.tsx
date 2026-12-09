@@ -45,6 +45,10 @@ interface Invite {
     status: string;
   } | null;
   resetRequests?: Array<{ id: string; status: string; createdAt: string }>;
+  /** For ACCEPTED invites: when the registration link expires (5 days from acceptedAt) */
+  inProcessExpiresAt?: string | null;
+  /** For ACCEPTED invites: whether a user has registered with this invite's email */
+  hasRegisteredUser?: boolean;
 }
 
 export interface Me {
@@ -161,10 +165,22 @@ function RelationshipPicker({ value, onChange }: { value: string; onChange: (v: 
 const STATUS_CONFIG = {
   PENDING:    { label:"Pending",    icon:Clock,        color:"#f59e0b", bg:"#fffbeb", border:"#fde68a" },
   ACCEPTED:   { label:"Verifying", icon:CheckCircle,  color:"#0891b2", bg:"#f0f9ff", border:"#bae6fd" },
+  IN_PROCESS: { label:"In process", icon:Clock,       color:"#0891b2", bg:"#f0f9ff", border:"#bae6fd" },
   REGISTERED: { label:"Joined",    icon:CheckCircle,  color:"#16a34a", bg:"#f0fdf4", border:"#bbf7d0" },
   EXPIRED:    { label:"Expired",   icon:XCircle,      color:"#dc2626", bg:"#fef2f2", border:"#fecaca" },
   CANCELLED:  { label:"Cancelled", icon:AlertCircle,  color:"#78716c", bg:"#fafaf9", border:"#e7e5e4" },
 };
+
+/** Determine display status for an invite */
+function getInviteDisplayStatus(invite: Invite): keyof typeof STATUS_CONFIG {
+  if (invite.status === "ACCEPTED") {
+    // If hasRegisteredUser is true, treat as REGISTERED
+    if (invite.hasRegisteredUser) return "REGISTERED";
+    // Otherwise it's in-process
+    return "IN_PROCESS";
+  }
+  return invite.status;
+}
 
 // ── Confirm modal (portalled to document.body) ────────────────────────────────
 
@@ -1080,12 +1096,15 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
           ) : (
             <div style={{ display:"flex", flexDirection:"column", gap:"8px" }}>
               {invites.map((invite) => {
-                const cfg = STATUS_CONFIG[invite.status] ?? STATUS_CONFIG.PENDING;
+                const displayStatus = getInviteDisplayStatus(invite);
+                const cfg = STATUS_CONFIG[displayStatus] ?? STATUS_CONFIG.PENDING;
                 const Icon = cfg.icon;
                 const sentAt    = new Date(invite.createdAt).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
                 const expiresAt = new Date(invite.expiresAt).toLocaleDateString("en-US", { month:"short", day:"numeric" });
                 const isActioning = actioning === invite.id;
                 const isPending = invite.status === "PENDING";
+                const isInProcess = displayStatus === "IN_PROCESS";
+                const isRegistered = displayStatus === "REGISTERED";
                 return (
                   <div key={invite.id} style={{ display:"flex", alignItems:"center", gap:"12px", padding:"14px 20px", background:"white", borderRadius:"14px", border:"1px solid #e7e5e4", boxShadow:"0 1px 4px rgba(0,0,0,0.04)", opacity: isActioning ? 0.6 : 1, transition:"opacity 0.2s" }}>
                     {/* Info */}
@@ -1104,7 +1123,8 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                       <p style={{ fontSize:"13px", color:"#a8a29e", margin:"3px 0 0" }}>
                         Sent {sentAt}
                         {isPending && ` · expires ${expiresAt}`}
-                        {invite.status === "ACCEPTED" && invite.acceptedAt && ` · joined ${new Date(invite.acceptedAt).toLocaleDateString("en-US", { month:"short", day:"numeric" })}`}
+                        {isInProcess && invite.acceptedAt && invite.inProcessExpiresAt && ` · Verified ${new Date(invite.acceptedAt).toLocaleDateString("en-US", { month:"short", day:"numeric" })} · link good until ${new Date(invite.inProcessExpiresAt).toLocaleDateString("en-US", { month:"short", day:"numeric" })}`}
+                        {isRegistered && invite.acceptedAt && ` · joined ${new Date(invite.acceptedAt).toLocaleDateString("en-US", { month:"short", day:"numeric" })}`}
                         {invite.attempts > 0 && ` · ${invite.attempts} attempt${invite.attempts !== 1 ? "s" : ""}`}
                       </p>
                     </div>
@@ -1151,7 +1171,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                       );
                     })()}
 
-                    {invite.status === "REGISTERED" && invite.recipientAccount && (
+                    {isRegistered && invite.recipientAccount && (
                       <span
                         title="Their AMIH account (site-wide)"
                         style={{
@@ -1174,7 +1194,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                       </span>
                     )}
 
-                    {isAdmin && invite.status === "REGISTERED" && (
+                    {isAdmin && isRegistered && (
                       <Link
                         href="/admin"
                         style={{
@@ -1188,8 +1208,8 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
 
                     {/* Actions */}
                     <div style={{ display:"flex", gap:"6px", flexShrink:0 }}>
-                      {/* Cancel — pending only */}
-                      {isPending && (
+                      {/* Cancel — pending or in-process (not registered) */}
+                      {(isPending || isInProcess) && (
                         <button
                           onClick={() => handleCancel(invite.id)}
                           disabled={isActioning}
@@ -1200,8 +1220,8 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                         </button>
                       )}
 
-                      {/* Delete — not on accepted/registered */}
-                      {invite.status !== "ACCEPTED" && invite.status !== "REGISTERED" && (
+                      {/* Delete — not on registered invites */}
+                      {!isRegistered && (
                         confirmDelete === invite.id ? (
                           <div style={{ display:"flex", gap:"4px" }}>
                             <button
