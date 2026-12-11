@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArchiveRestore } from "lucide-react";
 import type { MsgConversationDTO, MsgMessageDTO } from "@/types/msg-vault";
-import { conversationLabel } from "@/lib/msg-vault/display";
+import { conversationHeaderAvatar, conversationLabel } from "@/lib/msg-vault/display";
+import { MemberAvatar } from "@/components/vault/MemberAvatar";
 import { MSG_VAULT } from "@/lib/product/communication-copy";
 import { resumeVaultConversation, MsgVaultApiError } from "@/lib/msg-vault/api-client";
 import { MessageComposer } from "@/components/msg-vault/MessageComposer";
@@ -52,6 +53,7 @@ export function ConversationPanel({
   }
 
   const title = conversationLabel(conversation, currentUserId);
+  const headerAvatar = conversationHeaderAvatar(conversation, currentUserId);
   const viewerArchived = conversation.archivedForViewer === true;
   const globalClosed =
     conversation.status === "ARCHIVED" ||
@@ -76,12 +78,24 @@ export function ConversationPanel({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <CommunicationThreadHeader>
-        <div className="flex min-w-0 items-start justify-between gap-2">
-          <CommunicationThreadTitle>{title}</CommunicationThreadTitle>
-          <ConversationThreadActions
-            conversation={conversation}
-            onUpdated={onConversationUpdated}
-          />
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="shrink-0" aria-hidden>
+              <MemberAvatar
+                firstName={headerAvatar.firstName}
+                lastName={headerAvatar.lastName}
+                photoUrl={headerAvatar.photoUrl}
+                size={32}
+              />
+            </span>
+            <CommunicationThreadTitle className="truncate">{title}</CommunicationThreadTitle>
+          </div>
+          <div className="shrink-0">
+            <ConversationThreadActions
+              conversation={conversation}
+              onUpdated={onConversationUpdated}
+            />
+          </div>
         </div>
         {globalClosed ? (
           <p className="m-0 mt-1 text-[11px] font-medium text-amber-800">

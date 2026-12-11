@@ -17,12 +17,16 @@ import {
   ThreadUnreadDot,
 } from "@/components/ui/thread";
 import { conversationUnreadCount } from "@/components/vault/conversation-unread";
-import { conversationLabel, formatRelativeTime } from "@/lib/msg-vault/display";
+import {
+  contactsWithoutExistingDirectChat,
+  conversationLabel,
+  formatRelativeTime,
+} from "@/lib/msg-vault/display";
 import { noticeRequiresAction } from "@/lib/msg-vault/context/rail";
 import type { AllowedChatContact, VaultNoticeItem } from "@/lib/msg-vault/api-client";
 import type { MsgConversationDTO } from "@/types/msg-vault";
 import { MSG_VAULT } from "@/lib/product/communication-copy";
-import { MsgConversationKind, MsgNoticeStatus } from "@/types/msg-vault";
+import { MsgNoticeStatus } from "@/types/msg-vault";
 
 function sortByActivity(conversations: MsgConversationDTO[]): MsgConversationDTO[] {
   return [...conversations].sort((a, b) => {
@@ -90,6 +94,7 @@ export function ConversationListPanel({
           <>
             <ChatsList
               conversations={sortByActivity(directConversations)}
+              archivedConversations={sortByActivity(archivedDirectConversations)}
               contacts={contacts}
               currentUserId={currentUserId}
               selectedConversationId={selectedConversationId}
@@ -124,6 +129,7 @@ export function ConversationListPanel({
 
 function ChatsList({
   conversations,
+  archivedConversations = [],
   contacts,
   currentUserId,
   selectedConversationId,
@@ -131,17 +137,17 @@ function ChatsList({
   onOpenContact,
 }: {
   conversations: MsgConversationDTO[];
+  archivedConversations?: MsgConversationDTO[];
   contacts: AllowedChatContact[];
   currentUserId: string;
   selectedConversationId: string | null;
   onSelectConversation: (id: string) => void;
   onOpenContact: (userId: string, existingConversationId: string | null) => void;
 }) {
-  const convIds = new Set(conversations.map((c) => c.id));
-  const contactOnly = contacts.filter(
-    (c) =>
-      !c.existingConversationId ||
-      !convIds.has(c.existingConversationId),
+  const contactOnly = contactsWithoutExistingDirectChat(
+    contacts,
+    [...conversations, ...archivedConversations],
+    currentUserId,
   );
 
   if (conversations.length === 0 && contactOnly.length === 0) {
