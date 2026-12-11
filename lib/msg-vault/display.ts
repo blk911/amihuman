@@ -1,5 +1,64 @@
 import type { MsgConversationDTO, MsgParticipantDTO } from "@/types/msg-vault";
 import { MsgConversationKind } from "@/types/msg-vault";
+import { directConversationMatchesPeer } from "@/lib/msg-vault/directKey";
+
+export type DirectChatListContact = {
+  userId: string;
+  existingConversationId: string | null;
+};
+
+/**
+ * Contacts who do not already have a 1:1 in the loaded chat list.
+ * A person with an active (or archived) direct chat is omitted so they are
+ * not also offered as a second "Start chat" row. Matching is by conversation
+ * id, canonical directKey, or the other participant — not only the id the
+ * contact payload happened to store.
+ */
+export function contactsWithoutExistingDirectChat<T extends DirectChatListContact>(
+  contacts: T[],
+  directConversations: MsgConversationDTO[],
+  currentUserId: string,
+): T[] {
+  const convIds = new Set(directConversations.map((c) => c.id));
+  const seen = new Set<string>();
+  const open: T[] = [];
+  for (const contact of contacts) {
+    if (!contact.userId || seen.has(contact.userId)) continue;
+    seen.add(contact.userId);
+    if (contact.existingConversationId && convIds.has(contact.existingConversationId)) {
+      continue;
+    }
+    const alreadyChatting = directConversations.some((conv) =>
+      directConversationMatchesPeer(conv, currentUserId, contact.userId),
+    );
+    if (alreadyChatting) continue;
+    open.push(contact);
+  }
+  return open;
+}
+
+/** Face + name pieces for the open thread header. */
+export function conversationHeaderAvatar(
+  conv: MsgConversationDTO,
+  currentUserId: string,
+): { firstName: string; lastName: string; photoUrl: string | null } {
+  const others = (conv.participants ?? []).filter(
+    (p) => p.userId !== currentUserId && p.status === "ACTIVE",
+  );
+  const label = conversationLabel(conv, currentUserId);
+  const labelFirst = label.split(" ")[0] || "?";
+  const labelLast = label.split(" ").slice(1).join(" ");
+  const singlePeer = conv.kind === MsgConversationKind.DIRECT || others.length === 1;
+  if (singlePeer) {
+    const user = others[0]?.user;
+    return {
+      firstName: user?.firstName || labelFirst,
+      lastName: user?.lastName || labelLast,
+      photoUrl: user?.photoUrl ?? null,
+    };
+  }
+  return { firstName: labelFirst, lastName: labelLast, photoUrl: null };
+}
 
 export function conversationLabel(
   conv: MsgConversationDTO,

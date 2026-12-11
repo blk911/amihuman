@@ -23,7 +23,7 @@ import {
   type AllowedChatContact,
   type VaultNoticeItem,
 } from "@/lib/msg-vault/api-client";
-import { findDirectConversationByPeer } from "@/lib/msg-vault/directKey";
+import { directPeerUserId, findDirectConversationByPeer } from "@/lib/msg-vault/directKey";
 import type {
   GovernanceOverlayDTO,
   MsgConversationDTO,
@@ -230,10 +230,18 @@ export function MsgVaultShell({
         }
         return [conversation, ...prev];
       });
+      const peerId = directPeerUserId(conversation, currentUserId);
+      if (peerId) {
+        setContacts((prev) =>
+          prev.map((c) =>
+            c.userId === peerId ? { ...c, existingConversationId: conversation.id } : c,
+          ),
+        );
+      }
       setTab("chats");
       void selectConversation(conversation.id);
     },
-    [selectConversation],
+    [currentUserId, selectConversation],
   );
 
   const handleOpenContact = useCallback(
