@@ -2,13 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import type { FamilySafeShellMode } from "@/components/aihsafe/roles/shellMode";
 import { CommunicationShell } from "@/components/msg-vault/layout/CommunicationShell";
 import { CommunicationStatusBar } from "@/components/msg-vault/layout/CommunicationStatusBar";
 import { ConversationListPanel } from "@/components/msg-vault/layout/ConversationListPanel";
 import { ConversationPanel } from "@/components/msg-vault/ConversationPanel";
 import { NoticeDetailPanel } from "@/components/msg-vault/NoticeDetailPanel";
-import { MsgVaultContextRail } from "@/components/msg-vault/rail/MsgVaultContextRail";
 import type { MsgVaultTabId } from "@/components/msg-vault/MsgVaultTabs";
 import { normalizeMsgVaultTab } from "@/components/msg-vault/MsgVaultTabs";
 import { StartChatModal } from "@/components/msg-vault/StartChatModal";
@@ -24,14 +22,7 @@ import {
   type VaultNoticeItem,
 } from "@/lib/msg-vault/api-client";
 import { directPeerUserId, findDirectConversationByPeer } from "@/lib/msg-vault/directKey";
-import type {
-  GovernanceOverlayDTO,
-  MsgConversationDTO,
-  MsgMessageDTO,
-  MsgParticipantDTO,
-  RelationshipContextDTO,
-  TrustUnitContextDTO,
-} from "@/types/msg-vault";
+import type { MsgConversationDTO, MsgMessageDTO } from "@/types/msg-vault";
 import { MsgConversationKind } from "@/types/msg-vault";
 import { prependVaultMessage } from "@/components/vault/vault-message-order";
 import { filterVisibleConversations } from "@/lib/msg-vault/conversation-display-guard";
@@ -39,14 +30,12 @@ import type { TrustUnitRowForGuard } from "@/lib/msg-vault/conversation-display-
 
 interface Props {
   currentUserId: string;
-  shellMode: FamilySafeShellMode;
   firstName: string;
   trustUnits?: TrustUnitRowForGuard[];
 }
 
 export function MsgVaultShell({
   currentUserId,
-  shellMode,
   firstName: _firstName,
   trustUnits = [],
 }: Props) {
@@ -64,12 +53,6 @@ export function MsgVaultShell({
   const [loadingContacts, setLoadingContacts] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<MsgMessageDTO[]>([]);
-  const [overlay, setOverlay] = useState<GovernanceOverlayDTO | null>(null);
-  const [participants, setParticipants] = useState<MsgParticipantDTO[]>([]);
-  const [relationshipContext, setRelationshipContext] =
-    useState<RelationshipContextDTO | null>(null);
-  const [trustUnit, setTrustUnit] = useState<TrustUnitContextDTO | null>(null);
-  const [privateThreadsEnabled, setPrivateThreadsEnabled] = useState(true);
   const [notices, setNotices] = useState<VaultNoticeItem[]>([]);
   const [unreadNotices, setUnreadNotices] = useState(0);
   const [selectedNoticeId, setSelectedNoticeId] = useState<string | null>(null);
@@ -171,10 +154,6 @@ export function MsgVaultShell({
     const loadSeq = ++conversationLoadSeqRef.current;
     setSelectedId(id);
     setLoadingMsgs(true);
-    setOverlay(null);
-    setRelationshipContext(null);
-    setTrustUnit(null);
-    setParticipants([]);
     try {
       setError("");
       const [detail, msgPage] = await Promise.all([
@@ -196,18 +175,9 @@ export function MsgVaultShell({
         return [merged, ...prev];
       });
       setMessages(msgPage.items);
-      setParticipants(detail.participants);
-      setOverlay(detail.governanceOverlay);
-      setRelationshipContext(detail.relationshipContext);
-      setTrustUnit(detail.trustUnit);
-      setPrivateThreadsEnabled(detail.privateThreadsEnabled);
     } catch (err) {
       if (loadSeq !== conversationLoadSeqRef.current) return;
       setMessages([]);
-      setParticipants([]);
-      setOverlay(null);
-      setRelationshipContext(null);
-      setTrustUnit(null);
       setError(err instanceof MsgVaultApiError ? err.message : "Could not load conversation.");
     } finally {
       if (loadSeq === conversationLoadSeqRef.current) setLoadingMsgs(false);
@@ -340,24 +310,6 @@ export function MsgVaultShell({
     setUnreadNotices((c) => Math.max(0, c - 1));
   }
 
-  const contextRailProps = {
-    tab,
-    shellMode,
-    currentUserId,
-    trustUnits,
-    conversation: tab === "chats" || tab === "threads" ? selectedConversation : null,
-    participants:
-      participants.length > 0
-        ? participants
-        : selectedConversation?.participants ?? [],
-    overlay,
-    relationshipContext,
-    trustUnit,
-    privateThreadsEnabled,
-    selectedNotice: tab === "notices" ? selectedNotice : null,
-    loadingContext: loadingMsgs && !!selectedId,
-  };
-
   const listLoading =
     tab === "notices" ? loadingNotices : loadingConvs || (tab === "chats" && loadingContacts);
 
@@ -415,7 +367,6 @@ export function MsgVaultShell({
             />
           )
         }
-        context={<MsgVaultContextRail {...contextRailProps} />}
       />
 
       <StartChatModal

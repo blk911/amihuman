@@ -10,8 +10,7 @@ export function CommunicationGrid({ className, children, ...props }: HTMLAttribu
       className={cn(
         "grid w-full min-h-[min(72vh,640px)] items-stretch gap-2",
         "grid-cols-1",
-        "min-[861px]:grid-cols-[minmax(240px,280px)_minmax(0,1fr)_minmax(200px,220px)]",
-        "max-[1024px]:min-[861px]:grid-cols-[minmax(220px,260px)_minmax(0,1fr)_minmax(188px,200px)]",
+        "min-[861px]:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]",
         className,
       )}
       {...props}
@@ -33,22 +32,7 @@ export function CommunicationMainPane({ className, children, ...props }: HTMLAtt
   return (
     <div
       className={cn(
-        "flex min-h-[min(60vh,520px)] min-w-0 flex-col overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-sm max-[860px]:order-3",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function CommunicationContextPane({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn(
-        "min-w-0 shrink-0 max-[860px]:order-2",
-        "[&_.context-rail]:gap-1 [&_.context-rail-section]:rounded-lg [&_.context-rail-section]:border [&_.context-rail-section]:border-stone-100 [&_.context-rail-section]:bg-white [&_.context-rail-section]:p-2 [&_.context-rail-section]:shadow-none",
+        "flex min-h-[min(60vh,520px)] min-w-0 flex-col overflow-hidden rounded-xl border border-stone-200/90 bg-white shadow-sm max-[860px]:order-2",
         className,
       )}
       {...props}
@@ -226,4 +210,3 @@ export function CommunicationAttachHint({ className, ...props }: HTMLAttributes<
 export const MsgVaultWorkspace = CommunicationGrid;
 export const MsgVaultWorkspaceNav = CommunicationListColumn;
 export const MsgVaultWorkspaceMain = CommunicationMainPane;
-export const MsgVaultWorkspaceContext = CommunicationContextPane;
