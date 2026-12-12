@@ -13,6 +13,7 @@ export type SerializedDashboardPost = {
   body: string;
   imageUrl: string | null;
   createdAt: string;
+  updatedAt?: string;
   scope?: string | null;
   _count?: { likes: number; comments: number; thumbsUp?: number; thumbsDown?: number };
   visibility?: Array<{ userId: string }>;
@@ -142,6 +143,15 @@ export function DashboardPostsPanel({
                 currentUserId={currentUserId}
                 canDelete={canDeletePost(post, currentUserId, currentUserRole) && deletingId !== post.id}
                 onDelete={handleDelete}
+                onEdited={(updated) =>
+                  setItems((current) =>
+                    current.map((item) =>
+                      item.id === updated.id
+                        ? { ...item, title: updated.title, body: updated.body, updatedAt: updated.updatedAt }
+                        : item,
+                    ),
+                  )
+                }
                 presentation="social"
                 shareScope={postAudienceLabel(post.scope, post.visibility?.length ?? 0)}
               />
