@@ -7,7 +7,6 @@ import type { DashboardTabId } from "@/components/dashboard/DashboardVaultTabs";
 import { DASHBOARD } from "@/lib/product/communication-copy";
 import {
   CtaCard,
-  CtaCardAction,
   CtaCardGrid,
   CtaCardIcon,
   CtaCardLabel,
@@ -105,19 +104,22 @@ export function DashboardActivityCtaStrip({
         return (
           <CtaCard
             key={target}
+            density="compact"
             urgent={urgent}
             active={isActive}
+            title={action}
             onClick={() => handleSelect(target)}
             aria-current={isActive ? "true" : undefined}
           >
-            <CtaCardIcon>
-              <Icon className="h-4 w-4" />
+            <CtaCardIcon className="shrink-0">
+              <Icon className="h-3.5 w-3.5" />
             </CtaCardIcon>
-            <CtaCardLabel>{label}</CtaCardLabel>
-            <CtaCardStatus urgent={urgent} active={isActive}>
-              {status}
-            </CtaCardStatus>
-            <CtaCardAction>{action}</CtaCardAction>
+            <span className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
+              <CtaCardLabel className="truncate">{label}</CtaCardLabel>
+              <CtaCardStatus density="compact" urgent={urgent} active={isActive}>
+                {status}
+              </CtaCardStatus>
+            </span>
           </CtaCard>
         );
       })}

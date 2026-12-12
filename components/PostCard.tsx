@@ -43,6 +43,8 @@ type Props = {
   shareScope?: string;
   /** Private-thread recipients (omit when using shareScope). */
   privateRecipients?: Array<{ id: string; displayName: string }>;
+  /** Dashboard feed: larger media, audience pill, relative time. */
+  presentation?: "classic" | "social";
 };
 
 function initials(firstName: string, lastName: string) {
@@ -55,6 +57,19 @@ function timeLabel(value: string) {
     day: "numeric",
     year: "numeric",
   });
+}
+
+function relativeTimeLabel(value: string) {
+  const then = new Date(value).getTime();
+  if (Number.isNaN(then)) return timeLabel(value);
+  const mins = Math.floor((Date.now() - then) / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h`;
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return `${days}d`;
+  return timeLabel(value);
 }
 
 function PrivateRecipientsInline({ people }: { people: Array<{ id: string; displayName: string }> }) {
@@ -159,7 +174,15 @@ function PrivateRecipientsInline({ people }: { people: Array<{ id: string; displ
   );
 }
 
-export function PostCard({ post, currentUserId, canDelete, onDelete, privateRecipients, shareScope }: Props) {
+export function PostCard({
+  post,
+  currentUserId,
+  canDelete,
+  onDelete,
+  privateRecipients,
+  shareScope,
+  presentation = "classic",
+}: Props) {
   const author = post.profile.user;
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(post._count?.likes ?? 0);
@@ -176,6 +199,8 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
   const [commentSubmitting, setCommentSubmitting] = useState(false);
 
   const authorInitials = useMemo(() => initials(author.firstName, author.lastName), [author.firstName, author.lastName]);
+  const social = presentation === "social";
+  const stamp = social ? relativeTimeLabel(post.createdAt) : timeLabel(post.createdAt);
 
   const actionButtonStyle = (color = "#a8a29e") => ({
     display:"flex",alignItems:"center",gap:"5px",fontSize:"13px",fontWeight:500,
@@ -278,10 +303,10 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
   };
 
   return (
-    <div className="post-card group" style={{background:archived ? "rgba(245,158,11,0.04)" : undefined}}>
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+    <div className="post-card group" style={{background:archived ? "rgba(245,158,11,0.04)" : undefined, padding: social ? 0 : undefined, overflow: "hidden"}}>
+      <div className={`flex flex-wrap items-start justify-between gap-x-3 gap-y-1 ${social ? "px-3.5 pt-3.5" : ""}`}>
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full overflow-hidden bg-stone-200 flex-shrink-0 flex items-center justify-center relative">
+          <div className={`${social ? "h-10 w-10" : "w-8 h-8"} rounded-full overflow-hidden bg-stone-200 flex-shrink-0 flex items-center justify-center relative`}>
             {author.photoUrl ? (
               <img
                 src={author.photoUrl}
@@ -305,20 +330,27 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
             <p className="text-sm font-semibold text-stone-900">
               {author.firstName} {author.lastName}
             </p>
-            <p className="text-xs text-stone-400">{timeLabel(post.createdAt)}</p>
+            <p className="flex flex-wrap items-center gap-1.5 text-xs text-stone-400">
+              <span>{stamp}</span>
+              {social && shareScope ? (
+                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
+                  {shareScope}
+                </span>
+              ) : null}
+            </p>
           </div>
         </div>
-        {shareScope ? (
+        {!social && shareScope ? (
           <span className="max-w-[min(100%,240px)] text-right text-xs font-semibold text-violet-800">{shareScope}</span>
-        ) : privateRecipients && privateRecipients.length > 0 ? (
+        ) : !social && privateRecipients && privateRecipients.length > 0 ? (
           <PrivateRecipientsInline people={privateRecipients} />
         ) : null}
       </div>
 
       {post.title && (
-        <p className="text-sm font-semibold text-stone-900">{post.title}</p>
+        <p className={`text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{post.title}</p>
       )}
-      <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap">{post.body}</p>
+      <p className={`text-sm text-stone-700 leading-relaxed whitespace-pre-wrap ${social ? "px-3.5" : ""}`}>{post.body}</p>
       {post.imageUrl &&
         (isVideoAttachmentUrl(post.imageUrl) ? (
           <video
@@ -326,23 +358,33 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
             controls
             playsInline
             style={{
-              width: "300px",
+              width: social ? "100%" : "300px",
               maxWidth: "100%",
+              maxHeight: social ? 520 : undefined,
               height: "auto",
-              borderRadius: "10px",
+              borderRadius: social ? 0 : "10px",
               display: "block",
+              background: "#0c0a09",
             }}
           />
         ) : (
           <img
             src={post.imageUrl}
             alt=""
-            style={{ width: "300px", height: "auto", borderRadius: "10px", display: "block", maxWidth: "100%" }}
+            style={{
+              width: social ? "100%" : "300px",
+              height: "auto",
+              maxHeight: social ? 520 : undefined,
+              objectFit: social ? "cover" : undefined,
+              borderRadius: social ? 0 : "10px",
+              display: "block",
+              maxWidth: "100%",
+            }}
           />
         ))}
 
       {/* // Action bar — left: reactions (like, thumbs up/down, comments) | right: archive + delete (own posts only) */}
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #f5f4f0",paddingTop:"12px",marginTop:"4px",gap:"16px",flexWrap:"wrap"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #f5f4f0",paddingTop:"12px",marginTop:"4px",gap:"16px",flexWrap:"wrap", paddingLeft: social ? 14 : undefined, paddingRight: social ? 14 : undefined, paddingBottom: social ? 12 : undefined}}>
         <div style={{display:"flex",gap:"18px",alignItems:"center"}}>
           <button onClick={handleToggleThumbUp} title="Thumbs up" style={actionButtonStyle(thumbUp ? "#2563eb" : "#a8a29e")}>
             <ThumbsUp className="w-4 h-4" style={{fill:thumbUp ? "#2563eb" : "none"}} />
@@ -387,7 +429,7 @@ export function PostCard({ post, currentUserId, canDelete, onDelete, privateReci
       </div>
 
       {commentsOpen && (
-        <div className="space-y-3 border-t border-stone-100 pt-3">
+        <div className={`space-y-3 border-t border-stone-100 pt-3 ${social ? "px-3.5 pb-3.5" : ""}`}>
           {comments.length > 0 && (
             <div className="space-y-3">
               {comments.slice(-10).map((comment) => {

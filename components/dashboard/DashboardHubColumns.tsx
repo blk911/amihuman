@@ -111,19 +111,6 @@ export function DashboardHubColumns({
     >
       <HubGrid>
         <HubGridMainColumn>
-          {/* Trust status and visualization */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px", marginBottom: "16px" }}>
-            <ValidationStatusIndicator
-              trustUnitCount={trustUnits.length}
-              networkSize={totalMembers}
-            />
-            <TrustUnitVisualization
-              trustUnits={trustUnits}
-              currentUserId={currentUserId}
-              onInviteClick={handleInviteClick}
-            />
-          </div>
-
           <DashboardTrustUnitGate
             initialRequests={initialRequests}
             currentUserId={currentUserId}
@@ -148,13 +135,27 @@ export function DashboardHubColumns({
           />
         </HubGridMainColumn>
         <HubGridRail>
-          <DashboardContextRail
-            flat={flat}
-            totalMembers={totalMembers}
-            trustUnits={trustUnits}
-            bondPeers={bondPeers}
-            currentUserId={currentUserId}
-          />
+          <div className="flex flex-col gap-2">
+            <ValidationStatusIndicator
+              rail
+              trustUnitCount={trustUnits.length}
+              networkSize={totalMembers}
+            />
+            <TrustUnitVisualization
+              rail
+              trustUnits={trustUnits}
+              currentUserId={currentUserId}
+              hasNetworkActivity={invites.length > 0 || totalMembers > 1}
+              onInviteClick={handleInviteClick}
+            />
+            <DashboardContextRail
+              flat={flat}
+              totalMembers={totalMembers}
+              trustUnits={trustUnits}
+              bondPeers={bondPeers}
+              currentUserId={currentUserId}
+            />
+          </div>
         </HubGridRail>
       </HubGrid>
     </DashboardPrivateThreadsProvider>

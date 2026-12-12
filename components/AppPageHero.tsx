@@ -20,7 +20,7 @@ const HERO_COPY: Array<{ match: (path: string) => boolean; title: string; subtit
   { match: (path) => path === "/admin/studios" || path.startsWith("/admin/studios/"), title: "AIH Studios", subtitle: "Legacy studio tooling", hidden: true },
   { match: (path) => path === "/admin/tools", title: "Tools & foundation", subtitle: "Scripts, services, and ops reference for admins" },
   { match: (path) => path === "/admin", title: "Admin", subtitle: "AMIHUMAN.NET control center" },
-  { match: (path) => path === "/dashboard", title: "Dashboard", subtitle: "Your network activity at a glance" },
+  { match: (path) => path === "/dashboard", title: "", subtitle: "", hidden: true },
   { match: (path) => path === "/family-vault/posts", title: "Open Feed", subtitle: "Posts from you and your family network" },
   { match: (path) => path === "/family-vault/private", title: "Private Feed", subtitle: "Trust Units, bonds, and private direct messages" },
   { match: (path) => path === "/family-vault/family-units", title: "Units", subtitle: "Bonds and trust units — jump into each conversation" },
