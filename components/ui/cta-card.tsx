@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 const ctaCardVariants = cva(
   [
-    "flex w-full min-w-0 flex-col items-start gap-1 rounded-[14px] border p-3 text-left",
+    "flex w-full min-w-0 items-start gap-1 rounded-[14px] border text-left",
     "bg-[var(--surface-elevated)] border-[var(--border-subtle)]",
     "shadow-[var(--shadow-card)] font-inherit appearance-none m-0 cursor-pointer",
     "transition-[border-color,box-shadow,background] duration-100",
@@ -21,6 +21,10 @@ const ctaCardVariants = cva(
         true: "border-[var(--accent)] shadow-[0_0_0_1px_var(--accent)]",
         false: "",
       },
+      density: {
+        default: "flex-col p-3",
+        compact: "flex-row items-center gap-2 px-2.5 py-1.5",
+      },
     },
     compoundVariants: [
       {
@@ -32,6 +36,7 @@ const ctaCardVariants = cva(
     defaultVariants: {
       urgent: false,
       active: false,
+      density: "default",
     },
   },
 );
@@ -40,11 +45,11 @@ export type CtaCardProps = ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof ctaCardVariants>;
 
 export const CtaCard = forwardRef<HTMLButtonElement, CtaCardProps>(
-  ({ className, urgent, active, type = "button", ...props }, ref) => (
+  ({ className, urgent, active, density, type = "button", ...props }, ref) => (
     <button
       ref={ref}
       type={type}
-      className={cn(ctaCardVariants({ urgent, active }), className)}
+      className={cn(ctaCardVariants({ urgent, active, density }), className)}
       {...props}
     />
   ),
@@ -86,16 +91,20 @@ export function CtaCardLabel({ className, ...props }: HTMLAttributes<HTMLSpanEle
 }
 
 const ctaCardStatusVariants = cva(
-  "text-lg font-extrabold leading-tight tracking-tight text-[var(--ink)]",
+  "font-extrabold leading-tight tracking-tight text-[var(--ink)]",
   {
     variants: {
       urgent: { true: "text-[var(--urgent)]", false: "" },
       active: { true: "", false: "" },
+      density: {
+        default: "text-lg",
+        compact: "truncate text-[13px] font-bold",
+      },
     },
     compoundVariants: [
       { urgent: true, active: true, class: "text-[var(--urgent-ink)]" },
     ],
-    defaultVariants: { urgent: false, active: false },
+    defaultVariants: { urgent: false, active: false, density: "default" },
   },
 );
 
@@ -103,10 +112,11 @@ export function CtaCardStatus({
   className,
   urgent,
   active,
+  density,
   ...props
 }: HTMLAttributes<HTMLSpanElement> & VariantProps<typeof ctaCardStatusVariants>) {
   return (
-    <span className={cn(ctaCardStatusVariants({ urgent, active }), className)} {...props} />
+    <span className={cn(ctaCardStatusVariants({ urgent, active, density }), className)} {...props} />
   );
 }
 

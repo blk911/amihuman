@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { Plus, Shield, CheckCircle } from "lucide-react";
 import { colors, gradients, radii, shadows, typography, transitions } from "@/lib/design/tokens";
 import { DOXED_THRESHOLD, getVerificationLevel, getDoxedProgress } from "@/lib/trust/config";
@@ -21,6 +20,10 @@ interface TrustUnitVisualizationProps {
   trustUnits: TrustUnit[];
   currentUserId: string;
   onInviteClick?: () => void;
+  /** Slim one-liner for the dashboard right rail. */
+  rail?: boolean;
+  /** True when this member has already sent invites or other people are on the network. */
+  hasNetworkActivity?: boolean;
 }
 
 function MemberAvatar({ member, size = 32 }: { member: TrustUnitMember; size?: number }) {
@@ -148,16 +151,92 @@ function EmptyTriadSlot({ onClick }: { onClick?: () => void }) {
   );
 }
 
-export function TrustUnitVisualization({ trustUnits, currentUserId, onInviteClick }: TrustUnitVisualizationProps) {
+export function TrustUnitVisualization({
+  trustUnits,
+  currentUserId,
+  onInviteClick,
+  rail = false,
+  hasNetworkActivity = false,
+}: TrustUnitVisualizationProps) {
   const trustUnitCount = trustUnits.length;
   const verificationLevel = getVerificationLevel(trustUnitCount);
   const progress = getDoxedProgress(trustUnitCount);
   const isDoxed = verificationLevel === "doxed";
-  
-  const emptySlots = useMemo(() => {
-    const remaining = Math.max(0, DOXED_THRESHOLD - trustUnitCount);
-    return Math.min(remaining, 3);
-  }, [trustUnitCount]);
+  const emptySlots = Math.min(Math.max(0, DOXED_THRESHOLD - trustUnitCount), 3);
+
+  if (rail) {
+    const names = trustUnits
+      .flatMap((unit) => unit.members.map((m) => m.user))
+      .filter((member) => member.id !== currentUserId)
+      .map((member) => member.firstName)
+      .filter((name, index, all) => all.indexOf(name) === index)
+      .slice(0, 2);
+    const detail =
+      trustUnitCount === 0
+        ? "No trust units yet"
+        : names.length > 0
+          ? `${trustUnitCount} · ${names.join(", ")}`
+          : `${trustUnitCount} unit${trustUnitCount === 1 ? "" : "s"}`;
+    const inviteLabel =
+      trustUnitCount === 0 && !hasNetworkActivity ? "Send your first invite" : "Invite";
+
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          padding: "7px 10px",
+          background: colors.surface.card,
+          borderRadius: radii.lg,
+          border: `1px solid ${colors.border.default}`,
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              fontSize: typography.fontSize.xs,
+              fontWeight: typography.fontWeight.bold,
+              color: colors.text.primary,
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+            }}
+          >
+            Your Trust Units
+          </div>
+          <div
+            style={{
+              marginTop: 1,
+              fontSize: 11,
+              color: colors.text.tertiary,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {detail}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onInviteClick}
+          style={{
+            flexShrink: 0,
+            border: "none",
+            background: "transparent",
+            padding: 0,
+            fontSize: 11,
+            fontWeight: typography.fontWeight.bold,
+            color: colors.brand.violet[700],
+            cursor: "pointer",
+          }}
+        >
+          {inviteLabel}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -216,7 +295,7 @@ export function TrustUnitVisualization({ trustUnits, currentUserId, onInviteClic
               whiteSpace: "nowrap",
             }}
           >
-            Send your first invite →
+            {hasNetworkActivity ? "Invite" : "Send your first invite →"}
           </button>
         )}
         <div

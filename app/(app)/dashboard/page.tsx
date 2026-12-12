@@ -201,7 +201,7 @@ export default async function DashboardPage() {
   }));
 
   return (
-    <div style={{ display:"flex", flexDirection:"column", gap:"20px" }}>
+    <div style={{ display:"flex", flexDirection:"column", gap:"12px" }}>
 
       <MemberIntroVideoGate />
       {showProfilePrompt && <ProfileCompletionPrompt />}

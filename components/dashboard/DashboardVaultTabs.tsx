@@ -259,7 +259,7 @@ export function DashboardVaultTabs({
         </Link>
       </div>
 
-      <div style={{ padding: "20px", minHeight: 220 }}>
+      <div style={{ padding: tab === "posts" ? "12px 14px 16px" : "20px", minHeight: tab === "posts" ? 0 : 220 }}>
         {tab === "posts" && (
           <div>
             <DashboardPostsPanel

@@ -8,15 +8,59 @@ interface ValidationStatusIndicatorProps {
   trustUnitCount: number;
   networkSize: number;
   compact?: boolean;
+  /** Slim card for the dashboard right rail. */
+  rail?: boolean;
 }
 
 export function ValidationStatusIndicator({
   trustUnitCount,
   networkSize,
   compact = false,
+  rail = false,
 }: ValidationStatusIndicatorProps) {
   const verificationLevel = getVerificationLevel(trustUnitCount);
   const isDoxed = verificationLevel === "doxed";
+
+  if (rail) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+          padding: "8px 10px",
+          background: colors.surface.card,
+          borderRadius: radii.lg,
+          border: `1px solid ${colors.border.default}`,
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div
+            style={{
+              fontSize: typography.fontSize.xs,
+              fontWeight: typography.fontWeight.bold,
+              color: isDoxed ? colors.semantic.success.dark : colors.brand.violet[700],
+              letterSpacing: "0.04em",
+              textTransform: "uppercase",
+            }}
+          >
+            {isDoxed ? "Doxed" : "In Progress"}
+          </div>
+          <div style={{ fontSize: 11, color: colors.text.tertiary, marginTop: 1 }}>
+            {isDoxed
+              ? `Network of ${networkSize.toLocaleString()}`
+              : `${trustUnitCount}/${DOXED_THRESHOLD} to Doxed`}
+          </div>
+        </div>
+        {isDoxed ? (
+          <CheckCircle style={{ width: 16, height: 16, color: colors.semantic.success.main, flexShrink: 0 }} />
+        ) : (
+          <Shield style={{ width: 16, height: 16, color: colors.brand.violet[700], flexShrink: 0 }} />
+        )}
+      </div>
+    );
+  }
 
   if (compact) {
     return (

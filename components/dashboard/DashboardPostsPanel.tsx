@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { DashboardPostComposer } from "@/components/dashboard/DashboardPostComposer";
 import { PostCard } from "@/components/PostCard";
 import { deletePostClient } from "@/lib/feed/delete-post-client";
-import { postScopeShareLabel } from "@/lib/posts/scope-labels";
+import { postAudienceLabel } from "@/lib/posts/scope-labels";
 
 export type SerializedDashboardPost = {
   id: string;
@@ -57,7 +57,7 @@ export function DashboardPostsPanel({
   emptyMineHint?: React.ReactNode;
 }) {
   const router = useRouter();
-  const [feedComposerOpen, setFeedComposerOpen] = useState(false);
+  const [feedComposerOpen, setFeedComposerOpen] = useState(true);
   const [items, setItems] = useState(posts);
   const [deleteErrors, setDeleteErrors] = useState<Record<string, string>>({});
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -93,17 +93,36 @@ export function DashboardPostsPanel({
     <div>
       {variant === "feed" && (
         <>
-          <FeedHeader
-            feedComposerOpen={feedComposerOpen}
-            onOpenComposer={() => setFeedComposerOpen(true)}
-          />
+          <FeedHeader />
           {feedComposerOpen ? (
             <DashboardPostComposer
               composerSpaces={composerSpaces}
               onRequestClose={() => setFeedComposerOpen(false)}
-              onPostedSuccessfully={() => setFeedComposerOpen(false)}
             />
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              onClick={() => setFeedComposerOpen(true)}
+              style={{
+                display: "block",
+                width: "100%",
+                textAlign: "left",
+                background: "#fff",
+                border: "1px solid #e7e5e4",
+                borderRadius: 12,
+                padding: "10px 12px",
+                marginBottom: 12,
+                fontSize: 14,
+                fontWeight: 650,
+                color: "#44403c",
+                cursor: "pointer",
+                fontFamily: "inherit",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
+              }}
+            >
+              Create a post
+            </button>
+          )}
         </>
       )}
 
@@ -123,7 +142,8 @@ export function DashboardPostsPanel({
                 currentUserId={currentUserId}
                 canDelete={canDeletePost(post, currentUserId, currentUserRole) && deletingId !== post.id}
                 onDelete={handleDelete}
-                shareScope={postScopeShareLabel(post.scope ?? "FAMILY")}
+                presentation="social"
+                shareScope={postAudienceLabel(post.scope, post.visibility?.length ?? 0)}
               />
               {deleteErrors[post.id] && (
                 <p
@@ -149,51 +169,18 @@ export function DashboardPostsPanel({
   );
 }
 
-function FeedHeader({
-  feedComposerOpen,
-  onOpenComposer,
-}: {
-  feedComposerOpen: boolean;
-  onOpenComposer: () => void;
-}) {
+function FeedHeader() {
   return (
     <div
       style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        gap: 12,
-        marginBottom: 14,
+        fontSize: 15,
+        fontWeight: 700,
+        color: "#1c1917",
+        letterSpacing: "-0.02em",
+        marginBottom: 10,
       }}
     >
-      <div
-        style={{
-          fontSize: 15,
-          fontWeight: 700,
-          color: "#1c1917",
-          letterSpacing: "-0.02em",
-        }}
-      >
-        Posts
-      </div>
-      {!feedComposerOpen ? (
-        <button
-          type="button"
-          onClick={onOpenComposer}
-          style={{
-            background: "none",
-            border: "none",
-            padding: "4px 0",
-            fontSize: 13,
-            fontWeight: 650,
-            color: "#6366f1",
-            cursor: "pointer",
-            fontFamily: "inherit",
-          }}
-        >
-          + Post
-        </button>
-      ) : null}
+      Posts
     </div>
   );
 }

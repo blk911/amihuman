@@ -275,11 +275,15 @@ export function DashboardPostComposer({
       />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 10, alignItems: "flex-end" }}>
-        <div style={{ flex: "1 1 140px", minWidth: 0 }}>
-          <label style={labStyle}>Visibility</label>
+        <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+          <label style={labStyle} htmlFor="post-audience">
+            Who can see this
+          </label>
           <select
+            id="post-audience"
             value={scope}
             onChange={(ev) => setScope(ev.target.value as Scope)}
+            aria-describedby="post-audience-hint"
             style={{
               width: "100%",
               borderRadius: 8,
@@ -289,12 +293,19 @@ export function DashboardPostComposer({
               background: "#fff",
             }}
           >
-            <option value="FAMILY">Family</option>
-            <option value="BUSINESS">Business</option>
-            <option value="CLUB">Club</option>
-            <option value="CHURCH">Church</option>
+            <option value="FAMILY">Everyone</option>
             <option value="PRIVATE">Private</option>
+            <option value="BUSINESS">Business space</option>
+            <option value="CLUB">Club space</option>
+            <option value="CHURCH">Church space</option>
           </select>
+          <p id="post-audience-hint" style={{ margin: "4px 0 0", fontSize: 11, color: "#78716c", lineHeight: 1.4 }}>
+            {scope === "FAMILY"
+              ? "Everyone — visible to all verified members on the network."
+              : scope === "PRIVATE"
+                ? "Private — only you and the people you choose."
+                : "Space — members of the selected space."}
+          </p>
         </div>
 
         {(scope === "BUSINESS" || scope === "CLUB" || scope === "CHURCH") && (
