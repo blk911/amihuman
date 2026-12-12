@@ -63,21 +63,6 @@ export const FAMILY_YOUTH_AGE_GROUPS: { id: FamilyYouthAgeGroup; label: string }
   { id: "over_18",     label: "18+" },
 ];
 
-export function inviteEmailSubject(kind: InviteKind): string {
-  switch (kind) {
-    case "friend":
-      return "You've been invited to connect on AMIHUMAN.NET";
-    case "family":
-      return "You've been invited to join our family network";
-    case "family_youth":
-      return "You've been invited to join our family network";
-    case "trusted_adult":
-      return "You've been invited as a trusted adult";
-    case "business":
-      return "You've been invited to a work space on AMIHUMAN.NET";
-  }
-}
-
 export function inviteKindLabel(kind: InviteKind): string {
   return INVITE_KINDS.find((k) => k.id === kind)?.label ?? kind;
 }
@@ -127,29 +112,6 @@ export function confirmChecklist(kind: InviteKind, youthAge?: FamilyYouthAgeGrou
         "They join a work space — not a family role",
         "Shows as Pending until they join",
       ];
-  }
-}
-
-export function previewBodyLine(
-  kind: InviteKind,
-  recipientFirstName?: string,
-  youthAge?: FamilyYouthAgeGroup,
-): string {
-  const hi = recipientFirstName ? `Hi ${recipientFirstName},` : "Hello,";
-  switch (kind) {
-    case "friend":
-      return `${hi} You've been invited to connect as a trusted contact.`;
-    case "family":
-      return `${hi} You've been invited to join our family network.`;
-    case "family_youth":
-      if (youthAge === "over_18") {
-        return `${hi} You've been invited to join our family network as an adult family member.`;
-      }
-      return `${hi} You've been invited to join with family Boundaries.`;
-    case "trusted_adult":
-      return `${hi} You've been invited as a trusted adult in our network.`;
-    case "business":
-      return `${hi} You've been invited to a work space on AMIHUMAN.NET.`;
   }
 }
 

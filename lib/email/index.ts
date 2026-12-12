@@ -3,6 +3,11 @@
 
 import { Resend } from "resend";
 import type { User, Invite } from "@prisma/client";
+import {
+  INVITE_EMAIL_COPY,
+  INVITE_EMAIL_SUBJECT,
+  resolveInviteEmailFrom,
+} from "@/lib/email/invite-message";
 
 // Error classes to distinguish failure modes
 export class EmailApiKeyMissingError extends Error {
@@ -47,7 +52,7 @@ function resolveVmbInviteEmailTransport(resendAvailable: boolean): "resend" | "s
   return resendAvailable ? "resend" : "stub";
 }
 
-const FROM = process.env.EMAIL_FROM ?? "AMIHUMAN.NET <noreply@amihuman.net>";
+const FROM = resolveInviteEmailFrom(process.env.EMAIL_FROM);
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 /**
@@ -259,17 +264,17 @@ export async function sendInviteEmail(
 
         <!-- Header -->
         <tr><td style="background:#1a1a1a;padding:28px 40px;text-align:center;">
-          <span style="color:#ffffff;font-size:22px;font-weight:600;letter-spacing:-0.5px;">🌳 AMIHUMAN.NET</span>
+          <span style="color:#ffffff;font-size:22px;font-weight:600;letter-spacing:-0.5px;">${escapeEmailHtml(INVITE_EMAIL_COPY.brandMark)}</span>
         </td></tr>
 
         <!-- Body -->
         <tr><td style="padding:40px;">
           <h1 style="margin:0 0 8px;font-size:20px;color:#1a1a1a;font-weight:600;">
-            You've been invited to the family tree
+            ${escapeEmailHtml(INVITE_EMAIL_COPY.headline)}
           </h1>
           <p style="margin:0 0 32px;color:#666;font-size:15px;line-height:1.6;">
-            Someone who knows you personally sent this invite. 
-            <strong>Do you know who it is?</strong>
+            ${escapeEmailHtml(INVITE_EMAIL_COPY.intro)}
+            <strong>${escapeEmailHtml(INVITE_EMAIL_COPY.prompt)}</strong>
           </p>
 
           <!-- Mystery photo -->
@@ -280,7 +285,7 @@ export async function sendInviteEmail(
                    alt="Do you know this person?" />
             </div>
             <p style="margin:12px 0 0;color:#888;font-size:13px;">
-              Who sent you this invite?
+              ${escapeEmailHtml(INVITE_EMAIL_COPY.photoCaption)}
             </p>
           </div>
 
@@ -289,26 +294,25 @@ export async function sendInviteEmail(
             <a href="${inviteUrl}"
                style="display:inline-block;background:#1a1a1a;color:#ffffff;font-size:15px;
                       font-weight:600;padding:14px 32px;border-radius:8px;text-decoration:none;">
-              I know who this is →
+              ${escapeEmailHtml(INVITE_EMAIL_COPY.cta)}
             </a>
           </div>
 
           <div style="background:#f9f8f5;border-radius:8px;padding:16px;margin:0 0 24px;">
             <p style="margin:0;font-size:13px;color:#888;line-height:1.5;">
-              🔒 <strong>Private &amp; invite-only.</strong> This link only works for you 
-              and expires in 7 days. You'll need to correctly identify the sender to join.
+              🔒 <strong>${escapeEmailHtml(INVITE_EMAIL_COPY.privacyLead)}</strong> ${escapeEmailHtml(INVITE_EMAIL_COPY.privacyRest)}
             </p>
           </div>
 
           <p style="margin:0;font-size:13px;color:#aaa;text-align:center;">
-            If you don't recognise this person, you can safely ignore this email.
+            ${escapeEmailHtml(INVITE_EMAIL_COPY.ignore)}
           </p>
         </td></tr>
 
         <!-- Footer -->
         <tr><td style="padding:20px 40px;border-top:1px solid #f0f0f0;text-align:center;">
           <p style="margin:0;font-size:12px;color:#bbb;">
-            AMIHUMAN.NET &middot; Invite-only family network
+            ${escapeEmailHtml(INVITE_EMAIL_COPY.footer)}
           </p>
         </td></tr>
 
@@ -322,7 +326,7 @@ export async function sendInviteEmail(
   const out = await resend.emails.send({
     from: FROM,
     to: invite.recipientEmail,
-    subject: `the trust project`,
+    subject: INVITE_EMAIL_SUBJECT,
     html,
   });
   assertResendOk(out, "invite");

@@ -7,6 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Mail, Send, Clock, CheckCircle, XCircle, AlertCircle, RefreshCw, X, Ban, Trash2 } from "lucide-react";
 import TrustUnitModal from "@/components/invite/TrustUnitModal";
+import type { InviteEmailPreview } from "@/lib/email/invite-message";
 import {
   type InviteKind,
   type FamilyYouthAgeGroup,
@@ -17,10 +18,8 @@ import {
   ADULT_CHILD_NOTE,
   BUSINESS_WORKSPACE_NOTE,
   FAMILY_YOUTH_AGE_GROUPS,
-  inviteEmailSubject,
   inviteKindLabel,
   confirmChecklist,
-  previewBodyLine,
   inviteIntentForKind,
   inviteeAgeBracketForYouth,
   defaultRelationshipForKind,
@@ -191,6 +190,7 @@ function ConfirmModal({
   inviteKind,
   youthAge,
   sender,
+  inviteEmail,
   onConfirm,
   onCancel,
   sending,
@@ -201,6 +201,7 @@ function ConfirmModal({
   inviteKind: InviteKind;
   youthAge?: FamilyYouthAgeGroup;
   sender: Me;
+  inviteEmail: InviteEmailPreview;
   onConfirm: () => void;
   onCancel: () => void;
   sending: boolean;
@@ -236,8 +237,8 @@ function ConfirmModal({
           <div style={{ background:"#f8f7ff", borderRadius:"12px", padding:"14px 16px", marginBottom:"20px", border:"1px solid #ede9fe" }}>
             {([
               ["To",      recipientName ? `${recipientName} <${recipientEmail}>` : recipientEmail],
-              ["From",    `${sender.firstName} ${sender.lastName} <noreply@AMIHUMAN.NET.app>`],
-              ["Subject", inviteEmailSubject(inviteKind)],
+              ["From",    inviteEmail.from],
+              ["Subject", inviteEmail.subject],
               ["Invite type", inviteKindLabel(inviteKind)],
               ...(relationship && inviteKind === "family"
                 ? [["Relationship", RELATIONSHIPS.find((r) => r.value === relationship)?.label ?? relationship]]
@@ -323,7 +324,15 @@ function resetInviteCompose(setters: {
 
 // ── Main client component ─────────────────────────────────────────────────────
 
-export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?: boolean }) {
+export default function InviteClient({
+  me,
+  isAdmin = false,
+  inviteEmail,
+}: {
+  me: Me;
+  isAdmin?: boolean;
+  inviteEmail: InviteEmailPreview;
+}) {
   const router = useRouter();
   // ── state ──
   const [recipientName,    setRecipientName]    = useState("");
@@ -367,7 +376,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
         ? !!relationship
         : true);
   const senderInitials = `${me.firstName[0]}${me.lastName[0]}`.toUpperCase();
-  const subject       = inviteKind ? inviteEmailSubject(inviteKind) : "Select invite type below";
+  const subject       = inviteEmail.subject;
   const kindMeta      = inviteKind ? INVITE_KINDS.find((k) => k.id === inviteKind) : undefined;
   const pendingCount  = invites.filter((i) => i.status === "PENDING").length;
   const joinedCount = invites.filter((i) => i.status === "REGISTERED").length;
@@ -725,6 +734,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
           inviteKind={inviteKind}
           youthAge={inviteKind === "family_youth" ? youthAge : undefined}
           sender={me}
+          inviteEmail={inviteEmail}
           onConfirm={handleConfirmSend}
           onCancel={() => setShowModal(false)}
           sending={sending}
@@ -854,8 +864,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
                   <div style={{ width:26, height:26, borderRadius:"7px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                     <span style={{ fontSize:"12px" }}>🌳</span>
                   </div>
-                  <span style={{ fontSize:"14px", fontWeight:800, color:"#1e1b4b" }}>AMIHUMAN.NET</span>
-                  <span style={{ fontSize:"12px", color:"#9ca3af", marginLeft:"4px" }}>&lt;noreply@AMIHUMAN.NET.app&gt;</span>
+                  <span style={{ fontSize:"13px", fontWeight:700, color:"#1e1b4b", wordBreak:"break-word" }}>{inviteEmail.from}</span>
                 </div>
 
                 <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid #ede9fe", margin:"10px 0 0", padding:"10px 18px" }}>
@@ -882,7 +891,7 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
 
                 <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid #ede9fe", padding:"10px 18px" }}>
                   <span style={{ fontSize:"13px", fontWeight:700, color:"#374151", minWidth:58, flexShrink:0 }}>Subject:</span>
-                  <span style={{ fontSize:"13px", color: kindSelected ? "#374151" : "#a8a29e", fontStyle: kindSelected ? "normal" : "italic" }}>{subject}</span>
+                  <span style={{ fontSize:"13px", color:"#374151" }}>{subject}</span>
                 </div>
 
                 <div style={{ borderTop:"1px solid #ede9fe", padding:"14px 18px" }}>
@@ -996,25 +1005,36 @@ export default function InviteClient({ me, isAdmin = false }: { me: Me; isAdmin?
 
               {/* Email body */}
               <div style={{ background:"white", padding:"28px 24px", textAlign:"center" }}>
-                <p style={{ fontSize:"15px", fontWeight:600, color:"#1e1b4b", margin:"0 0 4px" }}>
-                  {previewBodyLine(
-                    inviteKind,
-                    recipientName ? recipientName.split(" ")[0] : undefined,
-                    inviteKind === "family_youth" ? youthAge : undefined,
-                  )}
+                <p style={{ fontSize:"11px", fontWeight:800, letterSpacing:"0.04em", color:"#7c3aed", margin:"0 0 10px", textTransform:"uppercase" }}>
+                  {inviteEmail.brandMark}
                 </p>
-                <p style={{ fontSize:"13px", color:"#6b7280", margin:"0 0 22px", lineHeight:1.6 }}>
-                  Can you identify who invited you? Your invite email includes your photo only — not your name.
+                <p style={{ fontSize:"18px", fontWeight:700, color:"#1e1b4b", margin:"0 0 8px" }}>
+                  {inviteEmail.headline}
+                </p>
+                <p style={{ fontSize:"14px", color:"#6b7280", margin:"0 0 22px", lineHeight:1.6 }}>
+                  {inviteEmail.intro}{" "}
+                  <strong style={{ color:"#1e1b4b" }}>{inviteEmail.prompt}</strong>
                 </p>
 
-                <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:"10px" }}>
+                <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:"10px", marginBottom:"18px" }}>
                   <div style={{ width:110, height:110, borderRadius:"50%", overflow:"hidden", border:"4px solid #ede9fe", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 8px 32px rgba(124,58,237,0.25)" }}>
                     {me.photoUrl
                       ? <img src={me.photoUrl} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
                       : <span style={{ fontSize:"32px", fontWeight:800, color:"white", letterSpacing:"-1px" }}>{senderInitials}</span>}
                   </div>
-                  <p style={{ fontSize:"12px", color:"#9ca3af", margin:0 }}>Your photo only — your name is hidden from the recipient</p>
+                  <p style={{ fontSize:"12px", color:"#9ca3af", margin:0 }}>{inviteEmail.photoCaption}</p>
                 </div>
+
+                <div style={{ display:"inline-block", background:"#1a1a1a", color:"#fff", fontSize:"14px", fontWeight:700, padding:"12px 22px", borderRadius:"8px", marginBottom:"18px" }}>
+                  {inviteEmail.cta}
+                </div>
+                <p style={{ fontSize:"12px", color:"#78716c", margin:"0 0 8px", lineHeight:1.55, textAlign:"left" }}>
+                  <strong>{inviteEmail.privacyLead}</strong> {inviteEmail.privacyRest}
+                </p>
+                <p style={{ fontSize:"12px", color:"#a8a29e", margin:0, lineHeight:1.5 }}>
+                  {inviteEmail.ignore}
+                </p>
+                <p style={{ fontSize:"11px", color:"#c4c4c4", margin:"14px 0 0" }}>{inviteEmail.footer}</p>
               </div>
 
               {/* Send bar */}
