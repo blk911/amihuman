@@ -259,16 +259,18 @@ export function DashboardPostComposer({
       <textarea
         value={body}
         onChange={(ev) => setBody(ev.target.value)}
-        rows={2}
+        rows={8}
         placeholder={DASHBOARD.postComposerPlaceholder}
         style={{
           width: "100%",
           boxSizing: "border-box",
-          resize: "none",
+          resize: "vertical",
+          minHeight: 160,
           borderRadius: 8,
           border: "1px solid #d6d3d1",
           padding: "8px 10px",
-          fontSize: 13,
+          fontSize: 14,
+          lineHeight: 1.55,
           marginBottom: 10,
           fontFamily: "inherit",
         }}

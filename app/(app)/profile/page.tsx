@@ -320,12 +320,11 @@ export default function ProfilePage() {
                   className="field-input text-sm w-full"
                   placeholder="Title (optional)"
                   value={newPostTitle}
-                  maxLength={100}
                   onChange={(e) => setNewPostTitle(e.target.value)}
                 />
                 <textarea
-                  className="field-input resize-none w-full text-sm"
-                  rows={3}
+                  className="field-input min-h-40 w-full resize-y text-sm leading-relaxed"
+                  rows={8}
                   placeholder="Share something with your family…"
                   value={newPostBody}
                   onChange={(e) => setNewPostBody(e.target.value)}

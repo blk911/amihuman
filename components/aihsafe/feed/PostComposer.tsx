@@ -241,7 +241,7 @@ export function PostComposer({
               ? "Visible only to you — select an approved space above to post an update."
               : SPACES.postPlaceholderNoSpace
         }
-        rows={3}
+        rows={8}
         disabled={submitting}
         aria-label="Post body"
         onKeyDown={(e) => {
@@ -259,7 +259,8 @@ export function PostComposer({
           color:      "#111827",
           boxSizing:  "border-box",
           background: "#fafaf9",
-          minHeight:  72,
+          minHeight:  160,
+          lineHeight: 1.55,
         }}
       />
 

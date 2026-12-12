@@ -40,7 +40,7 @@ import {
 } from "@/lib/aihsafe/vault-space";
 
 const CreatePostSchema = z.object({
-  bodyText:        z.string().min(1).max(2000),
+  bodyText:        z.string().trim().min(1),
   trustUnitId:     z.string().optional(),
   familyUnitId:    z.string().optional(),
   visibilityScope: z.nativeEnum(VisibilityScope).optional(),
@@ -178,7 +178,10 @@ export async function POST(req: NextRequest) {
 
     const body = await readJson(req);
     const parsed = CreatePostSchema.safeParse(body);
-    if (!parsed.success) return validationFail("Invalid request body");
+    if (!parsed.success) {
+      const missingText = parsed.error.issues.some((issue) => issue.path[0] === "bodyText");
+      return validationFail(missingText ? "Post must include some text." : "Invalid request body");
+    }
 
     const { bodyText, trustUnitId, familyUnitId, visibilityScope, attachmentType } = parsed.data;
 
