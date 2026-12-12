@@ -1,5 +1,6 @@
 // app/(app)/invite/page.tsx — server component
 import { getCurrentUser } from "@/lib/auth";
+import { inviteEmailPreview } from "@/lib/email/invite-message";
 import { redirect } from "next/navigation";
 import InviteClient from "./InviteClient";
 
@@ -17,6 +18,7 @@ export default async function InvitePage() {
         id:        user.id,
       }}
       isAdmin={user.role === "founder" || user.role === "admin"}
+      inviteEmail={inviteEmailPreview(process.env.EMAIL_FROM)}
     />
   );
 }
