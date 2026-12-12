@@ -39,6 +39,7 @@ interface ProfileData {
     body: string;
     imageUrl: string | null;
     createdAt: string;
+    updatedAt?: string;
     _count?: { likes: number; comments: number };
     visibility?: Array<{ userId: string }>;
     profile: { user: { id: string; firstName: string; lastName: string; photoUrl: string | null } };
@@ -484,6 +485,20 @@ export default function ProfilePage() {
                   currentUserId={user.id}
                   canDelete
                   onDelete={handleDeletePost}
+                  onEdited={(updated) =>
+                    setProfile((current) =>
+                      current
+                        ? {
+                            ...current,
+                            posts: current.posts.map((item) =>
+                              item.id === updated.id
+                                ? { ...item, title: updated.title, body: updated.body, updatedAt: updated.updatedAt }
+                                : item,
+                            ),
+                          }
+                        : current,
+                    )
+                  }
                   privateRecipients={displayRecipientsFromVisibility(
                     post.visibility,
                     post.profile.user.id,

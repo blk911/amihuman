@@ -30,9 +30,11 @@ type MemberProfile = {
     photos: Array<{ id: string; url: string; caption: string | null }>;
     posts: Array<{
       id: string;
+      title?: string | null;
       body: string;
       imageUrl: string | null;
       createdAt: string;
+      updatedAt?: string;
       _count?: { likes: number; comments: number };
       visibility?: Array<{ userId: string }>;
       profile: { user: { id: string; firstName: string; lastName: string; photoUrl: string | null } };

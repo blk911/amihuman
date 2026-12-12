@@ -20,6 +20,7 @@ type FeedPost = {
   body: string;
   imageUrl: string | null;
   createdAt: string;
+  updatedAt?: string;
   scope?: string | null;
   _count?: { likes: number; comments: number; thumbsUp?: number; thumbsDown?: number };
   visibility?: Array<{ userId: string }>;
@@ -383,6 +384,15 @@ export function FamilyFeedClient({ currentUserId, posts }: { currentUserId: stri
               currentUserId={currentUserId}
               canDelete={post.profile.user.id === currentUserId}
               onDelete={handleDelete}
+              onEdited={(updated) =>
+                setItems((current) =>
+                  current.map((item) =>
+                    item.id === updated.id
+                      ? { ...item, title: updated.title, body: updated.body, updatedAt: updated.updatedAt }
+                      : item,
+                  ),
+                )
+              }
               shareScope={postScopeShareLabel(post.scope ?? "FAMILY")}
             />
           ))}

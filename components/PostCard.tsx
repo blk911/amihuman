@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Archive, Heart, MessageCircle, Send, ThumbsDown, ThumbsUp, Trash2, Users } from "lucide-react";
+import { Archive, Heart, MessageCircle, Pencil, Send, ThumbsDown, ThumbsUp, Trash2, Users } from "lucide-react";
 import { isVideoAttachmentUrl } from "@/lib/media/upload-limits";
+import { updatePostClient } from "@/lib/feed/update-post-client";
 
 type Comment = {
   id: string;
@@ -22,6 +23,7 @@ type Post = {
   body: string;
   imageUrl: string | null;
   createdAt: string;
+  updatedAt?: string | null;
   scope?: string | null;
   _count?: { likes: number; comments: number; thumbsUp?: number; thumbsDown?: number };
   profile: {
@@ -39,6 +41,7 @@ type Props = {
   currentUserId: string;
   canDelete: boolean;
   onDelete?: (postId: string) => void;
+  onEdited?: (post: { id: string; title: string | null; body: string; updatedAt: string }) => void;
   /** When set, shows a scope label instead of listing private recipients. */
   shareScope?: string;
   /** Private-thread recipients (omit when using shareScope). */
@@ -57,6 +60,14 @@ function timeLabel(value: string) {
     day: "numeric",
     year: "numeric",
   });
+}
+
+function postWasEdited(createdAt: string, updatedAt?: string | null) {
+  if (!updatedAt) return false;
+  const created = new Date(createdAt).getTime();
+  const updated = new Date(updatedAt).getTime();
+  if (Number.isNaN(created) || Number.isNaN(updated)) return false;
+  return updated - created > 1500;
 }
 
 function relativeTimeLabel(value: string) {
@@ -179,6 +190,7 @@ export function PostCard({
   currentUserId,
   canDelete,
   onDelete,
+  onEdited,
   privateRecipients,
   shareScope,
   presentation = "classic",
@@ -197,10 +209,75 @@ export function PostCard({
   const [comments, setComments] = useState<Comment[]>([]);
   const [commentBody, setCommentBody] = useState("");
   const [commentSubmitting, setCommentSubmitting] = useState(false);
+  const [content, setContent] = useState({
+    title: post.title ?? null,
+    body: post.body,
+    updatedAt: post.updatedAt ?? null,
+  });
+  const [editing, setEditing] = useState(false);
+  const [editBody, setEditBody] = useState(post.body);
+  const [editTitle, setEditTitle] = useState<string | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState("");
 
   const authorInitials = useMemo(() => initials(author.firstName, author.lastName), [author.firstName, author.lastName]);
   const social = presentation === "social";
   const stamp = social ? relativeTimeLabel(post.createdAt) : timeLabel(post.createdAt);
+  const isAuthor = author.id === currentUserId;
+  const edited = postWasEdited(post.createdAt, content.updatedAt);
+
+  useEffect(() => {
+    setContent({
+      title: post.title ?? null,
+      body: post.body,
+      updatedAt: post.updatedAt ?? null,
+    });
+    setEditing(false);
+  }, [post.id, post.title, post.body, post.updatedAt]);
+
+  function startEdit() {
+    setEditBody(content.body);
+    setEditTitle(content.title?.trim() ? content.title : null);
+    setEditError("");
+    setEditing(true);
+  }
+
+  function cancelEdit() {
+    setEditing(false);
+    setEditError("");
+  }
+
+  async function saveEdit(event: React.FormEvent) {
+    event.preventDefault();
+    const body = editBody.trim();
+    if (!body) {
+      setEditError("Post must include some text.");
+      return;
+    }
+    setSavingEdit(true);
+    setEditError("");
+    const result = await updatePostClient(post.id, {
+      body,
+      ...(editTitle !== null ? { title: editTitle } : {}),
+    });
+    setSavingEdit(false);
+    if (!result.ok) {
+      setEditError(result.error);
+      return;
+    }
+    setContent({
+      title: result.post.title,
+      body: result.post.body,
+      updatedAt: result.post.updatedAt,
+    });
+    setEditing(false);
+    onEdited?.({
+      id: result.post.id,
+      title: result.post.title,
+      body: result.post.body,
+      updatedAt: result.post.updatedAt,
+    });
+  }
 
   const actionButtonStyle = (color = "#a8a29e") => ({
     display:"flex",alignItems:"center",gap:"5px",fontSize:"13px",fontWeight:500,
@@ -332,6 +409,7 @@ export function PostCard({
             </p>
             <p className="flex flex-wrap items-center gap-1.5 text-xs text-stone-400">
               <span>{stamp}</span>
+              {edited ? <span>Edited</span> : null}
               {social && shareScope ? (
                 <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
                   {shareScope}
@@ -340,6 +418,16 @@ export function PostCard({
             </p>
           </div>
         </div>
+        {isAuthor && !editing ? (
+          <button
+            type="button"
+            onClick={startEdit}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[12px] font-semibold text-stone-700 hover:bg-stone-50"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit
+          </button>
+        ) : null}
         {!social && shareScope ? (
           <span className="max-w-[min(100%,240px)] text-right text-xs font-semibold text-violet-800">{shareScope}</span>
         ) : !social && privateRecipients && privateRecipients.length > 0 ? (
@@ -347,10 +435,52 @@ export function PostCard({
         ) : null}
       </div>
 
-      {post.title && (
-        <p className={`break-words text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{post.title}</p>
+      {editing ? (
+        <form onSubmit={(event) => void saveEdit(event)} className={`flex flex-col gap-2 ${social ? "px-3.5" : ""}`}>
+          {editTitle !== null ? (
+            <input
+              value={editTitle}
+              onChange={(event) => setEditTitle(event.target.value)}
+              aria-label="Post title"
+              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-stone-400"
+            />
+          ) : null}
+          <textarea
+            value={editBody}
+            onChange={(event) => setEditBody(event.target.value)}
+            rows={8}
+            aria-label="Post text"
+            className="min-h-40 w-full resize-y rounded-xl border border-stone-200 px-3 py-2 text-sm leading-relaxed text-stone-800 outline-none focus:border-stone-400"
+          />
+          {editError ? (
+            <p role="alert" className="m-0 text-[12px] font-medium text-red-700">{editError}</p>
+          ) : null}
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={cancelEdit}
+              disabled={savingEdit}
+              className="rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-stone-700 hover:bg-stone-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingEdit || !editBody.trim()}
+              className="rounded-full bg-stone-900 px-3 py-1.5 text-[12px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {savingEdit ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          {content.title ? (
+            <p className={`break-words text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{content.title}</p>
+          ) : null}
+          <p className={`break-words text-sm leading-relaxed text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>{content.body}</p>
+        </>
       )}
-      <p className={`break-words text-sm leading-relaxed text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>{post.body}</p>
       {post.imageUrl &&
         (isVideoAttachmentUrl(post.imageUrl) ? (
           <video
