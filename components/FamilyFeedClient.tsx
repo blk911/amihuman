@@ -259,16 +259,15 @@ export function FamilyFeedClient({ currentUserId, posts }: { currentUserId: stri
             <input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              maxLength={100}
               placeholder="Title (optional)"
               className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-stone-400"
             />
             <textarea
               value={body}
               onChange={(event) => setBody(event.target.value)}
-              rows={3}
+              rows={8}
               placeholder="Share something with your family..."
-              className="w-full resize-none rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-stone-400"
+              className="min-h-40 w-full resize-y rounded-xl border border-stone-200 px-3 py-2 text-sm leading-relaxed outline-none focus:border-stone-400"
             />
             {/* Visibility selector */}
             <div className="flex items-center gap-2">

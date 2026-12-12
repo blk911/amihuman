@@ -303,7 +303,7 @@ export function PostCard({
   };
 
   return (
-    <div className="post-card group" style={{background:archived ? "rgba(245,158,11,0.04)" : undefined, padding: social ? 0 : undefined, overflow: "hidden"}}>
+    <div className="post-card group min-w-0" style={{background:archived ? "rgba(245,158,11,0.04)" : undefined, padding: social ? 0 : undefined, overflow: "hidden"}}>
       <div className={`flex flex-wrap items-start justify-between gap-x-3 gap-y-1 ${social ? "px-3.5 pt-3.5" : ""}`}>
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <div className={`${social ? "h-10 w-10" : "w-8 h-8"} rounded-full overflow-hidden bg-stone-200 flex-shrink-0 flex items-center justify-center relative`}>
@@ -348,9 +348,9 @@ export function PostCard({
       </div>
 
       {post.title && (
-        <p className={`text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{post.title}</p>
+        <p className={`break-words text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{post.title}</p>
       )}
-      <p className={`text-sm text-stone-700 leading-relaxed whitespace-pre-wrap ${social ? "px-3.5" : ""}`}>{post.body}</p>
+      <p className={`break-words text-sm leading-relaxed text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>{post.body}</p>
       {post.imageUrl &&
         (isVideoAttachmentUrl(post.imageUrl) ? (
           <video

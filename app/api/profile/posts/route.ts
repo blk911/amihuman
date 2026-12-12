@@ -19,8 +19,8 @@ export const maxDuration = 60;
 const scopeEnum = z.enum(["FAMILY", "BUSINESS", "CLUB", "CHURCH", "PRIVATE"]);
 
 const createPostSchema = z.object({
-  body: z.string().min(1).max(2000),
-  title: z.string().max(100).optional(),
+  body: z.string().trim().min(1),
+  title: z.string().trim().optional(),
   imageUrl: z.string().optional(),
   visibleTo: z.array(z.string()).optional(),
   scope: scopeEnum.optional(),
@@ -123,8 +123,9 @@ export async function POST(req: NextRequest) {
       }
 
       if (!parsed.success) {
+        const missingText = parsed.error.issues.some((issue) => issue.path[0] === "body");
         return NextResponse.json(
-          { error: "Post must include text between 1 and 2000 characters" },
+          { error: missingText ? "Post must include some text." : "Invalid post." },
           { status: 400 },
         );
       }
