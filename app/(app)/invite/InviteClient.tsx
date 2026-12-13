@@ -9,6 +9,7 @@ import { Mail, Send, Clock, CheckCircle, XCircle, AlertCircle, RefreshCw, X, Ban
 import TrustUnitModal from "@/components/invite/TrustUnitModal";
 import type { InviteEmailPreview } from "@/lib/email/invite-message";
 import { dedupeSentInvites } from "@/lib/invite/dedupe-sent";
+import { inviteResendWaitMinutes, inviteResendWaitMs } from "@/lib/invite/resend-cooldown";
 import {
   type InviteKind,
   type FamilyYouthAgeGroup,
@@ -41,6 +42,8 @@ interface Invite {
   expiresAt: string;
   acceptedAt: string | null;
   createdAt: string;
+  sendCount?: number;
+  lastSentAt?: string | null;
   recipientAccount?: {
     id: string;
     email: string;
@@ -176,6 +179,18 @@ const STATUS_CONFIG = {
 };
 
 /** Determine display status for an invite */
+function resentTooltip(invite: Invite): string {
+  const when = new Date(invite.lastSentAt ?? invite.createdAt);
+  const date = when.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const time = when.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return `Resent ${invite.sendCount ?? 2} times, last ${date}, ${time}`;
+}
+
+function resentWaitTooltip(invite: Invite): string {
+  const mins = inviteResendWaitMinutes(inviteResendWaitMs(invite));
+  return `Just sent, you can resend in ${mins} min`;
+}
+
 function getInviteDisplayStatus(invite: Invite): keyof typeof STATUS_CONFIG {
   if (invite.status === "ACCEPTED") {
     // If hasRegisteredUser is true, treat as REGISTERED
@@ -1206,9 +1221,25 @@ export default function InviteClient({
                     </div>
 
                     {/* Status badge */}
-                    <span style={{ display:"flex", alignItems:"center", gap:"5px", fontSize:"12px", fontWeight:700, padding:"5px 11px", borderRadius:"999px", background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}`, flexShrink:0 }}>
-                      <Icon style={{ width:12, height:12 }} />
-                      {cfg.label}
+                    <span style={{ display:"flex", alignItems:"center", gap:"6px", flexShrink:0 }}>
+                      <span style={{ display:"flex", alignItems:"center", gap:"5px", fontSize:"12px", fontWeight:700, padding:"5px 11px", borderRadius:"999px", background:cfg.bg, color:cfg.color, border:`1px solid ${cfg.border}` }}>
+                        <Icon style={{ width:12, height:12 }} />
+                        {cfg.label}
+                      </span>
+                      {(invite.sendCount ?? 1) >= 2 && (
+                        <span
+                          title={resentTooltip(invite)}
+                          aria-label={resentTooltip(invite)}
+                          style={{
+                            display:"inline-flex", alignItems:"center", justifyContent:"center",
+                            minWidth:18, height:18, padding:"0 5px", borderRadius:999,
+                            background:"#f5f3ff", color:"#6d28d9", border:"1px solid #ddd6fe",
+                            fontSize:11, fontWeight:700, lineHeight:1,
+                          }}
+                        >
+                          {invite.sendCount}
+                        </span>
+                      )}
                     </span>
 
                     {/* Locked indicator and reset request button */}
@@ -1285,14 +1316,26 @@ export default function InviteClient({
                     {/* Actions */}
                     <div style={{ display:"flex", gap:"6px", flexShrink:0 }}>
                       {(displayStatus === "PENDING" || displayStatus === "CANCELLED" || displayStatus === "EXPIRED") && (
-                        <button
-                          type="button"
-                          onClick={() => handleResend(invite)}
-                          style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid #ddd6fe", borderRadius:"8px", background:"#f5f3ff", color:"#6d28d9", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
-                        >
-                          <Send style={{ width:13, height:13 }} />
-                          Resend
-                        </button>
+                        inviteResendWaitMs(invite) > 0 ? (
+                          <button
+                            type="button"
+                            disabled
+                            title={resentWaitTooltip(invite)}
+                            aria-label={resentWaitTooltip(invite)}
+                            style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid #e7e5e4", borderRadius:"8px", background:"#f5f5f4", color:"#a8a29e", fontSize:"12px", fontWeight:700, cursor:"not-allowed" }}
+                          >
+                            Sent ✓
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleResend(invite)}
+                            style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid #ddd6fe", borderRadius:"8px", background:"#f5f3ff", color:"#6d28d9", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
+                          >
+                            <Send style={{ width:13, height:13 }} />
+                            Resend
+                          </button>
+                        )
                       )}
                       {/* Cancel — pending or in-process (not registered) */}
                       {(isPending || isInProcess) && (

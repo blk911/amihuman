@@ -16,6 +16,8 @@ export const sentInviteListSelect = {
   expiresAt: true,
   acceptedAt: true,
   createdAt: true,
+  sendCount: true,
+  lastSentAt: true,
   resetRequests: {
     where: { status: "PENDING" },
     select: { id: true, status: true, createdAt: true },
@@ -37,6 +39,8 @@ export type SentInviteListRow = {
   expiresAt: Date;
   acceptedAt: Date | null;
   createdAt: Date;
+  sendCount: number;
+  lastSentAt: Date | null;
   resetRequests: Array<{ id: string; status: string; createdAt: Date }>;
 };
 
