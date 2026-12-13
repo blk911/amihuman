@@ -17,6 +17,8 @@ export const ALLOWED_IMAGE_UPLOAD_MIMES = [
   "image/png",
   "image/webp",
   "image/gif",
+  "image/heic",
+  "image/heif",
 ] as const;
 
 /** Short consumer-grade clips — MP4, MOV (QuickTime), WebM. */

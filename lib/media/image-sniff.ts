@@ -13,8 +13,25 @@ export const ALLOWED_IMAGE_MIMES = ALLOWED_IMAGE_UPLOAD_MIMES;
 
 export const ALLOWED_VIDEO_MIMES = ALLOWED_VIDEO_UPLOAD_MIMES;
 
+const HEIF_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "heif", "mif1", "msf1"]);
+
+function isoBrand(bytes: Uint8Array): string | null {
+  if (bytes.length < 12) return null;
+  if (bytes[4] !== 0x66 || bytes[5] !== 0x74 || bytes[6] !== 0x79 || bytes[7] !== 0x70) return null;
+  return String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
+}
+
+/** HEIC/HEIF still images share the ftyp box with MP4. Treat those brands as photos. */
+export function sniffHeicMime(bytes: Uint8Array): string | null {
+  const brand = isoBrand(bytes);
+  if (!brand || !HEIF_BRANDS.has(brand)) return null;
+  return brand === "mif1" || brand === "msf1" || brand === "heif" ? "image/heif" : "image/heic";
+}
+
 /** Detect image MIME from first bytes; returns null if not a supported raster image. */
 export function sniffImageMime(bytes: Uint8Array): string | null {
+  const heic = sniffHeicMime(bytes);
+  if (heic) return heic;
   if (bytes.length < 12) return null;
   // JPEG
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
@@ -67,6 +84,7 @@ export function sniffVideoContainerMime(bytes: Uint8Array): string | null {
     bytes[6] === 0x79 &&
     bytes[7] === 0x70
   ) {
+    if (sniffHeicMime(bytes)) return null;
     const b8 = bytes[8];
     const b9 = bytes[9];
     const b10 = bytes[10];

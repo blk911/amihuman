@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Archive, Heart, MessageCircle, Pencil, Send, ThumbsDown, ThumbsUp, Trash2, Users } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, Send, Trash2, Users } from "lucide-react";
 import { isVideoAttachmentUrl } from "@/lib/media/upload-limits";
 import { updatePostClient } from "@/lib/feed/update-post-client";
 import { postBodyWordPreview } from "@/lib/posts/body-preview";
 
-type Comment = {
+type Reply = {
   id: string;
   body: string;
   createdAt: string;
@@ -197,19 +197,17 @@ export function PostCard({
   presentation = "classic",
 }: Props) {
   const author = post.profile.user;
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(post._count?.likes ?? 0);
-  const [thumbUp, setThumbUp] = useState(false);
-  const [thumbUpCount, setThumbUpCount] = useState(post._count?.thumbsUp ?? 0);
-  const [thumbDown, setThumbDown] = useState(false);
-  const [thumbDownCount, setThumbDownCount] = useState(post._count?.thumbsDown ?? 0);
-  const [archived, setArchived] = useState(false);
-  const [commentCount, setCommentCount] = useState(post._count?.comments ?? 0);
-  const [commentsOpen, setCommentsOpen] = useState(false);
-  const [commentsLoaded, setCommentsLoaded] = useState(false);
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [commentBody, setCommentBody] = useState("");
-  const [commentSubmitting, setCommentSubmitting] = useState(false);
+  const [myVote, setMyVote] = useState<1 | -1 | 0>(0);
+  const [score, setScore] = useState(0);
+  const [repliesOpen, setRepliesOpen] = useState(false);
+  const [repliesLoaded, setRepliesLoaded] = useState(false);
+  const [replies, setReplies] = useState<Reply[]>([]);
+  const [replyCount, setReplyCount] = useState(0);
+  const [replyBody, setReplyBody] = useState("");
+  const [replySubmitting, setReplySubmitting] = useState(false);
+  const [editingReplyId, setEditingReplyId] = useState<string | null>(null);
+  const [editingReplyBody, setEditingReplyBody] = useState("");
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [content, setContent] = useState({
     title: post.title ?? null,
     body: post.body,
@@ -255,7 +253,7 @@ export function PostCard({
   async function saveEdit(event: React.FormEvent) {
     event.preventDefault();
     const body = editBody.trim();
-    if (!body) {
+    if (!body && !post.imageUrl) {
       setEditError("Post must include some text.");
       return;
     }
@@ -285,108 +283,108 @@ export function PostCard({
     });
   }
 
-  const actionButtonStyle = (color = "#a8a29e") => ({
-    display:"flex",alignItems:"center",gap:"5px",fontSize:"13px",fontWeight:500,
-    background:"none",border:"none",cursor:"pointer",padding:"4px 0",transition:"color 0.1s",color,
-  });
-
-  const controlButtonStyle = (color = "#a8a29e") => ({
-    display:"flex",alignItems:"center",gap:"5px",fontSize:"12px",fontWeight:500,color,
-    background:"none",border:"none",cursor:"pointer",padding:"4px 8px",
-    borderRadius:"6px",transition:"all 0.1s",
-  });
-
   useEffect(() => {
-    fetch(`/api/posts/${post.id}/likes`)
-      .then((res) => res.ok ? res.json() : null)
-      .then((data) => {
-        if (!data) return;
-        setLiked(data.liked);
-        setLikeCount(data.count);
+    let cancelled = false;
+    Promise.all([
+      fetch(`/api/posts/${post.id}/votes`).then((res) => (res.ok ? res.json() : null)),
+      fetch(`/api/posts/${post.id}/replies?summary=1`).then((res) => (res.ok ? res.json() : null)),
+    ])
+      .then(([votes, summary]) => {
+        if (cancelled) return;
+        if (votes) {
+          setMyVote(votes.vote === 1 || votes.vote === -1 ? votes.vote : 0);
+          setScore(typeof votes.score === "number" ? votes.score : 0);
+        }
+        if (summary && typeof summary.count === "number") setReplyCount(summary.count);
       })
       .catch(() => null);
-  }, [post.id, currentUserId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [post.id]);
 
-  // Like toggle — optimistic update, syncs with server
-  const handleToggleLike = async () => {
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    setLikeCount((count) => count + (nextLiked ? 1 : -1));
-
-    try {
-      const res = await fetch(`/api/posts/${post.id}/likes`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error("LIKE_FAILED");
-      setLiked(data.liked);
-      setLikeCount(data.count);
-    } catch {
-      setLiked(!nextLiked);
-      setLikeCount((count) => count + (nextLiked ? -1 : 1));
-    }
-  };
-
-  const handleToggleThumbUp = () => {
-    const nextThumbUp = !thumbUp;
-    setThumbUp(nextThumbUp);
-    setThumbUpCount((count) => count + (nextThumbUp ? 1 : -1));
-
-    if (nextThumbUp && thumbDown) {
-      setThumbDown(false);
-      setThumbDownCount((count) => Math.max(0, count - 1));
-    }
-  };
-
-  const handleToggleThumbDown = () => {
-    const nextThumbDown = !thumbDown;
-    setThumbDown(nextThumbDown);
-    setThumbDownCount((count) => count + (nextThumbDown ? 1 : -1));
-
-    if (nextThumbDown && thumbUp) {
-      setThumbUp(false);
-      setThumbUpCount((count) => Math.max(0, count - 1));
-    }
-  };
-
-  // Comment thread — lazy loaded on first expand
-  const handleToggleComments = async () => {
-    const nextOpen = !commentsOpen;
-    setCommentsOpen(nextOpen);
-
-    if (!nextOpen || commentsLoaded) return;
-
-    const res = await fetch(`/api/posts/${post.id}/comments`);
+  async function loadReplies() {
+    const res = await fetch(`/api/posts/${post.id}/replies`);
     if (!res.ok) return;
     const data = await res.json();
-    setComments(data.comments ?? []);
-    setCommentsLoaded(true);
+    setReplies(data.replies ?? []);
+    if (typeof data.count === "number") setReplyCount(data.count);
+    setRepliesLoaded(true);
+  }
+
+  const handleToggleReplies = async () => {
+    const nextOpen = !repliesOpen;
+    setRepliesOpen(nextOpen);
+    if (nextOpen && !repliesLoaded) await loadReplies();
   };
 
-  const handleSubmitComment = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const body = commentBody.trim();
-    if (!body) return;
+  const castVote = async (value: 1 | -1) => {
+    const next = myVote === value ? 0 : value;
+    const previousVote = myVote;
+    const previousScore = score;
+    setMyVote(next);
+    setScore((current) => current + (next - previousVote));
+    try {
+      const res = await fetch(`/api/posts/${post.id}/votes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ value: next }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error("VOTE_FAILED");
+      setMyVote(data.vote === 1 || data.vote === -1 ? data.vote : 0);
+      setScore(typeof data.score === "number" ? data.score : 0);
+    } catch {
+      setMyVote(previousVote);
+      setScore(previousScore);
+    }
+  };
 
-    setCommentSubmitting(true);
-    const res = await fetch(`/api/posts/${post.id}/comments`, {
+  const handleSubmitReply = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const body = replyBody.trim();
+    if (!body) return;
+    setReplySubmitting(true);
+    const res = await fetch(`/api/posts/${post.id}/replies`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ body }),
     });
-    const data = await res.json();
-
-    if (res.ok) {
-      setComments((items) => [...items, data.comment].slice(-10));
-      setCommentCount((count) => count + 1);
-      setCommentBody("");
-      setCommentsLoaded(true);
-      setCommentsOpen(true);
+    const data = await res.json().catch(() => null);
+    if (res.ok && data?.reply) {
+      setReplies((items) => [...items, data.reply]);
+      setReplyCount(typeof data.count === "number" ? data.count : replyCount + 1);
+      setReplyBody("");
+      setRepliesLoaded(true);
+      setRepliesOpen(true);
     }
+    setReplySubmitting(false);
+  };
 
-    setCommentSubmitting(false);
+  const handleSaveReply = async (replyId: string) => {
+    const body = editingReplyBody.trim();
+    if (!body) return;
+    const res = await fetch(`/api/posts/${post.id}/replies/${replyId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.reply) return;
+    setReplies((items) => items.map((item) => (item.id === replyId ? data.reply : item)));
+    setEditingReplyId(null);
+  };
+
+  const handleDeleteReply = async (replyId: string) => {
+    const res = await fetch(`/api/posts/${post.id}/replies/${replyId}`, { method: "DELETE" });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return;
+    setReplies((items) => items.filter((item) => item.id !== replyId));
+    setReplyCount(typeof data?.count === "number" ? data.count : Math.max(0, replyCount - 1));
   };
 
   return (
-    <div className="post-card group min-w-0" style={{background:archived ? "rgba(245,158,11,0.04)" : undefined, padding: social ? 0 : undefined, overflow: "hidden"}}>
+    <div className="post-card group min-w-0" style={{padding: social ? 0 : undefined, overflow: "hidden"}}>
       <div className={`flex flex-wrap items-start justify-between gap-x-3 gap-y-1 ${social ? "px-3.5 pt-3.5" : ""}`}>
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
           <div className={`${social ? "h-10 w-10" : "w-8 h-8"} rounded-full overflow-hidden bg-stone-200 flex-shrink-0 flex items-center justify-center relative`}>
@@ -424,16 +422,6 @@ export function PostCard({
             </p>
           </div>
         </div>
-        {isAuthor && !editing ? (
-          <button
-            type="button"
-            onClick={startEdit}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 py-1 text-[12px] font-semibold text-stone-700 hover:bg-stone-50"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-            Edit
-          </button>
-        ) : null}
         {!social && shareScope ? (
           <span className="max-w-[min(100%,240px)] text-right text-xs font-semibold text-violet-800">{shareScope}</span>
         ) : !social && privateRecipients && privateRecipients.length > 0 ? (
@@ -472,7 +460,7 @@ export function PostCard({
             </button>
             <button
               type="submit"
-              disabled={savingEdit || !editBody.trim()}
+              disabled={savingEdit || (!editBody.trim() && !post.imageUrl)}
               className="rounded-full bg-stone-900 px-3 py-1.5 text-[12px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               {savingEdit ? "Saving…" : "Save"}
@@ -484,6 +472,7 @@ export function PostCard({
           {content.title ? (
             <p className={`break-words text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{content.title}</p>
           ) : null}
+          {content.body.trim() ? (
           <p className={`break-words text-sm leading-relaxed text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>
             {showFullBody ? content.body : bodyPreview.text}
             {bodyPreview.truncated ? (
@@ -500,6 +489,7 @@ export function PostCard({
               </>
             ) : null}
           </p>
+          ) : null}
         </>
       )}
       {post.imageUrl &&
@@ -508,141 +498,184 @@ export function PostCard({
             src={post.imageUrl}
             controls
             playsInline
-            style={{
-              width: social ? "100%" : "300px",
-              maxWidth: "100%",
-              maxHeight: social ? 520 : undefined,
-              height: "auto",
-              borderRadius: social ? 0 : "10px",
-              display: "block",
-              background: "#0c0a09",
-            }}
+            className={`block h-auto w-full max-w-full bg-stone-950 ${social ? "mt-3" : "mt-3 rounded-[14px]"}`}
+            style={{ maxHeight: 520 }}
           />
         ) : (
-          <img
-            src={post.imageUrl}
-            alt=""
-            style={{
-              width: social ? "100%" : "300px",
-              height: "auto",
-              maxHeight: social ? 520 : undefined,
-              objectFit: social ? "cover" : undefined,
-              borderRadius: social ? 0 : "10px",
-              display: "block",
-              maxWidth: "100%",
-            }}
-          />
+          <button
+            type="button"
+            onClick={() => setPhotoOpen(true)}
+            className={`block w-full border-0 bg-transparent p-0 ${social ? "mt-3 px-3.5" : "mt-3"}`}
+            aria-label="View photo"
+          >
+            <img
+              src={post.imageUrl}
+              alt=""
+              className="block h-auto w-full max-w-full rounded-[14px] object-cover"
+              style={{ maxHeight: 520 }}
+            />
+          </button>
         ))}
 
-      {/* // Action bar — left: reactions (like, thumbs up/down, comments) | right: archive + delete (own posts only) */}
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:"1px solid #f5f4f0",paddingTop:"12px",marginTop:"4px",gap:"16px",flexWrap:"wrap", paddingLeft: social ? 14 : undefined, paddingRight: social ? 14 : undefined, paddingBottom: social ? 12 : undefined}}>
-        <div style={{display:"flex",gap:"18px",alignItems:"center"}}>
-          <button onClick={handleToggleThumbUp} title="Thumbs up" style={actionButtonStyle(thumbUp ? "#2563eb" : "#a8a29e")}>
-            <ThumbsUp className="w-4 h-4" style={{fill:thumbUp ? "#2563eb" : "none"}} />
-            {thumbUpCount > 0 && <span>{thumbUpCount}</span>}
+      {photoOpen && post.imageUrl && !isVideoAttachmentUrl(post.imageUrl) ? (
+        <div
+          role="dialog"
+          aria-label="Photo"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setPhotoOpen(false)}
+        >
+          <img src={post.imageUrl} alt="" className="max-h-full max-w-full object-contain" />
+        </div>
+      ) : null}
+
+      <div
+        className={`mt-1 flex flex-wrap items-center gap-3 border-t border-stone-100 pt-3 ${social ? "px-3.5 pb-3" : ""}`}
+      >
+        <div className="inline-flex items-center gap-0.5">
+          <button
+            type="button"
+            aria-pressed={myVote === 1}
+            aria-label="Upvote"
+            onClick={() => void castVote(1)}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent ${myVote === 1 ? "text-violet-700" : "text-stone-400 hover:text-violet-700"}`}
+          >
+            <ChevronUp className="h-4 w-4" />
           </button>
-          <button onClick={handleToggleThumbDown} title="Thumbs down" style={actionButtonStyle(thumbDown ? "#dc2626" : "#a8a29e")}>
-            <ThumbsDown className="w-4 h-4" style={{fill:thumbDown ? "#dc2626" : "none"}} />
-            {thumbDownCount > 0 && <span>{thumbDownCount}</span>}
-          </button>
-          <button onClick={handleToggleLike} title="Like" style={actionButtonStyle(liked ? "#f43f5e" : "#a8a29e")}>
-            <Heart className="w-4 h-4" fill={liked ? "#f43f5e" : "none"} />
-            {likeCount > 0 && <span>{likeCount}</span>}
-          </button>
-          <button onClick={handleToggleComments} title="Comments" style={actionButtonStyle("#a8a29e")}>
-            <MessageCircle className="w-4 h-4" />
-            {commentCount > 0 && <span>{commentCount}</span>}
+          <span className={`min-w-[1.25rem] text-center text-[13px] font-semibold ${score > 0 ? "text-violet-700" : "text-stone-500"}`}>{score}</span>
+          <button
+            type="button"
+            aria-pressed={myVote === -1}
+            aria-label="Downvote"
+            onClick={() => void castVote(-1)}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border-0 bg-transparent ${myVote === -1 ? "text-violet-700" : "text-stone-400 hover:text-violet-700"}`}
+          >
+            <ChevronDown className="h-4 w-4" />
           </button>
         </div>
-
-        {canDelete && (
-          <div style={{display:"flex",gap:"8px",alignItems:"center"}}>
-            <button
-              onClick={() => setArchived((value) => !value)}
-              title={archived ? "Archived" : "Archive"}
-              style={controlButtonStyle(archived ? "#f59e0b" : "#a8a29e")}
-              onMouseEnter={(e) => { e.currentTarget.style.background="#f5f4f0"; if (!archived) e.currentTarget.style.color="#78716c"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background="none"; e.currentTarget.style.color=archived?"#f59e0b":"#a8a29e"; }}
-            >
-              <Archive className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => onDelete?.(post.id)}
-              title="Delete"
-              style={controlButtonStyle("#a8a29e")}
-              onMouseEnter={(e) => { e.currentTarget.style.background="#f5f4f0"; e.currentTarget.style.color="#dc2626"; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background="none"; e.currentTarget.style.color="#a8a29e"; }}
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+        <button
+          type="button"
+          aria-expanded={repliesOpen}
+          onClick={() => void handleToggleReplies()}
+          className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[13px] font-semibold text-violet-700 hover:underline"
+        >
+          Reply{replyCount > 0 ? ` ${replyCount}` : ""}
+        </button>
+        {isAuthor && !editing ? (
+          <button
+            type="button"
+            onClick={startEdit}
+            className="inline-flex items-center gap-1 border-0 bg-transparent p-0 text-[13px] font-semibold text-stone-500 hover:text-violet-700"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit
+          </button>
+        ) : null}
+        {canDelete ? (
+          <button
+            type="button"
+            onClick={() => onDelete?.(post.id)}
+            title="Delete"
+            aria-label="Delete post"
+            className="ml-auto inline-flex items-center border-0 bg-transparent p-0 text-stone-400 hover:text-red-600"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        ) : null}
       </div>
 
-      {commentsOpen && (
+      {repliesOpen ? (
         <div className={`space-y-3 border-t border-stone-100 pt-3 ${social ? "px-3.5 pb-3.5" : ""}`}>
-          {comments.length > 0 && (
-            <div className="space-y-3">
-              {comments.slice(-10).map((comment) => {
-                const commentInitials = initials(comment.user.firstName, comment.user.lastName);
-                return (
-                  <div key={comment.id} className="flex gap-2.5">
-                    <div className="w-6 h-6 rounded-full overflow-hidden bg-stone-200 flex items-center justify-center flex-shrink-0 relative">
-                      {comment.user.photoUrl ? (
-                        <img
-                          src={comment.user.photoUrl}
-                          alt=""
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                            const fallback = e.currentTarget.nextSibling as HTMLElement;
-                            if (fallback) fallback.style.display = "flex";
-                          }}
-                        />
-                      ) : null}
-                      <span
-                        className="text-[10px] font-bold text-stone-500 absolute inset-0 flex items-center justify-center"
-                        style={{ display: comment.user.photoUrl ? "none" : "flex" }}
-                      >
-                        {commentInitials}
-                      </span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="rounded-xl bg-stone-50 px-3 py-2">
-                        <p className="text-[13px] font-bold text-stone-900">
-                          {comment.user.firstName} {comment.user.lastName}
-                        </p>
-                        <p className="text-[13px] text-stone-700 leading-relaxed">{comment.body}</p>
+          {replies.map((reply) => {
+            const replyInitials = initials(reply.user.firstName, reply.user.lastName);
+            const canEditReply = reply.user.id === currentUserId;
+            const canDeleteReply = canEditReply || isAuthor;
+            return (
+              <div key={reply.id} className="flex gap-2.5">
+                <div className="relative flex h-7 w-7 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-stone-200">
+                  {reply.user.photoUrl ? (
+                    <img src={reply.user.photoUrl} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="text-[10px] font-bold text-stone-500">{replyInitials}</span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 text-[13px] font-bold text-stone-900">
+                    {reply.user.firstName} {reply.user.lastName}
+                    <span className="ml-2 text-[11px] font-medium text-stone-400">{timeLabel(reply.createdAt)}</span>
+                  </p>
+                  {editingReplyId === reply.id ? (
+                    <form
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void handleSaveReply(reply.id);
+                      }}
+                      className="mt-1 flex flex-col gap-1.5"
+                    >
+                      <textarea
+                        value={editingReplyBody}
+                        onChange={(event) => setEditingReplyBody(event.target.value)}
+                        rows={3}
+                        aria-label="Edit reply"
+                        className="min-h-16 w-full resize-y rounded-xl border border-stone-200 px-3 py-2 text-sm leading-relaxed text-stone-800 outline-none"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setEditingReplyId(null)} className="border-0 bg-transparent text-[12px] font-semibold text-stone-500">Cancel</button>
+                        <button type="submit" disabled={!editingReplyBody.trim()} className="border-0 bg-transparent text-[12px] font-semibold text-violet-700 disabled:opacity-40">Save</button>
                       </div>
-                      <p className="text-[11px] text-stone-400 mt-1">
-                        {new Date(comment.createdAt).toLocaleDateString("en-US", { month:"short", day:"numeric" })}
-                      </p>
+                    </form>
+                  ) : (
+                    <p className="m-0 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-stone-700 [overflow-wrap:anywhere]">{reply.body}</p>
+                  )}
+                  {editingReplyId !== reply.id && (canEditReply || canDeleteReply) ? (
+                    <div className="mt-0.5 flex gap-3">
+                      {canEditReply ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingReplyId(reply.id);
+                            setEditingReplyBody(reply.body);
+                          }}
+                          className="border-0 bg-transparent p-0 text-[11px] font-semibold text-violet-700"
+                        >
+                          Edit
+                        </button>
+                      ) : null}
+                      {canDeleteReply ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteReply(reply.id)}
+                          className="border-0 bg-transparent p-0 text-[11px] font-semibold text-stone-400 hover:text-red-600"
+                        >
+                          Delete
+                        </button>
+                      ) : null}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
 
-          <form onSubmit={handleSubmitComment} className="flex gap-2">
-            <input
-              className="field-input text-sm flex-1"
-              placeholder="Write a comment..."
-              value={commentBody}
-              maxLength={500}
-              onChange={(event) => setCommentBody(event.target.value)}
+          <form onSubmit={(event) => void handleSubmitReply(event)} className="flex items-end gap-2">
+            <textarea
+              value={replyBody}
+              onChange={(event) => setReplyBody(event.target.value)}
+              rows={2}
+              placeholder="Write a reply…"
+              aria-label="Reply"
+              className="min-h-14 flex-1 resize-y rounded-xl border border-stone-200 px-3 py-2 text-sm leading-relaxed outline-none focus:border-stone-400"
             />
             <button
               type="submit"
-              disabled={commentSubmitting || !commentBody.trim()}
-              className="btn-primary text-xs px-3 py-2 gap-1.5"
+              disabled={replySubmitting || !replyBody.trim()}
+              className="inline-flex items-center gap-1 rounded-full border-0 bg-transparent px-1 py-2 text-[13px] font-semibold text-violet-700 disabled:opacity-40"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="h-3.5 w-3.5" />
               Reply
             </button>
           </form>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

@@ -3,12 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Image as ImageIcon, X } from "lucide-react";
-import { checkBrowserPostMediaFile } from "@/lib/media/image-sniff";
-import {
-  BROWSER_POST_MEDIA_ACCEPT,
-  MAX_IMAGE_UPLOAD_BYTES,
-  MAX_VIDEO_UPLOAD_BYTES,
-} from "@/lib/media/upload-limits";
+import { POST_PHOTO_ACCEPT, POST_PHOTO_MAX_BYTES, prepareComposerPhoto } from "@/lib/posts/compress-post-photo";
 import { preparePostMediaForSubmit } from "@/lib/posts/upload-post-media-client";
 import { DASHBOARD } from "@/lib/product/communication-copy";
 
@@ -86,23 +81,23 @@ export function DashboardPostComposer({
   const handleImageSelect = (file: File) => {
     setError("");
     void (async () => {
-      const r = await checkBrowserPostMediaFile(file);
+      const r = await prepareComposerPhoto(file);
       if (!r.ok) {
         setError(r.error);
         clearImage();
         return;
       }
       setPreviewFailed(false);
-      setImageFile(file);
+      setImageFile(r.file);
       if (imagePreview) URL.revokeObjectURL(imagePreview);
-      setImagePreview(URL.createObjectURL(file));
+      setImagePreview(URL.createObjectURL(r.file));
     })();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = body.trim();
-    if (!text) return;
+    if (!text && !imageFile && !imageUrl.trim()) return;
 
     setSubmitting(true);
     setError("");
@@ -171,9 +166,7 @@ export function DashboardPostComposer({
 
       if (!res.ok) {
         if (res.status === 413) {
-          setError(
-            `That attachment is too large for the server (images max ${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB, videos max ${MAX_VIDEO_UPLOAD_BYTES / (1024 * 1024)} MB). Try a smaller file or shorter clip.`,
-          );
+          setError(`That photo is too large for the server (max ${POST_PHOTO_MAX_BYTES / (1024 * 1024)} MB).`);
           return;
         }
         if (data?.code === "NOT_ALLOWED_FOR_SCOPE") {
@@ -390,7 +383,7 @@ export function DashboardPostComposer({
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {imagePreview ? (
-            <div style={{ position: "relative", width: 44, height: 44, borderRadius: 8, overflow: "hidden", background: "#f5f5f4" }}>
+            <div style={{ position: "relative", width: 120, height: 120, borderRadius: 14, overflow: "hidden", background: "#f5f5f4" }}>
               {imageFile?.type.startsWith("video/") ? (
                 <video
                   src={imagePreview}
@@ -445,10 +438,10 @@ export function DashboardPostComposer({
           ) : null}
           <input
             ref={imageInputRef}
+            id="dashboard-post-photo"
             type="file"
-            accept={BROWSER_POST_MEDIA_ACCEPT}
-            className="hidden"
-            style={{ display: "none" }}
+            accept={POST_PHOTO_ACCEPT}
+            style={{ position: "absolute", left: "-9999px", opacity: 0, width: "1px", height: "1px" }}
             onChange={(ev) => ev.target.files?.[0] && handleImageSelect(ev.target.files[0])}
           />
           <button
@@ -469,26 +462,25 @@ export function DashboardPostComposer({
             }}
           >
             <ImageIcon style={{ width: 14, height: 14 }} />
-            Attach photo / video
+            Add photo
           </button>
           <span style={{ fontSize: 10, color: "#a8a29e", flex: "1 1 180px" }}>
-            Images JPG/PNG/WebP/GIF · max {MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB · Videos MP4/MOV/WebM · max{" "}
-            {MAX_VIDEO_UPLOAD_BYTES / (1024 * 1024)} MB
+            JPG, PNG, WebP, or HEIC · max {POST_PHOTO_MAX_BYTES / (1024 * 1024)} MB
           </span>
         </div>
 
         <button
           type="submit"
-          disabled={submitting || !body.trim()}
+          disabled={submitting || (!body.trim() && !imageFile && !imageUrl.trim())}
           style={{
             padding: "8px 18px",
             borderRadius: 8,
             border: "none",
-            background: submitting || !body.trim() ? "#d6d3d1" : "#1c1917",
+            background: submitting || (!body.trim() && !imageFile && !imageUrl.trim()) ? "#d6d3d1" : "#1c1917",
             color: "#fff",
             fontSize: 13,
             fontWeight: 700,
-            cursor: submitting || !body.trim() ? "not-allowed" : "pointer",
+            cursor: submitting || (!body.trim() && !imageFile && !imageUrl.trim()) ? "not-allowed" : "pointer",
           }}
         >
           {submitting ? "Posting…" : "Post"}
