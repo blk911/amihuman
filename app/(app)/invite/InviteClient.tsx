@@ -20,6 +20,7 @@ import {
   FAMILY_YOUTH_AGE_GROUPS,
   inviteKindLabel,
   confirmChecklist,
+  inviteFormFromStored,
   inviteIntentForKind,
   inviteeAgeBracketForYouth,
   defaultRelationshipForKind,
@@ -30,6 +31,9 @@ interface Invite {
   token: string;
   recipientEmail: string;
   relationship: string | null;
+  inviteIntent?: string | null;
+  inviteeAgeBracket?: string | null;
+  stewardDeclaration?: boolean;
   status: "PENDING" | "ACCEPTED" | "REGISTERED" | "EXPIRED" | "CANCELLED";
   attempts: number;
   maxAttempts: number;
@@ -334,6 +338,8 @@ export default function InviteClient({
   inviteEmail: InviteEmailPreview;
 }) {
   const router = useRouter();
+  const composeCardRef = useRef<HTMLDivElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
   // ── state ──
   const [recipientName,    setRecipientName]    = useState("");
   const [recipientEmail,   setRecipientEmail]   = useState("");
@@ -343,6 +349,7 @@ export default function InviteClient({
   const [youthAge,         setYouthAge]         = useState<FamilyYouthAgeGroup>("under_13");
   const [stewardDeclaration, setStewardDeclaration] = useState(false);
   const [emailError,       setEmailError]       = useState("");
+  const [resendNote,       setResendNote]       = useState("");
   const [showModal,        setShowModal]        = useState(false);
   const [showConnectionModal, setShowConnectionModal] = useState(false);
   const [showTrustModal,   setShowTrustModal]   = useState(false);
@@ -421,10 +428,28 @@ export default function InviteClient({
     setActioning(id);
     const res = await fetch(`/api/invite/manage/${id}`, { method: "PATCH", credentials: "include" });
     if (res.ok) {
-      // Hard delete — remove from list immediately
-      setInvites((prev) => prev.filter((inv) => inv.id !== id));
+      setInvites((prev) =>
+        prev.map((inv) => (inv.id === id ? { ...inv, status: "CANCELLED" } : inv)),
+      );
     }
     setActioning(null);
+  };
+
+  const handleResend = (invite: Invite) => {
+    const form = inviteFormFromStored(invite);
+    setRecipientName("");
+    setRecipientEmail(invite.recipientEmail);
+    setRelationship(form.relationship);
+    setInviteKind(form.kind);
+    setYouthAge(form.youthAge);
+    setStewardDeclaration(form.stewardDeclaration);
+    setEmailError("");
+    setSendResult(null);
+    setResendNote("Loaded from this invite. Change the email if it moved, then review and send.");
+    window.setTimeout(() => {
+      composeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      emailInputRef.current?.focus();
+    }, 40);
   };
 
   const handleRequestReset = async (inviteId: string) => {
@@ -614,6 +639,7 @@ export default function InviteClient({
           setStewardDeclaration,
           setEmailError,
         });
+        setResendNote("");
       } else if (res.status === 502 && data.inviteId) {
         console.warn("[amihuman] POST /api/invite email path failed (invite saved)", {
           status: res.status,
@@ -635,6 +661,7 @@ export default function InviteClient({
           setStewardDeclaration,
           setEmailError,
         });
+        setResendNote("");
       } else {
         console.warn("[amihuman] POST /api/invite failed — paste supportRef in Vercel Logs search", {
           status: res.status,
@@ -855,7 +882,7 @@ export default function InviteClient({
               </div>
             )}
 
-            <div style={{ borderRadius:"20px", border:"1px solid #e5e7eb", overflow:"hidden", boxShadow:"0 4px 28px rgba(0,0,0,0.09)" }}>
+            <div ref={composeCardRef} style={{ borderRadius:"20px", border:"1px solid #e5e7eb", overflow:"hidden", boxShadow:"0 4px 28px rgba(0,0,0,0.09)" }}>
 
               {/* Email chrome header */}
               <div style={{ background:"#f8f7ff", borderBottom:"1px solid #ede9fe" }}>
@@ -881,6 +908,7 @@ export default function InviteClient({
                 <div style={{ display:"flex", alignItems:"center", borderTop:"1px solid #ede9fe", padding:"10px 18px" }}>
                   <span style={{ fontSize:"13px", fontWeight:700, color:"#374151", minWidth:58, flexShrink:0 }}>Email:</span>
                   <input
+                    ref={emailInputRef}
                     type="email"
                     placeholder="jane@example.com"
                     value={recipientEmail}
@@ -893,6 +921,11 @@ export default function InviteClient({
                   <span style={{ fontSize:"13px", fontWeight:700, color:"#374151", minWidth:58, flexShrink:0 }}>Subject:</span>
                   <span style={{ fontSize:"13px", color:"#374151" }}>{subject}</span>
                 </div>
+                {resendNote ? (
+                  <p style={{ margin:0, padding:"0 18px 12px", fontSize:"12px", color:"#6d28d9", lineHeight:1.45 }}>
+                    {resendNote}
+                  </p>
+                ) : null}
 
                 <div style={{ borderTop:"1px solid #ede9fe", padding:"14px 18px" }}>
                   <p style={{ fontSize:"13px", fontWeight:700, color:"#374151", margin:"0 0 10px" }}>
@@ -1228,6 +1261,16 @@ export default function InviteClient({
 
                     {/* Actions */}
                     <div style={{ display:"flex", gap:"6px", flexShrink:0 }}>
+                      {(displayStatus === "PENDING" || displayStatus === "CANCELLED" || displayStatus === "EXPIRED") && (
+                        <button
+                          type="button"
+                          onClick={() => handleResend(invite)}
+                          style={{ display:"flex", alignItems:"center", gap:"5px", padding:"5px 10px", border:"1px solid #ddd6fe", borderRadius:"8px", background:"#f5f3ff", color:"#6d28d9", fontSize:"12px", fontWeight:700, cursor:"pointer" }}
+                        >
+                          <Send style={{ width:13, height:13 }} />
+                          Resend
+                        </button>
+                      )}
                       {/* Cancel — pending or in-process (not registered) */}
                       {(isPending || isInProcess) && (
                         <button

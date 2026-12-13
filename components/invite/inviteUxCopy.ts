@@ -148,6 +148,51 @@ export function inviteeAgeBracketForYouth(age: FamilyYouthAgeGroup): string {
   }
 }
 
+/** Restore the compose form from a stored invite row. Name is not persisted. */
+export function inviteFormFromStored(invite: {
+  relationship: string | null;
+  inviteIntent?: string | null;
+  inviteeAgeBracket?: string | null;
+  stewardDeclaration?: boolean;
+}): {
+  kind: InviteKind;
+  youthAge: FamilyYouthAgeGroup;
+  relationship: string;
+  stewardDeclaration: boolean;
+} {
+  const relationship = invite.relationship ?? "";
+  switch (invite.inviteIntent) {
+    case "adult_friend":
+      return { kind: "friend", youthAge: "over_18", relationship: relationship || "frnd", stewardDeclaration: false };
+    case "family_adult":
+      return { kind: "family", youthAge: "over_18", relationship, stewardDeclaration: false };
+    case "adult_child":
+      return { kind: "family_youth", youthAge: "over_18", relationship: relationship || "child", stewardDeclaration: false };
+    case "teen":
+      return { kind: "family_youth", youthAge: "teen_13_17", relationship: relationship || "child", stewardDeclaration: true };
+    case "child":
+      return { kind: "family_youth", youthAge: "under_13", relationship: relationship || "child", stewardDeclaration: true };
+    case "trusted_adult":
+      return { kind: "trusted_adult", youthAge: "over_18", relationship: relationship || "other", stewardDeclaration: false };
+    case "business_member":
+    case "business_admin":
+      return { kind: "business", youthAge: "over_18", relationship: relationship || "other", stewardDeclaration: false };
+    default:
+      if (relationship === "frnd") {
+        return { kind: "friend", youthAge: "over_18", relationship: "frnd", stewardDeclaration: false };
+      }
+      if (relationship === "child" || invite.inviteeAgeBracket === "child" || invite.inviteeAgeBracket === "teen") {
+        return {
+          kind: "family_youth",
+          youthAge: invite.inviteeAgeBracket === "teen" ? "teen_13_17" : "under_13",
+          relationship: relationship || "child",
+          stewardDeclaration: true,
+        };
+      }
+      return { kind: "family", youthAge: "over_18", relationship, stewardDeclaration: false };
+  }
+}
+
 export function defaultRelationshipForKind(
   kind: InviteKind,
   relationship: string,
