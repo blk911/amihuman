@@ -34,7 +34,32 @@ export async function createInvite(
       status: "PENDING",
     },
   });
-  if (existing) return existing;
+  // Resend to the same address: replace the open invite with a fresh token and
+  // a new 7-day window instead of failing or emailing the old link.
+  if (existing) {
+    return prisma.invite.update({
+      where: { id: existing.id },
+      data: {
+        recipientEmail: normalized,
+        token: uuidv4(),
+        attempts: 0,
+        expiresAt: new Date(Date.now() + INVITE_EXPIRES_DAYS * 86_400_000),
+        relationship: relationship ?? existing.relationship,
+        ...(intentFields
+          ? {
+              inviteIntent:        intentFields.inviteIntent ?? null,
+              relationshipKind:    intentFields.relationshipKind ?? null,
+              inviteeAgeBracket:   intentFields.inviteeAgeBracket ?? null,
+              stewardDeclaration:  intentFields.stewardDeclaration ?? false,
+              sponsorUserId:       intentFields.sponsorUserId ?? sender.id,
+              stewardUserId:       intentFields.stewardUserId ?? null,
+              targetTrustUnitId:   intentFields.targetTrustUnitId ?? null,
+              targetFamilyUnitId:  intentFields.targetFamilyUnitId ?? null,
+            }
+          : {}),
+      },
+    });
+  }
 
   return prisma.invite.create({
     data: {

@@ -7,6 +7,9 @@ export const sentInviteListSelect = {
   token: true,
   recipientEmail: true,
   relationship: true,
+  inviteIntent: true,
+  inviteeAgeBracket: true,
+  stewardDeclaration: true,
   status: true,
   attempts: true,
   maxAttempts: true,
@@ -25,6 +28,9 @@ export type SentInviteListRow = {
   token: string;
   recipientEmail: string;
   relationship: string | null;
+  inviteIntent: string | null;
+  inviteeAgeBracket: string | null;
+  stewardDeclaration: boolean;
   status: string;
   attempts: number;
   maxAttempts: number;
