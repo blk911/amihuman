@@ -71,6 +71,7 @@ export default function ProfilePage() {
   const [postSubmitting, setPostSubmitting] = useState(false);
   const [postError, setPostError] = useState("");
   const [postsShown, setPostsShown] = useState(5);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [membersList, setMembersList] = useState<Array<{ id: string; firstName: string; lastName: string }>>([]);
   const [trustUnits, setTrustUnits] = useState<TrustUnitOption[]>([]);
   const [visibilityOpen, setVisibilityOpen] = useState(false);
@@ -254,6 +255,7 @@ export default function ProfilePage() {
       if (postImagePreview) URL.revokeObjectURL(postImagePreview);
       setPostImagePreview(null);
       if (postImageInputRef.current) postImageInputRef.current.value = "";
+      setComposerOpen(false);
     } catch (err: any) {
       setPostError(`Error: ${err?.message ?? String(err)}`);
     } finally {
@@ -303,8 +305,30 @@ export default function ProfilePage() {
       {/* Timeline tab */}
       {activeTab === "timeline" && (
         <div className="space-y-4">
-          {/* Compose */}
+          <div className="flex items-center justify-between gap-3">
+            <p className="m-0 text-[15px] font-bold tracking-tight text-stone-900">Posts</p>
+            {!composerOpen ? (
+              <button
+                type="button"
+                onClick={() => setComposerOpen(true)}
+                className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-[13px] font-bold text-stone-900"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Write a post
+              </button>
+            ) : null}
+          </div>
+          {composerOpen ? (
           <form onSubmit={handleCreatePost} className="profile-card p-4 space-y-3">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setComposerOpen(false)}
+                className="border-0 bg-transparent px-2 py-1 text-[12px] font-semibold text-stone-500"
+              >
+                Close
+              </button>
+            </div>
             {postError && (
               <div className="alert-error">{postError}</div>
             )}
@@ -470,6 +494,7 @@ export default function ProfilePage() {
               </button>
             </div>
           </form>
+          ) : null}
 
           {/* Posts */}
           {profile.posts.length === 0 ? (
