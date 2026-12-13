@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Archive, Heart, MessageCircle, Pencil, Send, ThumbsDown, ThumbsUp, Trash2, Users } from "lucide-react";
 import { isVideoAttachmentUrl } from "@/lib/media/upload-limits";
 import { updatePostClient } from "@/lib/feed/update-post-client";
+import { postBodyWordPreview } from "@/lib/posts/body-preview";
 
 type Comment = {
   id: string;
@@ -215,6 +216,7 @@ export function PostCard({
     updatedAt: post.updatedAt ?? null,
   });
   const [editing, setEditing] = useState(false);
+  const [bodyExpanded, setBodyExpanded] = useState(false);
   const [editBody, setEditBody] = useState(post.body);
   const [editTitle, setEditTitle] = useState<string | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
@@ -225,6 +227,8 @@ export function PostCard({
   const stamp = social ? relativeTimeLabel(post.createdAt) : timeLabel(post.createdAt);
   const isAuthor = author.id === currentUserId;
   const edited = postWasEdited(post.createdAt, content.updatedAt);
+  const bodyPreview = useMemo(() => postBodyWordPreview(content.body), [content.body]);
+  const showFullBody = bodyExpanded || !bodyPreview.truncated;
 
   useEffect(() => {
     setContent({
@@ -233,6 +237,7 @@ export function PostCard({
       updatedAt: post.updatedAt ?? null,
     });
     setEditing(false);
+    setBodyExpanded(false);
   }, [post.id, post.title, post.body, post.updatedAt]);
 
   function startEdit() {
@@ -271,6 +276,7 @@ export function PostCard({
       updatedAt: result.post.updatedAt,
     });
     setEditing(false);
+    setBodyExpanded(false);
     onEdited?.({
       id: result.post.id,
       title: result.post.title,
@@ -478,7 +484,22 @@ export function PostCard({
           {content.title ? (
             <p className={`break-words text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{content.title}</p>
           ) : null}
-          <p className={`break-words text-sm leading-relaxed text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>{content.body}</p>
+          <p className={`break-words text-sm leading-relaxed text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>
+            {showFullBody ? content.body : bodyPreview.text}
+            {bodyPreview.truncated ? (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  aria-expanded={bodyExpanded}
+                  onClick={() => setBodyExpanded((open) => !open)}
+                  className="inline cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 align-baseline text-sm font-semibold text-violet-700 hover:underline"
+                >
+                  {bodyExpanded ? "less" : "… more"}
+                </button>
+              </>
+            ) : null}
+          </p>
         </>
       )}
       {post.imageUrl &&
