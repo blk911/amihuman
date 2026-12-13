@@ -58,7 +58,7 @@ export function DashboardPostsPanel({
   emptyMineHint?: React.ReactNode;
 }) {
   const router = useRouter();
-  const [feedComposerOpen, setFeedComposerOpen] = useState(true);
+  const [feedComposerOpen, setFeedComposerOpen] = useState(false);
   const [items, setItems] = useState(posts);
   const [deleteErrors, setDeleteErrors] = useState<Record<string, string>>({});
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -94,36 +94,17 @@ export function DashboardPostsPanel({
     <div>
       {variant === "feed" && (
         <>
-          <FeedHeader />
+          <FeedHeader
+            showWrite={!feedComposerOpen}
+            onWrite={() => setFeedComposerOpen(true)}
+          />
           {feedComposerOpen ? (
             <DashboardPostComposer
               composerSpaces={composerSpaces}
               onRequestClose={() => setFeedComposerOpen(false)}
+              onPostedSuccessfully={() => setFeedComposerOpen(false)}
             />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setFeedComposerOpen(true)}
-              style={{
-                display: "block",
-                width: "100%",
-                textAlign: "left",
-                background: "#fff",
-                border: "1px solid #e7e5e4",
-                borderRadius: 12,
-                padding: "10px 12px",
-                marginBottom: 12,
-                fontSize: 14,
-                fontWeight: 650,
-                color: "#44403c",
-                cursor: "pointer",
-                fontFamily: "inherit",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
-              }}
-            >
-              Create a post
-            </button>
-          )}
+          ) : null}
         </>
       )}
 
@@ -179,18 +160,46 @@ export function DashboardPostsPanel({
   );
 }
 
-function FeedHeader() {
+function FeedHeader({ showWrite, onWrite }: { showWrite: boolean; onWrite: () => void }) {
   return (
     <div
       style={{
-        fontSize: 15,
-        fontWeight: 700,
-        color: "#1c1917",
-        letterSpacing: "-0.02em",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 12,
         marginBottom: 10,
       }}
     >
-      Posts
+      <div
+        style={{
+          fontSize: 15,
+          fontWeight: 700,
+          color: "#1c1917",
+          letterSpacing: "-0.02em",
+        }}
+      >
+        Posts
+      </div>
+      {showWrite ? (
+        <button
+          type="button"
+          onClick={onWrite}
+          style={{
+            border: "1px solid #e7e5e4",
+            background: "#fff",
+            borderRadius: 999,
+            padding: "5px 12px",
+            fontSize: 13,
+            fontWeight: 700,
+            color: "#1c1917",
+            cursor: "pointer",
+            fontFamily: "inherit",
+          }}
+        >
+          + Write a post
+        </button>
+      ) : null}
     </div>
   );
 }
