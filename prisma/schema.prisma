@@ -487,6 +487,10 @@ model Invite {
   expiresAt      DateTime     // 7 days from creation
   acceptedAt     DateTime?
   createdAt      DateTime     @default(now())
+  /// How many times this invite email was successfully sent. Existing rows start at 1.
+  sendCount      Int          @default(1)
+  /// Last successful send. Null on older rows — UI falls back to createdAt.
+  lastSentAt     DateTime?
 
   /// Demo network flag — demo invites can be bulk-deleted without touching real invites
   isDemo         Boolean      @default(false) @map("is_demo")

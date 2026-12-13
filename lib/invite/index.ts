@@ -6,6 +6,17 @@ import Fuse from "fuse.js";
 import { v4 as uuidv4 } from "uuid";
 import type { Invite, User } from "@prisma/client";
 import type { InviteIntentCreateFields } from "@/lib/aihsafe/invites/invite-fields";
+import { inviteResendWaitMinutes, inviteResendWaitMs } from "@/lib/invite/resend-cooldown";
+
+export class InviteResendTooSoonError extends Error {
+  readonly minutesLeft: number;
+
+  constructor(minutesLeft: number) {
+    super(`Just sent. You can resend this invite in ${minutesLeft} min.`);
+    this.name = "InviteResendTooSoonError";
+    this.minutesLeft = minutesLeft;
+  }
+}
 
 const INVITE_EXPIRES_DAYS = 7;
 const MAX_ATTEMPTS = 3;
@@ -26,25 +37,39 @@ export async function createInvite(
   intentFields?: Partial<InviteIntentCreateFields>,
 ): Promise<Invite> {
   const normalized = normalizeInviteEmail(recipientEmail);
-  // Prevent duplicate pending invites to the same address from same sender (any casing)
-  const existing = await prisma.invite.findFirst({
+  const pending = await prisma.invite.findFirst({
     where: {
       senderId: sender.id,
       recipientEmail: { equals: normalized, mode: "insensitive" },
       status: "PENDING",
     },
+    orderBy: { createdAt: "desc" },
   });
-  // Resend while still pending: keep the same link, refresh the window and
-  // the sent time, and clear failed name guesses.
-  if (existing) {
+  const reusable =
+    pending ??
+    (await prisma.invite.findFirst({
+      where: {
+        senderId: sender.id,
+        recipientEmail: { equals: normalized, mode: "insensitive" },
+        status: { in: ["CANCELLED", "EXPIRED"] },
+      },
+      orderBy: { createdAt: "desc" },
+    }));
+
+  if (reusable) {
+    const waitMs = inviteResendWaitMs(reusable);
+    if (waitMs > 0) throw new InviteResendTooSoonError(inviteResendWaitMinutes(waitMs));
+
+    const keepToken = reusable.status === "PENDING";
     return prisma.invite.update({
-      where: { id: existing.id },
+      where: { id: reusable.id },
       data: {
         recipientEmail: normalized,
+        status: "PENDING",
         attempts: 0,
-        createdAt: new Date(),
         expiresAt: new Date(Date.now() + INVITE_EXPIRES_DAYS * 86_400_000),
-        relationship: relationship ?? existing.relationship,
+        relationship: relationship ?? reusable.relationship,
+        ...(keepToken ? {} : { token: uuidv4() }),
         ...(intentFields
           ? {
               inviteIntent:        intentFields.inviteIntent ?? null,
@@ -67,6 +92,7 @@ export async function createInvite(
       recipientEmail: normalized,
       relationship: relationship || null,
       token: uuidv4(),
+      sendCount: 0,
       expiresAt: new Date(Date.now() + INVITE_EXPIRES_DAYS * 86_400_000),
       ...(intentFields
         ? {
@@ -80,6 +106,17 @@ export async function createInvite(
             targetFamilyUnitId:   intentFields.targetFamilyUnitId ?? null,
           }
         : {}),
+    },
+  });
+}
+
+/** Call only after the invite email was accepted by the provider. */
+export async function recordInviteSend(inviteId: string): Promise<void> {
+  await prisma.invite.update({
+    where: { id: inviteId },
+    data: {
+      sendCount: { increment: 1 },
+      lastSentAt: new Date(),
     },
   });
 }

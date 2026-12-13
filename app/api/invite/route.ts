@@ -5,7 +5,7 @@
 import { appendApiErrorLog, getRequestIdFromRequest } from "@/lib/trace";
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth";
-import { normalizeInviteEmail } from "@/lib/invite";
+import { InviteResendTooSoonError, normalizeInviteEmail, recordInviteSend } from "@/lib/invite";
 import {
   InviteRoutingError,
   routeInviteByIntent,
@@ -136,6 +136,12 @@ export async function POST(req: NextRequest) {
       });
       invite = routed.invite;
     } catch (err) {
+      if (err instanceof InviteResendTooSoonError) {
+        return NextResponse.json(
+          { error: err.message, code: "RESEND_COOLDOWN" },
+          { status: 429, headers: { "x-request-id": requestId } },
+        );
+      }
       if (err instanceof InviteRoutingError) {
         return NextResponse.json(
           { error: err.message, code: err.code },
@@ -177,6 +183,12 @@ export async function POST(req: NextRequest) {
         },
         { status: 502, headers: { "x-request-id": requestId } },
       );
+    }
+
+    try {
+      await recordInviteSend(invite.id);
+    } catch (recordErr) {
+      console.error("[invite/record-send]", recordErr);
     }
 
     return NextResponse.json(
