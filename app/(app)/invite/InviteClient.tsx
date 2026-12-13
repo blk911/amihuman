@@ -3,11 +3,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Mail, Send, Clock, CheckCircle, XCircle, AlertCircle, RefreshCw, X, Ban, Trash2 } from "lucide-react";
 import TrustUnitModal from "@/components/invite/TrustUnitModal";
 import type { InviteEmailPreview } from "@/lib/email/invite-message";
+import { dedupeSentInvites } from "@/lib/invite/dedupe-sent";
 import {
   type InviteKind,
   type FamilyYouthAgeGroup,
@@ -385,8 +386,11 @@ export default function InviteClient({
   const senderInitials = `${me.firstName[0]}${me.lastName[0]}`.toUpperCase();
   const subject       = inviteEmail.subject;
   const kindMeta      = inviteKind ? INVITE_KINDS.find((k) => k.id === inviteKind) : undefined;
-  const pendingCount  = invites.filter((i) => i.status === "PENDING").length;
-  const joinedCount = invites.filter((i) => i.status === "REGISTERED").length;
+  const visibleInvites = useMemo(() => dedupeSentInvites(invites), [invites]);
+  const pendingCount  = visibleInvites.filter((i) => i.status === "PENDING").length;
+  const joinedCount = visibleInvites.filter(
+    (i) => i.status === "REGISTERED" || i.hasRegisteredUser,
+  ).length;
 
   // ── handlers ──
   const loadInvites = () => {
@@ -489,9 +493,28 @@ export default function InviteClient({
   useEffect(() => { loadResetCooldown(); }, []);
 
   const handleDelete = async (id: string) => {
+    const target = invites.find((inv) => inv.id === id);
+    const key = target?.recipientEmail.trim().toLowerCase() ?? "";
+    const ids = target
+      ? invites
+          .filter((inv) => {
+            if (inv.recipientEmail.trim().toLowerCase() !== key) return false;
+            if (inv.status === "REGISTERED" || inv.hasRegisteredUser) return false;
+            if (inv.status === "ACCEPTED" && !inv.hasRegisteredUser) return false;
+            return true;
+          })
+          .map((inv) => inv.id)
+      : [id];
     setActioning(id);
     setConfirmDelete(null);
-    await fetch(`/api/invite/manage/${id}`, { method: "DELETE", credentials: "include" });
+    await Promise.all(
+      ids.map((inviteId) =>
+        fetch(`/api/invite/manage/${encodeURIComponent(inviteId)}`, {
+          method: "DELETE",
+          credentials: "include",
+        }),
+      ),
+    );
     await loadInvites();
     setActioning(null);
   };
@@ -1141,14 +1164,14 @@ export default function InviteClient({
             <div style={{ display:"flex", flexDirection:"column", gap:"8px" }}>
               {[1,2,3].map((i) => <div key={i} style={{ height:64, borderRadius:"14px", background:"#f5f4f0" }} />)}
             </div>
-          ) : invites.length === 0 ? (
+          ) : visibleInvites.length === 0 ? (
             <div style={{ textAlign:"center", padding:"48px 0", color:"#a8a29e" }}>
               <Mail style={{ width:36, height:36, margin:"0 auto 12px", color:"#d6d3d1" }} />
               <p style={{ fontSize:"15px", margin:0 }}>No invites sent yet</p>
             </div>
           ) : (
             <div style={{ display:"flex", flexDirection:"column", gap:"8px" }}>
-              {invites.map((invite) => {
+              {visibleInvites.map((invite) => {
                 const displayStatus = getInviteDisplayStatus(invite);
                 const cfg = STATUS_CONFIG[displayStatus] ?? STATUS_CONFIG.PENDING;
                 const Icon = cfg.icon;

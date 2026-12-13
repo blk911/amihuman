@@ -34,15 +34,15 @@ export async function createInvite(
       status: "PENDING",
     },
   });
-  // Resend to the same address: replace the open invite with a fresh token and
-  // a new 7-day window instead of failing or emailing the old link.
+  // Resend while still pending: keep the same link, refresh the window and
+  // the sent time, and clear failed name guesses.
   if (existing) {
     return prisma.invite.update({
       where: { id: existing.id },
       data: {
         recipientEmail: normalized,
-        token: uuidv4(),
         attempts: 0,
+        createdAt: new Date(),
         expiresAt: new Date(Date.now() + INVITE_EXPIRES_DAYS * 86_400_000),
         relationship: relationship ?? existing.relationship,
         ...(intentFields
