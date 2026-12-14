@@ -53,19 +53,7 @@
 
 @media (max-width: 767px) {
   .app-page-hero--invite {
-    min-height: 102px !important;
     margin-bottom: 8px !important;
-    border-radius: 18px;
-  }
-  .app-page-hero--invite .app-hero-inner {
-    padding: 14px 14px !important;
-    min-height: 102px !important;
-    gap: 14px !important;
-  }
-  .app-page-hero--invite .app-hero-title {
-    font-size: 22px !important;
-    line-height: 1.15;
-    max-width: 12em;
   }
 }
 
@@ -113,7 +101,7 @@
 }
 .invite-sent-toast {
   position: fixed;
-  top: 76px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10000;
@@ -201,26 +189,24 @@
 }
 .feed-tabs-bar::-webkit-scrollbar { display: none; }
 
-/* ── Hero banner: scale down on mobile ───────────────────────────────────── */
-@media (max-width: 767px) {
+/* ── Slim member header: hide the name on narrow screens, keep avatar and logout ─ */
+@media (max-width: 640px) {
   .app-hero-inner {
-    padding: 18px 16px !important;
-    min-height: 110px !important;
+    padding: 10px 12px !important;
+    min-height: 0 !important;
+    align-items: center !important;
   }
   .app-hero-title {
-    font-size: 22px !important;
-    letter-spacing: -0.4px !important;
+    font-size: 17px !important;
   }
   .app-hero-subtitle {
-    font-size: 12px !important;
-    margin-top: 4px !important;
-  }
-  .app-hero-avatar-wrap {
-    width: 52px !important;
-    height: 52px !important;
+    white-space: normal !important;
   }
   .app-hero-name {
-    font-size: 11px !important;
+    display: none !important;
+  }
+  .app-member-strip {
+    min-height: 0 !important;
   }
 }
 
