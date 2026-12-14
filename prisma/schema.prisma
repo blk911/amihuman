@@ -27,6 +27,8 @@ model User {
   relationship  String?   // relationship to founder, set at invite time: "parent"|"child"|"sibling"|"spouse"|"so"|"frnd"|"other"
   emailVerified Boolean   @default(false)
   lastLoginAt   DateTime?                  // set on each login; prev session = "last seen" baseline
+  /// Presence fallback when Redis is not configured. Null means never seen online.
+  lastSeenAt    DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

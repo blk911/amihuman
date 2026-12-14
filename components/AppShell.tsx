@@ -7,6 +7,8 @@ import Link from "next/link";
 import { Megaphone, X, Volume2 } from "lucide-react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { AppPageHero } from "@/components/AppPageHero";
+import { PresenceHeartbeat } from "@/components/presence/PresenceHeartbeat";
+import { isSiteAdmin } from "@/lib/user/display-name";
 import { SiteAnnouncementModal } from "@/components/SiteAnnouncementModal";
 import { IdleSessionGuard } from "@/components/IdleSessionGuard";
 import { FirstSignInReminderModal } from "@/components/FirstSignInReminderModal";
@@ -141,6 +143,7 @@ export function AppShell({ user, coverUrl, children, vaultNotificationCount = 0 
   return (
     <>
       <IdleSessionGuard idleTimeoutMinutes={user.idleTimeoutMinutes ?? 5} />
+      <PresenceHeartbeat disabled={isSiteAdmin(user.role)} />
 
       {/* First sign-in reminder modal — shows for first 3 logins, not for admins */}
       <FirstSignInReminderModal

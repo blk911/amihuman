@@ -51,6 +51,7 @@ export function ConversationListPanel({
   selectedConversationId,
   selectedNoticeId,
   loading,
+  onlineUserIds,
   onSelectConversation,
   onOpenContact,
   onSelectNotice,
@@ -66,6 +67,7 @@ export function ConversationListPanel({
   selectedConversationId: string | null;
   selectedNoticeId: string | null;
   loading?: boolean;
+  onlineUserIds?: ReadonlySet<string>;
   onSelectConversation: (id: string) => void;
   onOpenContact: (userId: string, existingConversationId: string | null) => void;
   onSelectNotice: (id: string) => void;
@@ -97,6 +99,7 @@ export function ConversationListPanel({
               archivedConversations={sortByActivity(archivedDirectConversations)}
               contacts={contacts}
               currentUserId={currentUserId}
+              onlineUserIds={onlineUserIds}
               selectedConversationId={selectedConversationId}
               onSelectConversation={onSelectConversation}
               onOpenContact={onOpenContact}
@@ -104,6 +107,7 @@ export function ConversationListPanel({
             <ArchivedChatsSection
               conversations={sortByActivity(archivedDirectConversations)}
               currentUserId={currentUserId}
+              onlineUserIds={onlineUserIds}
               selectedConversationId={selectedConversationId}
               onSelect={onSelectConversation}
             />
@@ -132,6 +136,7 @@ function ChatsList({
   archivedConversations = [],
   contacts,
   currentUserId,
+  onlineUserIds,
   selectedConversationId,
   onSelectConversation,
   onOpenContact,
@@ -140,6 +145,7 @@ function ChatsList({
   archivedConversations?: MsgConversationDTO[];
   contacts: AllowedChatContact[];
   currentUserId: string;
+  onlineUserIds?: ReadonlySet<string>;
   selectedConversationId: string | null;
   onSelectConversation: (id: string) => void;
   onOpenContact: (userId: string, existingConversationId: string | null) => void;
@@ -173,6 +179,7 @@ function ChatsList({
             firstName={firstName}
             lastName={lastName}
             photoUrl={user?.photoUrl ?? null}
+            online={Boolean(other?.userId && onlineUserIds?.has(other.userId))}
             active={conv.id === selectedConversationId}
             unread={conversationUnreadCount(conv, currentUserId)}
             onClick={() => onSelectConversation(conv.id)}
@@ -187,6 +194,7 @@ function ChatsList({
           firstName={c.firstName}
           lastName={c.lastName}
           photoUrl={c.photoUrl}
+          online={onlineUserIds?.has(c.userId) ?? false}
           active={false}
           unread={0}
           onClick={() => onOpenContact(c.userId, c.existingConversationId)}
@@ -205,11 +213,13 @@ function formatArchiveActivity(iso: string | null | undefined): string {
 function ArchivedChatsSection({
   conversations,
   currentUserId,
+  onlineUserIds,
   selectedConversationId,
   onSelect,
 }: {
   conversations: MsgConversationDTO[];
   currentUserId: string;
+  onlineUserIds?: ReadonlySet<string>;
   selectedConversationId: string | null;
   onSelect: (id: string) => void;
 }) {
@@ -243,6 +253,7 @@ function ArchivedChatsSection({
                 firstName={firstName}
                 lastName={lastName}
                 photoUrl={user?.photoUrl ?? null}
+                online={Boolean(other?.userId && onlineUserIds?.has(other.userId))}
                 active={conv.id === selectedConversationId}
                 unread={0}
                 onClick={() => onSelect(conv.id)}

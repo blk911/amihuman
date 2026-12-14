@@ -61,6 +61,7 @@ export function MsgVaultShell({
   const [loadingNotices, setLoadingNotices] = useState(true);
   const [error, setError] = useState("");
   const [startChatOpen, setStartChatOpen] = useState(false);
+  const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(() => new Set());
 
   const loadConversations = useCallback(async () => {
     setLoadingConvs(true);
@@ -111,6 +112,46 @@ export function MsgVaultShell({
       cancelled = true;
     };
   }, []);
+
+  const presenceKey = useMemo(() => {
+    const ids = new Set<string>([currentUserId]);
+    for (const conv of conversations) {
+      for (const participant of conv.participants ?? []) {
+        if (participant.userId) ids.add(participant.userId);
+      }
+    }
+    for (const contact of contacts) {
+      if (contact.userId) ids.add(contact.userId);
+    }
+    return Array.from(ids).sort().join(",");
+  }, [conversations, contacts, currentUserId]);
+
+  useEffect(() => {
+    if (!presenceKey) return;
+    let cancelled = false;
+    const load = () => {
+      if (document.visibilityState !== "visible") return;
+      void fetch(`/api/presence?ids=${encodeURIComponent(presenceKey)}`, { credentials: "include" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { online?: Record<string, boolean> } | null) => {
+          if (cancelled || !data?.online) return;
+          const next = new Set<string>();
+          for (const [id, on] of Object.entries(data.online)) {
+            if (on) next.add(id);
+          }
+          setOnlineUserIds(next);
+        })
+        .catch(() => null);
+    };
+    load();
+    const timer = window.setInterval(load, 45_000);
+    document.addEventListener("visibilitychange", load);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", load);
+    };
+  }, [presenceKey]);
 
   const visibleConversations = useMemo(
     () => filterVisibleConversations(conversations, currentUserId, trustUnits),
@@ -343,6 +384,7 @@ export function MsgVaultShell({
             selectedConversationId={selectedId}
             selectedNoticeId={selectedNoticeId}
             loading={listLoading}
+            onlineUserIds={onlineUserIds}
             onSelectConversation={(id) => void selectConversation(id)}
             onOpenContact={(userId, existingId) => void handleOpenContact(userId, existingId)}
             onSelectNotice={setSelectedNoticeId}
