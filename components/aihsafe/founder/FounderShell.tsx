@@ -229,7 +229,7 @@ export function FounderShell({
               variant="full"
               eyebrow="Family Safe"
               coverUrl={heroCoverUrl ?? null}
-              heroUser={heroUser}
+              heroUser={null}
               title="Trusted Private Spaces"
               description="Governed circles for family and trusted groups."
               spacesCount={mySpaces.length}
