@@ -62,6 +62,7 @@ export function MsgVaultShell({
   const [error, setError] = useState("");
   const [startChatOpen, setStartChatOpen] = useState(false);
   const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(() => new Set());
+  const [requestDot, setRequestDot] = useState(false);
 
   const loadConversations = useCallback(async () => {
     setLoadingConvs(true);
@@ -93,6 +94,12 @@ export function MsgVaultShell({
   useEffect(() => {
     loadConversations();
     loadNotices();
+    void fetch("/api/connect/requests", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { pending?: boolean } | null) => {
+        if (data) setRequestDot(Boolean(data.pending));
+      })
+      .catch(() => null);
   }, [loadConversations, loadNotices]);
 
   useEffect(() => {
@@ -352,7 +359,7 @@ export function MsgVaultShell({
   }
 
   const listLoading =
-    tab === "notices" ? loadingNotices : loadingConvs || (tab === "chats" && loadingContacts);
+    tab === "requests" ? false : tab === "notices" ? loadingNotices : loadingConvs || (tab === "chats" && loadingContacts);
 
   return (
     <div className="app-page-shell--msg-vault">
@@ -370,6 +377,7 @@ export function MsgVaultShell({
             chatCount={directConversations.length}
             threadCount={threadConversations.length}
             noticeCount={unreadNotices}
+            requestDot={requestDot}
           />
         }
         list={
@@ -389,6 +397,7 @@ export function MsgVaultShell({
             onOpenContact={(userId, existingId) => void handleOpenContact(userId, existingId)}
             onSelectNotice={setSelectedNoticeId}
             onStartChat={() => setStartChatOpen(true)}
+            onRequestCount={(count) => setRequestDot(count > 0)}
           />
         }
         main={

@@ -24,6 +24,7 @@ import {
 } from "@/lib/msg-vault/display";
 import { noticeRequiresAction } from "@/lib/msg-vault/context/rail";
 import type { AllowedChatContact, VaultNoticeItem } from "@/lib/msg-vault/api-client";
+import { RequestsInbox } from "@/components/msg-vault/RequestsInbox";
 import type { MsgConversationDTO } from "@/types/msg-vault";
 import { MSG_VAULT } from "@/lib/product/communication-copy";
 import { MsgNoticeStatus } from "@/types/msg-vault";
@@ -56,6 +57,7 @@ export function ConversationListPanel({
   onOpenContact,
   onSelectNotice,
   onStartChat,
+  onRequestCount,
 }: {
   filter: MsgVaultTabId;
   currentUserId: string;
@@ -72,9 +74,10 @@ export function ConversationListPanel({
   onOpenContact: (userId: string, existingConversationId: string | null) => void;
   onSelectNotice: (id: string) => void;
   onStartChat: () => void;
+  onRequestCount?: (count: number) => void;
 }) {
   const header =
-    filter === "chats" ? "Chats" : filter === "threads" ? "Threads" : "Notices";
+    filter === "chats" ? "Chats" : filter === "threads" ? "Threads" : filter === "requests" ? "Requests" : "Notices";
 
   return (
     <CommunicationListPane>
@@ -119,6 +122,8 @@ export function ConversationListPanel({
             selectedConversationId={selectedConversationId}
             onSelect={onSelectConversation}
           />
+        ) : filter === "requests" ? (
+          <RequestsInbox onCount={onRequestCount} />
         ) : (
           <NoticesList
             notices={notices}

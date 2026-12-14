@@ -57,6 +57,8 @@ model User {
   trustUnitRequestMembers  TrustUnitRequestMember[]
   trustUnitApprovals       TrustUnitApproval[]
   trustUnitMembers         TrustUnitMember[]
+  connectRequestsSent      ProfileConnectRequest[] @relation("ConnectRequester")
+  connectRequestsReceived  ProfileConnectRequest[] @relation("ConnectTarget")
   sentConnectionRequests   ConnectionRequest[]      @relation("ConnectionRequester")
   receivedConnectionRequests ConnectionRequest[]    @relation("ConnectionTarget")
 
@@ -535,6 +537,32 @@ enum InviteStatus {
   REGISTERED // account successfully created — terminal state
   EXPIRED    // time or attempts exhausted
   CANCELLED  // sender revoked
+}
+
+// Friend requests. Separate from trust units — accepting does not create a triad.
+enum ProfileConnectStatus {
+  PENDING
+  ACCEPTED
+  IGNORED
+  BLOCKED
+  REMOVED
+}
+
+model ProfileConnectRequest {
+  id          String               @id @default(uuid())
+  requesterId String
+  requester   User                 @relation("ConnectRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  targetId    String
+  target      User                 @relation("ConnectTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  note        String?
+  status      ProfileConnectStatus @default(PENDING)
+  createdAt   DateTime             @default(now())
+  decidedAt   DateTime?
+
+  @@index([requesterId, createdAt])
+  @@index([targetId, status])
+  @@index([requesterId, targetId])
+  @@map("profile_connect_requests")
 }
 
 // Per-viewer display only: how `viewerId` sees `targetId` on their tree.

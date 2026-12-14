@@ -9,6 +9,7 @@ import { TreeList, type FlatNode } from "@/components/TreeList";
 import { TreePageClient } from "@/components/network/TreePageClient";
 import { TrustCirclesPageSection } from "@/components/trust/TrustCirclesPageSection";
 import { listSentInvitesForSender } from "@/lib/invite/sentForSender";
+import { accessMap, acceptedFriendIds } from "@/lib/profile/connect";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -92,24 +93,32 @@ function buildTree(
 // The tree is viewer-relative: current user is founder, their invitees are level
 // 1, and each invitee's direct children are inserted immediately below them.
 
+function countBelow(nodes: TreeNode[]): number {
+  let total = 0;
+  for (const node of nodes) total += 1 + countBelow(node.children);
+  return total;
+}
+
 function flattenTreeByParentThread(roots: TreeNode[]): FlatNode[] {
   const result: FlatNode[] = [];
 
   function visit(node: TreeNode, depth: number, isLast: boolean) {
+    if (depth > 4) return;
+    const deeperCount = depth === 4 ? countBelow(node.children) : 0;
     result.push({
       member: { ...node.member, createdAt: node.member.createdAt.toISOString() },
       depth,
       isLast,
       prefixContinues: [],
+      deeperCount: deeperCount > 0 ? deeperCount : undefined,
     });
-
+    if (depth >= 4) return;
     node.children.forEach((child, i) => {
       visit(child, depth + 1, i === node.children.length - 1);
     });
   }
 
   roots.forEach((root, i) => visit(root, 0, i === roots.length - 1));
-
   return result;
 }
 
@@ -150,6 +159,34 @@ export default async function TreePage() {
 
   const roots = buildTree(members, invites, currentUser.id);
   const flat = flattenTreeByParentThread(roots);
+  const friendIds = await acceptedFriendIds(currentUser.id);
+  const shown = new Set(flat.map((node) => node.member.id));
+  const friendOnly = members.filter((member) => friendIds.includes(member.id) && !shown.has(member.id));
+  for (const member of friendOnly) {
+    flat.push({
+      member: { ...member, createdAt: member.createdAt.toISOString() },
+      depth: 1,
+      isLast: true,
+      prefixContinues: [],
+      friendLink: true,
+    });
+  }
+  const gate = await accessMap(currentUser.id, flat.map((node) => node.member.id));
+  for (const node of flat) {
+    const access = gate.get(node.member.id);
+    if (friendIds.includes(node.member.id)) node.friendLink = true;
+    if (!access || node.member.id === currentUser.id) continue;
+    node.locked = !access.full;
+    node.pathLabel = access.pathLabel;
+    node.requestState = access.requestState;
+    node.canRequest = access.canRequest;
+    if (node.locked) {
+      node.member = {
+        ...node.member,
+        profile: node.member.profile ? { ...node.member.profile, bio: null, location: null, familyRole: null } : null,
+      };
+    }
+  }
   const treePrefsInitial = Object.fromEntries(
     treeViewPrefs.map((p) => [p.targetId, { muted: p.muted, hidden: p.hidden }]),
   );

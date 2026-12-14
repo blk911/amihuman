@@ -92,13 +92,19 @@ export async function createDirectConversation(
 
   await assertTargetUserActive(targetUserId);
 
+  const { areAcceptedFriends, isBlockedPair } = await import("@/lib/profile/connect");
+  if (await isBlockedPair(actorUserId, targetUserId)) {
+    throw accessDenied("You can't message this person.");
+  }
+  const friends = await areAcceptedFriends(actorUserId, targetUserId);
+
   const actor = await buildActorContext(asAIHUserId(actorUserId));
   const shared = await sharedTrustUnitIdsBetween(actor, targetUserId);
   const decision = canMessage(actor, {
     targetUserId: asAIHUserId(targetUserId),
     sharedTrustUnitIds: shared,
   });
-  if (!decision.allowed) {
+  if (!decision.allowed && !friends) {
     throw accessDenied(
       decision.reason ||
         "You may only message people you share a trust relationship with.",
