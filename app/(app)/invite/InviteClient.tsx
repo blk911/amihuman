@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Mail, Send, Clock, CheckCircle, XCircle, AlertCircle, RefreshCw, X, Ban, Trash2 } from "lucide-react";
+import { Mail, Send, Clock, CheckCircle, XCircle, AlertCircle, RefreshCw, X, Ban, Trash2, ChevronRight } from "lucide-react";
 import TrustUnitModal from "@/components/invite/TrustUnitModal";
 import type { InviteEmailPreview } from "@/lib/email/invite-message";
 import { dedupeSentInvites } from "@/lib/invite/dedupe-sent";
@@ -357,6 +357,8 @@ export default function InviteClient({
   const composeCardRef = useRef<HTMLDivElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   // ── state ──
+  const [howItWorksOpen, setHowItWorksOpen] = useState(false);
+  const [inviteFormOpen, setInviteFormOpen] = useState(false);
   const [recipientName,    setRecipientName]    = useState("");
   const [recipientEmail,   setRecipientEmail]   = useState("");
   const [relationship,     setRelationship]     = useState("");
@@ -465,10 +467,11 @@ export default function InviteClient({
     setEmailError("");
     setSendResult(null);
     setResendNote("Loaded from this invite. Change the email if it moved, then review and send.");
+    setInviteFormOpen(true);
     window.setTimeout(() => {
       composeCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       emailInputRef.current?.focus();
-    }, 40);
+    }, 80);
   };
 
   const handleRequestReset = async (inviteId: string) => {
@@ -871,29 +874,79 @@ export default function InviteClient({
             background: "#fffbeb",
           }}
         >
-          <p
-            style={{
-              fontSize: 13,
-              fontWeight: 800,
-              color: "#c2410c",
-              margin: "0 0 8px",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            🔒 Privacy By Design
-          </p>
-          <p style={{ fontSize: 13, color: "#57534e", margin: 0, lineHeight: 1.6 }}>
-            Your invite works through recognition and trust. Your name is never revealed in the invite email — only
-            your photo is shared — so the recipient must identify you before joining your network, making identity the key
-            to accepting your invitation.
-          </p>
+          <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
+            <div style={{ flex:1, minWidth:0 }}>
+              <p
+                style={{
+                  fontSize: 13,
+                  fontWeight: 800,
+                  color: "#c2410c",
+                  margin: "0 0 8px",
+                  letterSpacing: "-0.02em",
+                }}
+              >
+                🔒 Privacy By Design
+              </p>
+              <p style={{ fontSize: 13, color: "#57534e", margin: 0, lineHeight: 1.6 }}>
+                Your invite works through recognition and trust. Your name is never revealed in the invite email — only
+                your photo is shared — so the recipient must identify you before joining your network, making identity the key
+                to accepting your invitation.
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-expanded={howItWorksOpen}
+              aria-controls="invite-how-it-works"
+              onClick={() => setHowItWorksOpen((open) => !open)}
+              style={{
+                flexShrink: 0,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                marginTop: 1,
+                padding: "4px 2px",
+                border: "none",
+                background: "transparent",
+                color: "#c2410c",
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+              }}
+            >
+              How it works
+              <ChevronRight
+                aria-hidden
+                style={{
+                  width: 14,
+                  height: 14,
+                  transition: "transform 0.15s ease",
+                  transform: howItWorksOpen ? "rotate(90deg)" : "none",
+                }}
+              />
+            </button>
+          </div>
+          {howItWorksOpen ? (
+            <div id="invite-how-it-works" style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #fde68a" }}>
+              {[
+                { title:"Choose Who You're Inviting", desc:"Friend, family member, child/teen/adult child, trusted adult, or work colleague — each path works differently." },
+                { title:"They Receive Your Photo Only", desc:"Your photo is sent but NOT your name — they must identify you." },
+                { title:"They Type Your Name to Unlock", desc:"3 wrong guesses and the invite expires automatically." },
+                { title:"They Create Their Account", desc:"They join with the right connection for the invite type you chose." },
+              ].map((step, i) => (
+                <div key={step.title} style={{ display:"flex", alignItems:"flex-start", gap:12, marginBottom: i < 3 ? 12 : 0 }}>
+                  <span style={{ width:24, height:24, borderRadius:"50%", flexShrink:0, background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:12, fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center" }}>{i + 1}</span>
+                  <div style={{ minWidth:0, paddingTop: 1 }}>
+                    <p style={{ fontSize:13, fontWeight:700, color:"#1c1917", margin:"0 0 2px" }}>{step.title}</p>
+                    <p style={{ fontSize:13, color:"#57534e", margin:0, lineHeight:1.5 }}>{step.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
 
-        {/* Two-column grid — stacks to 1-col on mobile */}
-        <div className="invite-two-col invite-two-col--main">
-
-          {/* LEFT: compose-as-preview */}
-          <div>
+        <div>
             {sendResult?.type === "error" && (
               <div style={{ padding:"12px 14px", borderRadius:"10px", fontSize:"14px", marginBottom:"14px", background:"#fef2f2", borderLeft:"4px solid #dc2626", color:"#dc2626" }}>
                 <div>{sendResult.msg}</div>
@@ -920,7 +973,43 @@ export default function InviteClient({
               </div>
             )}
 
-            <div ref={composeCardRef} style={{ borderRadius:"20px", border:"1px solid #e5e7eb", overflow:"hidden", boxShadow:"0 4px 28px rgba(0,0,0,0.09)" }}>
+            <div ref={composeCardRef} style={{ borderRadius:"20px", border:"1px solid #e5e7eb", overflow:"hidden", boxShadow:"0 4px 28px rgba(0,0,0,0.09)", width:"100%" }}>
+              <button
+                type="button"
+                aria-expanded={inviteFormOpen}
+                aria-controls="invite-compose-form"
+                onClick={() => setInviteFormOpen((open) => !open)}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "14px 18px",
+                  border: "none",
+                  borderBottom: inviteFormOpen ? "1px solid #ede9fe" : "none",
+                  background: "#f8f7ff",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <span style={{ width:26, height:26, borderRadius:"7px", background:"linear-gradient(135deg,#7c3aed,#c026d3)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  <span style={{ fontSize:"12px" }}>🌳</span>
+                </span>
+                <span style={{ flex:1, minWidth:0, fontSize:"14px", fontWeight:700, color:"#1e1b4b" }}>The Trust Project · Invite someone</span>
+                <ChevronRight
+                  aria-hidden
+                  style={{
+                    width: 16,
+                    height: 16,
+                    color: "#7c3aed",
+                    flexShrink: 0,
+                    transition: "transform 0.15s ease",
+                    transform: inviteFormOpen ? "rotate(90deg)" : "none",
+                  }}
+                />
+              </button>
+              {inviteFormOpen ? (
+              <div id="invite-compose-form">
 
               {/* Email chrome header */}
               <div style={{ background:"#f8f7ff", borderBottom:"1px solid #ede9fe" }}>
@@ -1132,34 +1221,9 @@ export default function InviteClient({
               </div>
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* RIGHT: How it works */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-            <div style={{ background: "#faf5ff", borderRadius: "16px", padding: "24px 22px", border: "1px solid #ede9fe" }}>
-              <p style={{ fontSize:"13px", fontWeight:800, color:"#7c3aed", letterSpacing:"0.04em", margin:"0 0 14px" }}>How It Works</p>
-              {[
-                { title:"Choose Who You're Inviting",     desc:"Friend, family member, child/teen/adult child, trusted adult, or work colleague — each path works differently." },
-                { title:"They Receive Your Photo Only",  desc:"Your photo is sent but NOT your name — they must identify you." },
-                { title:"They Type Your Name to Unlock", desc:"3 wrong guesses and the invite expires automatically." },
-                { title:"They Create Their Account",     desc:"They join with the right connection for the invite type you chose." },
-              ].map((step, i) => (
-                <div key={i} style={{ display:"flex", alignItems:"flex-start", gap:"14px", marginBottom: i < 3 ? "14px" : 0 }}>
-                  <span style={{ width:28, height:28, borderRadius:"50%", flexShrink:0, background:"linear-gradient(135deg,#7c3aed,#c026d3)", color:"white", fontSize:"13px", fontWeight:800, display:"flex", alignItems:"center", justifyContent:"center" }}>{i + 1}</span>
-                  <div style={{ paddingTop:"2px" }}>
-                    <p style={{ fontSize:"14px", fontWeight:700, color:"#1c1917", margin:"0 0 3px" }}>{step.title}</p>
-                    <p style={{ fontSize:"13px", color:"#78716c", margin:0, lineHeight:1.55 }}>{step.desc}</p>
-                  </div>
-                </div>
-              ))}
-              <div style={{ marginTop: "14px", paddingTop: "14px", borderTop: "1px solid #ede9fe" }}>
-                <p style={{ fontSize: "12px", color: "#78716c", margin: 0, lineHeight: 1.55 }}>
-                  Same flow as <strong style={{ color: "#c2410c" }}>Privacy by design</strong> above — invitation-only, photo-first recognition, then they confirm who you are before joining.
-                </p>
               </div>
+              ) : null}
             </div>
-          </div>
         </div>
 
         {/* Sent invites */}
