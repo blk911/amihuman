@@ -6,6 +6,7 @@ import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 import { PROFILE_SCALAR_SELECT } from "@/lib/profile/prisma-select";
 import { getProfilePostsForViewer } from "@/lib/posts/queries";
+import { profileAccess } from "@/lib/profile/connect";
 
 type Context = { params: { userId: string } };
 
@@ -41,7 +42,26 @@ const { params } = routeCtx;
       return NextResponse.json({ error: "Member not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ user: { ...user, profile: { ...user.profile, posts } } });
+    const access = await profileAccess(viewer.id, user.id);
+    if (!access.full) {
+      return NextResponse.json({
+        access,
+        user: {
+          id: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          photoUrl: user.photoUrl,
+          role: user.role,
+          createdAt: user.createdAt,
+          profile: { id: user.profile.id, coverUrl: user.profile.coverUrl, photos: [], posts: [] },
+        },
+      });
+    }
+
+    return NextResponse.json({
+      access,
+      user: { ...user, profile: { ...user.profile, posts } },
+    });
   } catch (err: any) {
     if (err.message === "UNAUTHORIZED") {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });

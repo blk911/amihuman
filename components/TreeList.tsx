@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Eye, EyeOff, MapPin, Volume2, VolumeX } from "lucide-react";
 import { FAMILY_ROLE_LABELS, type FamilyRole } from "@/types";
+import { ConnectRequestControl } from "@/components/profile/ConnectRequestControl";
+import type { ConnectRequestState } from "@/lib/profile/connect";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -23,6 +25,12 @@ export type FlatNode = {
   depth: number;
   isLast: boolean;
   prefixContinues: boolean[];
+  deeperCount?: number;
+  friendLink?: boolean;
+  locked?: boolean;
+  pathLabel?: string;
+  requestState?: ConnectRequestState;
+  canRequest?: boolean;
 };
 
 export type TreePrefsMap = Record<string, { muted: boolean; hidden: boolean }>;
@@ -57,6 +65,7 @@ function MemberCard({
   const joined = new Date(member.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" });
   const acct = ACCOUNT_STATUS_STYLE[member.status] ?? ACCOUNT_STATUS_STYLE.active;
   const dimmed = pref.hidden || pref.muted;
+  const locked = Boolean(node.locked) && !isYou;
 
   return (
     <div style={{ marginLeft: depth * 20, marginBottom: "8px" }}>
@@ -80,6 +89,7 @@ function MemberCard({
             borderRadius: "14px",
             padding: "12px 18px",
             textDecoration: "none",
+            borderLeft: node.friendLink ? "3px dotted #7c3aed" : depth > 0 ? "3px solid #e7e5e4" : undefined,
             boxShadow: isYou
               ? "0 0 0 3px rgba(245,158,11,0.08), 0 1px 4px rgba(0,0,0,0.05)"
               : "0 1px 4px rgba(0,0,0,0.05)",
@@ -162,6 +172,7 @@ function MemberCard({
                   Founder
                 </span>
               )}
+              {!locked ? (
               <span
                 style={{
                   fontSize: "10px",
@@ -177,7 +188,8 @@ function MemberCard({
               >
                 {acct.label}
               </span>
-              {fRole && (
+              ) : null}
+              {!locked && fRole && (
                 <span style={{ fontSize: "11px", color: "#78716c", whiteSpace: "nowrap" }}>
                   {FAMILY_ROLE_LABELS[fRole as FamilyRole] ?? fRole}
                 </span>
@@ -194,14 +206,14 @@ function MemberCard({
               )}
             </div>
 
-            {member.profile?.location && (
+            {!locked && member.profile?.location && (
               <span style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "#a8a29e", whiteSpace: "nowrap" }}>
                 <MapPin style={{ width: 11, height: 11 }} />
                 {member.profile.location}
               </span>
             )}
 
-            {member.profile?.bio && (
+            {!locked && member.profile?.bio && (
               <span
                 style={{
                   fontSize: "12px",
@@ -218,8 +230,26 @@ function MemberCard({
             )}
           </div>
 
-          <span style={{ fontSize: "11px", color: "#d6d3d1", whiteSpace: "nowrap", flexShrink: 0 }}>Joined {joined}</span>
+          {!locked ? (
+            <span style={{ fontSize: "11px", color: "#d6d3d1", whiteSpace: "nowrap", flexShrink: 0 }}>Joined {joined}</span>
+          ) : null}
         </Link>
+
+        {locked && currentUserId ? (
+          <div style={{ minWidth: 180, maxWidth: 240 }}>
+            <ConnectRequestControl
+              targetId={member.id}
+              requestState={node.requestState ?? "none"}
+              canRequest={Boolean(node.canRequest)}
+              pathLabel={node.pathLabel ?? ""}
+            />
+          </div>
+        ) : null}
+        {node.deeperCount ? (
+          <p style={{ margin: "4px 0 0", marginLeft: depth * 20 + 18, fontSize: 12, fontWeight: 700, color: "#78716c" }}>
+            +{node.deeperCount} deeper
+          </p>
+        ) : null}
 
         {!isYou && currentUserId && (
           <div

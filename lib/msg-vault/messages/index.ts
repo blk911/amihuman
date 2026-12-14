@@ -82,6 +82,17 @@ export async function sendMessage(
     throw accessDenied("Resume this chat before sending new messages.");
   }
 
+  const peers = await prisma.aihMsgParticipant.findMany({
+    where: { conversationId, status: "ACTIVE", userId: { not: actorUserId } },
+    select: { userId: true },
+  });
+  if (peers.length === 1) {
+    const { isBlockedPair } = await import("@/lib/profile/connect");
+    if (await isBlockedPair(actorUserId, peers[0].userId)) {
+      throw accessDenied("You can't message this person.");
+    }
+  }
+
   const bodyText = (input.bodyText ?? "").trim();
   const attachments = input.attachments ?? [];
   if (!bodyText && attachments.length === 0) {

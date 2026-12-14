@@ -7,17 +7,26 @@ import { Image as ImageIcon, MapPin } from "lucide-react";
 import { FAMILY_ROLE_LABELS, type FamilyRole } from "@/types";
 import { PostCard } from "@/components/PostCard";
 import { displayRecipientsFromVisibility } from "@/lib/posts/displayRecipients";
+import { ConnectRequestControl } from "@/components/profile/ConnectRequestControl";
+import type { ConnectRequestState } from "@/lib/profile/connect";
 
 type CurrentUser = {
   id: string;
   role: string;
 };
 
+type ProfileAccess = {
+  full: boolean;
+  pathLabel: string;
+  requestState: ConnectRequestState;
+  canRequest: boolean;
+};
+
 type MemberProfile = {
   id: string;
   firstName: string;
   lastName: string;
-  email: string;
+  email?: string;
   photoUrl: string | null;
   role: string;
   createdAt: string;
@@ -51,6 +60,7 @@ export default function MemberProfilePage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [profileUser, setProfileUser] = useState<MemberProfile | null>(null);
+  const [access, setAccess] = useState<ProfileAccess | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"timeline" | "photos">("timeline");
   const [familyMembers, setFamilyMembers] = useState<
@@ -104,6 +114,7 @@ export default function MemberProfilePage() {
       if (!cancelled) {
         setCurrentUser(me);
         setProfileUser(data.user);
+        setAccess(data.access ?? { full: true, pathLabel: "", requestState: "none", canRequest: false });
         document.title = `${data.user.firstName} ${data.user.lastName} · AMIHUMAN.NET`;
         setLoading(false);
       }
@@ -152,44 +163,69 @@ export default function MemberProfilePage() {
               )}
             </div>
 
-            {canSendInvite && (
-              <button
-                onClick={() => { window.location.href = `/invite?prefill=${encodeURIComponent(profileUser.email)}`; }}
-                className="btn-primary text-xs px-3 py-1.5"
-              >
-                👋 Send Invite
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-16" aria-hidden />
+              {access?.full && access.requestState === "friends" ? (
+                <ConnectRequestControl
+                  targetId={profileUser.id}
+                  requestState="friends"
+                  canRequest={false}
+                  pathLabel=""
+                  friends
+                />
+              ) : null}
+              {canSendInvite && profileUser.email ? (
+                <button
+                  onClick={() => { window.location.href = `/invite?prefill=${encodeURIComponent(profileUser.email ?? "")}`; }}
+                  className="btn-primary text-xs px-3 py-1.5"
+                >
+                  👋 Send Invite
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="space-y-1">
             <h1 className="text-xl font-bold text-stone-900 tracking-tight">
               {profileUser.firstName} {profileUser.lastName}
             </h1>
-            {isSiteAdmin ? (
+            {access && !access.full ? (
+              <div className="mt-3 min-h-[120px] rounded-xl border border-dashed border-stone-200 bg-stone-50 px-4 py-4">
+                <ConnectRequestControl
+                  targetId={profileUser.id}
+                  requestState={access.requestState}
+                  canRequest={access.canRequest}
+                  pathLabel={access.pathLabel}
+                />
+              </div>
+            ) : null}
+            {access?.full && isSiteAdmin ? (
               <p className="text-sm text-amber-700 font-bold">
                 SITE ADMIN
               </p>
-            ) : profile.familyRole && (
+            ) : null}
+            {access?.full && profile.familyRole ? (
               <p className="text-sm text-stone-500 font-medium">
                 {FAMILY_ROLE_LABELS[profile.familyRole as FamilyRole] ?? profile.familyRole}
               </p>
-            )}
-            {profile.location && (
+            ) : null}
+            {access?.full && profile.location ? (
               <p className="flex items-center gap-1.5 text-sm text-stone-400">
                 <MapPin className="w-3.5 h-3.5" /> {profile.location}
               </p>
-            )}
-            {profile.bio && (
+            ) : null}
+            {access?.full && profile.bio ? (
               <p className="text-sm text-stone-600 leading-relaxed mt-2 pt-2 border-t border-stone-100">
                 {profile.bio}
               </p>
-            )}
-            <p className="text-xs text-stone-400 pt-1">Member since {memberSince}</p>
+            ) : null}
+            {access?.full ? <p className="text-xs text-stone-400 pt-1">Member since {memberSince}</p> : null}
           </div>
         </div>
       </div>
 
+      {access?.full ? (
+      <>
       <div className="flex border-b border-stone-200">
         {(["timeline", "photos"] as const).map((tab) => (
           <button
@@ -248,6 +284,8 @@ export default function MemberProfilePage() {
           )}
         </div>
       )}
+      </>
+      ) : null}
     </div>
   );
 }

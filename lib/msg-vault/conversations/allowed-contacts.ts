@@ -7,6 +7,7 @@ import { listMembersForTrustUnit } from "@/lib/aihsafe/graph";
 import { asAIHUserId } from "@/types/aihsafe/ids";
 import { makeDirectConversationKey } from "@/lib/msg-vault/directKey";
 import { sharedTrustUnitIdsBetween } from "@/lib/msg-vault/graph";
+import { acceptedFriendIds, isBlockedPair } from "@/lib/profile/connect";
 
 export interface AllowedChatContactDTO {
   userId: string;
@@ -104,6 +105,11 @@ export async function listAllowedChatContacts(
     }
   }
 
+  const friendIds = new Set(await acceptedFriendIds(actorUserId));
+  for (const friendId of Array.from(friendIds)) {
+    addCandidate(friendId, "Friend");
+  }
+
   const candidateIds = Array.from(reasonsByUser.keys());
   if (candidateIds.length === 0) return [];
 
@@ -124,11 +130,12 @@ export async function listAllowedChatContacts(
 
   for (const user of users) {
     const shared = await sharedTrustUnitIdsBetween(actor, user.id);
+    if (await isBlockedPair(actorUserId, user.id)) continue;
     const decision = canMessage(actor, {
       targetUserId:        asAIHUserId(user.id),
       sharedTrustUnitIds:  shared,
     });
-    if (!decision.allowed) continue;
+    if (!decision.allowed && !friendIds.has(user.id)) continue;
 
     const directKey = makeDirectConversationKey(actorUserId, user.id);
     const existing = await prisma.aihMsgConversation.findUnique({
