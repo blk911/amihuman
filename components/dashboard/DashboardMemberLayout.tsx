@@ -96,11 +96,16 @@ export function DashboardMemberLayout({
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
-      <div className="flex justify-end">
-        <Link href="/tree" className="rounded-full bg-stone-900 px-3 py-1.5 text-xs font-bold text-white no-underline">
-          Connect
-        </Link>
-      </div>
+      <Link
+        href="/tree"
+        className="flex items-center justify-between rounded-2xl border border-[#f5d78e]/80 bg-[#070b14] px-4 py-3.5 text-white no-underline shadow-[0_0_28px_rgba(245,215,142,0.22)]"
+      >
+        <span>
+          <span className="block text-[15px] font-bold tracking-tight text-[#f5d78e]">Connect</span>
+          <span className="mt-0.5 block text-xs text-cyan-100/75">Open your universe</span>
+        </span>
+        <span aria-hidden className="text-lg text-[#f5d78e]">→</span>
+      </Link>
       <DashboardActivityCtaStrip
         activeTab={tab}
         onSelectTab={handleTabChange}
