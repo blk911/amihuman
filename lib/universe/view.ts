@@ -14,6 +14,8 @@ export type UniverseSeat = {
   unnamed: boolean;
   dotted: boolean;
   verified: boolean;
+  /** Set when the viewer already has an invite, trust unit, or Connection with this person. */
+  tieLabel: string | null;
 };
 
 type Person = {
@@ -67,7 +69,30 @@ export async function verifiedIds(ids: string[]): Promise<Set<string>> {
   return verified;
 }
 
-export async function loadUniverse(viewerId: string, hubId: string) {
+function tieLabelFor(
+  viewer: Person,
+  person: Person,
+  invites: { senderId: string; recipientEmail: string; relationship: string | null; inviteIntent: string | null }[],
+  shareUnit: boolean,
+  connected: boolean,
+): string | null {
+  const mail = (value: string) => value.trim().toLowerCase();
+  const invite = invites.find(
+    (row) =>
+      (row.senderId === viewer.id && mail(row.recipientEmail) === mail(person.email)) ||
+      (row.senderId === person.id && mail(row.recipientEmail) === mail(viewer.email)),
+  );
+  const direct = person.invitedById === viewer.id || viewer.invitedById === person.id || Boolean(invite);
+  if (direct) {
+    const stored = person.invitedById === viewer.id ? person.relationship : viewer.relationship;
+    return `You · ${inviteLabelFrom(invite?.relationship || stored, invite?.inviteIntent)}`;
+  }
+  if (connected) return "Connection";
+  if (shareUnit) return "Connected · Trusted Friend";
+  return null;
+}
+
+export async function loadUniverse(viewerId: string, hubId: string, fromId?: string | null) {
   const people = await prisma.user.findMany({
     where: { status: "active" },
     select: {
@@ -119,17 +144,19 @@ export async function loadUniverse(viewerId: string, hubId: string) {
     connections.map((row) => (row.requesterId === hubId ? row.targetId : row.requesterId)),
   );
 
-  const viewerTies = new Set<string>([
-    ...(inviteAdj.get(viewerId) ?? []),
-    ...Array.from(trustAdj.get(viewerId) ?? []),
-  ]);
   const viewerConnections = await prisma.profileConnectRequest.findMany({
     where: { status: "ACCEPTED", OR: [{ requesterId: viewerId }, { targetId: viewerId }] },
     select: { requesterId: true, targetId: true },
   });
+  const viewerConnectionIds = new Set<string>();
   for (const row of viewerConnections) {
-    viewerTies.add(row.requesterId === viewerId ? row.targetId : row.requesterId);
+    const other = row.requesterId === viewerId ? row.targetId : row.requesterId;
+    viewerConnectionIds.add(other);
   }
+  const inviteRows = await prisma.invite.findMany({
+    where: { status: { not: "CANCELLED" } },
+    select: { senderId: true, recipientEmail: true, relationship: true, inviteIntent: true },
+  });
 
   const level1 = new Set<string>([
     ...(inviteAdj.get(hubId) ?? []),
@@ -146,25 +173,25 @@ export async function loadUniverse(viewerId: string, hubId: string) {
 
   const ids = [hubId, ...Array.from(level1)];
   const verified = await verifiedIds(ids.filter((id) => byId.has(id)));
+  const viewer = byId.get(viewerId)!;
 
   function present(person: Person): UniverseSeat {
     const fromViewer = inviteDistance(viewerId, person.id, reachAdj) ?? 99;
     const label: InviteLabel = inviteLabelFrom(person.relationship);
     const letter = inviteLetter(label);
     const mode = person.universeVisibility || "standard";
+    // Only "level 1–2" hides the face. Standard still names this hub's level-1.
     const masked = mode === "level_1_2" && fromViewer > 2;
-    const noTie = fromViewer > 1 && !viewerTies.has(person.id);
-    const openNetwork = mode === "network" && fromViewer <= REACH_MAX_DEPTH;
-    const unnamed = !masked && !openNetwork && noTie;
     return {
       id: person.id,
-      name: masked || unnamed ? null : `${person.firstName} ${person.lastName}`.trim(),
-      photoUrl: masked || unnamed ? null : person.photoUrl,
+      name: masked ? null : `${person.firstName} ${person.lastName}`.trim(),
+      photoUrl: masked ? null : person.photoUrl,
       letter,
       masked,
-      unnamed,
+      unnamed: false,
       dotted: dotted.has(person.id),
       verified: verified.has(person.id),
+      tieLabel: tieLabelFor(viewer, person, inviteRows, trustAdj.get(viewerId)?.has(person.id) ?? false, viewerConnectionIds.has(person.id)),
     };
   }
 
@@ -191,5 +218,22 @@ export async function loadUniverse(viewerId: string, hubId: string) {
     seats,
     guarantee: { filled: guarantee, verified: isVerifiedHuman(guarantee) },
     viewerId,
+    strand: strandBetween(viewer, hub, fromId ? byId.get(fromId) ?? null : null, inviteRows, trustAdj),
   };
+}
+
+function strandBetween(
+  viewer: Person,
+  hub: Person,
+  from: Person | null,
+  invites: { senderId: string; recipientEmail: string; relationship: string | null; inviteIntent: string | null }[],
+  trustAdj: Map<string, Set<string>>,
+): { label: string } | null {
+  if (hub.id === viewer.id) return null;
+  const other = from && from.id !== hub.id ? from : viewer;
+  const share = trustAdj.get(other.id)?.has(hub.id) ?? false;
+  const raw = tieLabelFor(other, hub, invites, share, false);
+  if (!raw) return { label: other.id === viewer.id ? "You" : other.firstName };
+  if (other.id === viewer.id) return { label: raw };
+  return { label: raw.replace(/^You · /, `${other.firstName} · `) };
 }

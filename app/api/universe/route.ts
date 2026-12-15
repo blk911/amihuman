@@ -6,7 +6,8 @@ export async function GET(req: NextRequest) {
   try {
     const user = await requireAuth();
     const hub = req.nextUrl.searchParams.get("hub") || user.id;
-    const view = await loadUniverse(user.id, hub);
+    const from = req.nextUrl.searchParams.get("from");
+    const view = await loadUniverse(user.id, hub, from);
     if (!view) return NextResponse.json({ error: "Not found" }, { status: 404 });
     if (view.tooFar) return NextResponse.json({ error: "That universe is out of reach." }, { status: 403 });
     return NextResponse.json(view);

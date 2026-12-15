@@ -122,6 +122,25 @@ export function AppPageHero({
             <p className="app-hero-subtitle" style={{ fontSize: 12, color: "rgba(255,255,255,0.82)", margin: "2px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {copy.subtitle}
             </p>
+            {pathname === "/dashboard" ? (
+              <Link
+                href="/tree"
+                style={{
+                  display: "inline-flex",
+                  marginTop: 8,
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  background: "#f5d78e",
+                  color: "#1c1917",
+                  fontSize: 13,
+                  fontWeight: 800,
+                  textDecoration: "none",
+                  boxShadow: "0 0 16px rgba(245,215,142,0.35)",
+                }}
+              >
+                Connect
+              </Link>
+            ) : null}
           </div>
         </div>
 
