@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db/prisma";
 import { PROFILE_SCALAR_SELECT } from "@/lib/profile/prisma-select";
 import { getProfilePostsForViewer } from "@/lib/posts/queries";
 import { profileAccess } from "@/lib/profile/connect";
+import { verifiedIds } from "@/lib/universe/view";
 
 type Context = { params: { userId: string } };
 
@@ -43,6 +44,7 @@ const { params } = routeCtx;
     }
 
     const access = await profileAccess(viewer.id, user.id);
+    const verified = (await verifiedIds([user.id])).has(user.id);
     if (!access.full) {
       return NextResponse.json({
         access,
@@ -52,6 +54,7 @@ const { params } = routeCtx;
           lastName: user.lastName,
           photoUrl: user.photoUrl,
           role: user.role,
+          verified,
           createdAt: user.createdAt,
           profile: { id: user.profile.id, coverUrl: user.profile.coverUrl, photos: [], posts: [] },
         },
@@ -60,7 +63,7 @@ const { params } = routeCtx;
 
     return NextResponse.json({
       access,
-      user: { ...user, profile: { ...user.profile, posts } },
+      user: { ...user, verified, profile: { ...user.profile, posts } },
     });
   } catch (err: any) {
     if (err.message === "UNAUTHORIZED") {

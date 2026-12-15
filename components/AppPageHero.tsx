@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Pencil } from "lucide-react";
 import { formatAdminTopBarLabel, formatDisplayInitials, formatDisplayName } from "@/lib/user/display-name";
+import { VerifiedHumanBadge } from "@/components/universe/VerifiedHumanBadge";
 
 type HeroUser = {
   firstName: string;
@@ -56,10 +57,12 @@ export function AppPageHero({
   user,
   coverUrl,
   onOpenMenu,
+  verified = false,
 }: {
   user: HeroUser;
   coverUrl: string | null;
   onOpenMenu?: () => void;
+  verified?: boolean;
 }) {
   const pathname = usePathname();
   const copy = titleFromPath(pathname);
@@ -119,6 +122,25 @@ export function AppPageHero({
             <p className="app-hero-subtitle" style={{ fontSize: 12, color: "rgba(255,255,255,0.82)", margin: "2px 0 0", lineHeight: 1.35, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {copy.subtitle}
             </p>
+            {pathname === "/dashboard" ? (
+              <Link
+                href="/tree"
+                style={{
+                  display: "inline-flex",
+                  marginTop: 8,
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  background: "#f5d78e",
+                  color: "#1c1917",
+                  fontSize: 13,
+                  fontWeight: 800,
+                  textDecoration: "none",
+                  boxShadow: "0 0 16px rgba(245,215,142,0.35)",
+                }}
+              >
+                Connect
+              </Link>
+            ) : null}
           </div>
         </div>
 
@@ -155,6 +177,7 @@ export function AppPageHero({
           </div>
           <span className="app-hero-name" style={{ fontSize: 13, fontWeight: 700, color: "white", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {formatAdminTopBarLabel(user)}
+            {verified ? <VerifiedHumanBadge /> : null}
           </span>
           <button
             type="button"

@@ -8,6 +8,7 @@ import { FAMILY_ROLE_LABELS, type FamilyRole } from "@/types";
 import { PostCard } from "@/components/PostCard";
 import { displayRecipientsFromVisibility } from "@/lib/posts/displayRecipients";
 import { ConnectRequestControl } from "@/components/profile/ConnectRequestControl";
+import { VerifiedHumanBadge } from "@/components/universe/VerifiedHumanBadge";
 import type { ConnectRequestState } from "@/lib/profile/connect";
 
 type CurrentUser = {
@@ -29,6 +30,7 @@ type MemberProfile = {
   email?: string;
   photoUrl: string | null;
   role: string;
+  verified?: boolean;
   createdAt: string;
   profile: {
     id: string;
@@ -186,8 +188,9 @@ export default function MemberProfilePage() {
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-xl font-bold text-stone-900 tracking-tight">
+            <h1 className="flex items-center gap-2 text-xl font-bold text-stone-900 tracking-tight">
               {profileUser.firstName} {profileUser.lastName}
+              {profileUser.verified ? <VerifiedHumanBadge /> : null}
             </h1>
             {access && !access.full ? (
               <div className="mt-3 min-h-[120px] rounded-xl border border-dashed border-stone-200 bg-stone-50 px-4 py-4">

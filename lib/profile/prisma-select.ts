@@ -46,6 +46,7 @@ export const PROFILE_PAGE_SELECT = {
       createdAt: true,
       emailVerified: true,
       idleTimeoutMinutes: true,
+      universeVisibility: true,
     },
   },
   photos: { orderBy: { createdAt: "desc" as const } },

@@ -57,6 +57,7 @@ const updateSchema = z.object({
   isPublicInTree: z.boolean().optional(),
   showDob:       z.boolean().optional(),
   idleTimeoutMinutes: z.union([z.literal(3), z.literal(5), z.literal(10)]).optional(),
+  universeVisibility: z.enum(["network", "standard", "level_1_2"]).optional(),
 });
 
 export async function PATCH(req: NextRequest) {
@@ -71,7 +72,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: "Please check your profile fields and try again" }, { status: 400 });
     }
 
-    const { idleTimeoutMinutes, ...profileFields } = parsed.data;
+    const { idleTimeoutMinutes, universeVisibility, ...profileFields } = parsed.data;
 
     const hasProfileUpdates = Object.keys(profileFields).length > 0;
 
@@ -86,10 +87,13 @@ export async function PATCH(req: NextRequest) {
           select: PROFILE_SCALAR_SELECT,
         });
 
-    if (idleTimeoutMinutes !== undefined) {
+    if (idleTimeoutMinutes !== undefined || universeVisibility !== undefined) {
       await prisma.user.update({
         where: { id: user.id },
-        data: { idleTimeoutMinutes },
+        data: {
+          ...(idleTimeoutMinutes !== undefined ? { idleTimeoutMinutes } : {}),
+          ...(universeVisibility !== undefined ? { universeVisibility } : {}),
+        },
       });
     }
 

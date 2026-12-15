@@ -1,6 +1,7 @@
 "use client";
 
 import { MemberAvatar } from "@/components/vault/MemberAvatar";
+import { VerifiedHumanBadge } from "@/components/universe/VerifiedHumanBadge";
 import { ThreadStatusDot } from "@/components/vault/ThreadStatusDot";
 import { CommunicationListRow } from "@/components/ui/msg-vault";
 
@@ -11,6 +12,7 @@ export function ConversationListRow({
   lastName,
   photoUrl,
   online = false,
+  verified = false,
   active,
   unread = 0,
   onClick,
@@ -21,6 +23,7 @@ export function ConversationListRow({
   lastName: string;
   photoUrl: string | null;
   online?: boolean;
+  verified?: boolean;
   active?: boolean;
   unread?: number;
   onClick: () => void;
@@ -29,6 +32,11 @@ export function ConversationListRow({
     <CommunicationListRow type="button" active={active} onClick={onClick} title={title}>
       <span className="relative inline-flex shrink-0">
         <MemberAvatar firstName={firstName} lastName={lastName} photoUrl={photoUrl} size={36} />
+        {verified ? (
+          <span className="absolute -right-1 -top-1">
+            <VerifiedHumanBadge />
+          </span>
+        ) : null}
         {online ? (
           <span
             aria-hidden

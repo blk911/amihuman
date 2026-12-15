@@ -62,6 +62,7 @@ export function MsgVaultShell({
   const [error, setError] = useState("");
   const [startChatOpen, setStartChatOpen] = useState(false);
   const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(() => new Set());
+  const [verifiedUserIds, setVerifiedUserIds] = useState<Set<string>>(() => new Set());
   const [requestDot, setRequestDot] = useState(false);
 
   const loadConversations = useCallback(async () => {
@@ -147,6 +148,17 @@ export function MsgVaultShell({
             if (on) next.add(id);
           }
           setOnlineUserIds(next);
+        })
+        .catch(() => null);
+      void fetch(`/api/universe/badges?ids=${encodeURIComponent(presenceKey)}`, { credentials: "include" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { badges?: Record<string, boolean> } | null) => {
+          if (cancelled || !data?.badges) return;
+          const next = new Set<string>();
+          for (const [id, on] of Object.entries(data.badges)) {
+            if (on) next.add(id);
+          }
+          setVerifiedUserIds(next);
         })
         .catch(() => null);
     };
@@ -393,6 +405,7 @@ export function MsgVaultShell({
             selectedNoticeId={selectedNoticeId}
             loading={listLoading}
             onlineUserIds={onlineUserIds}
+            verifiedUserIds={verifiedUserIds}
             onSelectConversation={(id) => void selectConversation(id)}
             onOpenContact={(userId, existingId) => void handleOpenContact(userId, existingId)}
             onSelectNotice={setSelectedNoticeId}
