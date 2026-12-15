@@ -34,9 +34,10 @@ interface Props {
   coverUrl: string | null;
   children: React.ReactNode;
   vaultNotificationCount?: number;
+  verifiedHuman?: boolean;
 }
 
-export function AppShell({ user, coverUrl, children, vaultNotificationCount = 0 }: Props) {
+export function AppShell({ user, coverUrl, children, vaultNotificationCount = 0, verifiedHuman = false }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [annState, setAnnState] = useState<AnnState>(null);
   const [modalOpen, setModalOpen] = useState(false);
@@ -137,6 +138,7 @@ export function AppShell({ user, coverUrl, children, vaultNotificationCount = 0 
       }}
       coverUrl={coverUrl}
       onOpenMenu={() => setSidebarOpen(true)}
+      verified={verifiedHuman}
     />
   );
 

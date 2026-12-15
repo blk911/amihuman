@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Pencil } from "lucide-react";
 import { formatAdminTopBarLabel, formatDisplayInitials, formatDisplayName } from "@/lib/user/display-name";
+import { VerifiedHumanBadge } from "@/components/universe/VerifiedHumanBadge";
 
 type HeroUser = {
   firstName: string;
@@ -56,10 +57,12 @@ export function AppPageHero({
   user,
   coverUrl,
   onOpenMenu,
+  verified = false,
 }: {
   user: HeroUser;
   coverUrl: string | null;
   onOpenMenu?: () => void;
+  verified?: boolean;
 }) {
   const pathname = usePathname();
   const copy = titleFromPath(pathname);
@@ -155,6 +158,7 @@ export function AppPageHero({
           </div>
           <span className="app-hero-name" style={{ fontSize: 13, fontWeight: 700, color: "white", maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {formatAdminTopBarLabel(user)}
+            {verified ? <VerifiedHumanBadge /> : null}
           </span>
           <button
             type="button"

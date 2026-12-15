@@ -15,13 +15,13 @@ export const INVITE_KINDS: {
 }[] = [
   {
     id:          "friend",
-    label:       "Friend / Trusted Contact",
+    label:       "Trusted Friend",
     description:
       "Someone you trust who joins as your contact. They will not manage children or family settings for you.",
   },
   {
     id:          "family",
-    label:       "Family Member",
+    label:       "Family",
     description:
       "An adult in your family network (sibling, spouse, cousin, etc.). You stay connected as their sponsor; this does not give them control over children.",
   },
@@ -39,7 +39,7 @@ export const INVITE_KINDS: {
   },
   {
     id:          "business",
-    label:       "Work / Business Member",
+    label:       "Work/Assoc",
     description:
       "Work members join a workspace relationship, not a family role. They will not manage family Boundaries or children.",
   },

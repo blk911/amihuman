@@ -29,6 +29,8 @@ model User {
   lastLoginAt   DateTime?                  // set on each login; prev session = "last seen" baseline
   /// Presence fallback when Redis is not configured. Null means never seen online.
   lastSeenAt    DateTime?
+  /// Who can see this member in other universes. network | standard | level_1_2
+  universeVisibility String @default("standard")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -59,6 +61,12 @@ model User {
   trustUnitMembers         TrustUnitMember[]
   connectRequestsSent      ProfileConnectRequest[] @relation("ConnectRequester")
   connectRequestsReceived  ProfileConnectRequest[] @relation("ConnectTarget")
+  reachInvitesSent         ReachInvite[] @relation("ReachSender")
+  reachInvitesBridged      ReachInvite[] @relation("ReachBridge")
+  reachInvitesReceived     ReachInvite[] @relation("ReachRecipient")
+  universeEvents           UniverseEvent[]
+  universeFlags            UniverseFlag[]
+  universeNotices          UniverseNotice[]
   sentConnectionRequests   ConnectionRequest[]      @relation("ConnectionRequester")
   receivedConnectionRequests ConnectionRequest[]    @relation("ConnectionTarget")
 
@@ -563,6 +571,70 @@ model ProfileConnectRequest {
   @@index([targetId, status])
   @@index([requesterId, targetId])
   @@map("profile_connect_requests")
+}
+
+enum ReachInviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+model ReachInvite {
+  id          String            @id @default(uuid())
+  senderId    String
+  sender      User              @relation("ReachSender", fields: [senderId], references: [id], onDelete: Cascade)
+  bridgeId    String
+  bridge      User              @relation("ReachBridge", fields: [bridgeId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   User              @relation("ReachRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  status      ReachInviteStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  decidedAt   DateTime?
+  expiresAt   DateTime
+
+  @@index([senderId, createdAt])
+  @@index([recipientId, status])
+  @@map("reach_invites")
+}
+
+model UniverseEvent {
+  id        String   @id @default(cuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  targetId  String?
+  kind      String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([kind, createdAt])
+  @@map("universe_events")
+}
+
+model UniverseFlag {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason    String
+  createdAt DateTime @default(now())
+  active    Boolean  @default(true)
+
+  @@index([userId, active])
+  @@map("universe_flags")
+}
+
+model UniverseNotice {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aboutUserId String
+  body        String
+  createdAt   DateTime  @default(now())
+  readAt      DateTime?
+
+  @@index([userId, readAt])
+  @@map("universe_notices")
 }
 
 // Per-viewer display only: how `viewerId` sees `targetId` on their tree.

@@ -19,6 +19,7 @@ export default function SettingsPage() {
   const [privacy, setPrivacy] = useState({
     isPublicInTree: true,
     showDob: false,
+    universeVisibility: "standard" as "network" | "standard" | "level_1_2",
   });
   const [idleTimeoutMinutes, setIdleTimeoutMinutes] = useState<3 | 5 | 10>(5);
   const [idleSaving, setIdleSaving] = useState(false);
@@ -38,6 +39,10 @@ export default function SettingsPage() {
         setPrivacy({
           isPublicInTree: profile.isPublicInTree,
           showDob: profile.showDob,
+          universeVisibility:
+            profile.user?.universeVisibility === "network" || profile.user?.universeVisibility === "level_1_2"
+              ? profile.user.universeVisibility
+              : "standard",
         });
         const idle = profile.user?.idleTimeoutMinutes;
         if (idle === 3 || idle === 5 || idle === 10) setIdleTimeoutMinutes(idle);
@@ -352,6 +357,31 @@ export default function SettingsPage() {
             value={privacy.showDob}
             onChange={(v) => setPrivacy((p) => ({ ...p, showDob: v }))}
           />
+        </div>
+        <div className="pt-4">
+          <p className="m-0 text-sm font-semibold text-stone-900">Show me in other members&apos; universes</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(
+              [
+                ["network", "Open to my whole network"],
+                ["standard", "Standard"],
+                ["level_1_2", "Only my level 1–2"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setPrivacy((p) => ({ ...p, universeVisibility: value }))}
+                className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                  privacy.universeVisibility === value
+                    ? "border-stone-900 bg-stone-900 text-white"
+                    : "border-stone-200 bg-white text-stone-700"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="pt-4 flex items-center gap-3">

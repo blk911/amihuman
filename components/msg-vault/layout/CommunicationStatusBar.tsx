@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { MsgVaultTabId } from "@/components/msg-vault/MsgVaultTabs";
 import { CommunicationStatusPill } from "@/components/ui/msg-vault";
 
@@ -50,6 +51,9 @@ export function CommunicationStatusBar({
         Requests
         {requestDot ? <span aria-hidden className="ml-1 inline-block h-2 w-2 rounded-full bg-emerald-500" /> : null}
       </CommunicationStatusPill>
+      <Link href="/tree" className="ml-auto rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-800 no-underline">
+        Connect
+      </Link>
     </div>
   );
 }

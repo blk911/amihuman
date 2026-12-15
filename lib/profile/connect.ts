@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { evaluateFlags, logUniverseEvent, paceFor, scaledLimit } from "@/lib/universe/watch";
 import {
   connectionPathLabel,
   inviteAdjacency,
@@ -244,11 +245,18 @@ export async function createConnectRequest(requesterId: string, targetId: string
   if (access.requestState === "too_far" || access.distance == null || access.distance > CONNECT_MAX_DEPTH) {
     throw new ConnectError("You can only request someone within 4 levels of you.", 403);
   }
+  const pace = await paceFor(requesterId);
+  if (pace === "frozen") throw new ConnectError("Requests are paused on this account.", 403);
   const since = new Date(Date.now() - DAY_MS);
   const sent = await prisma.profileConnectRequest.count({
     where: { requesterId, createdAt: { gte: since } },
   });
-  if (sent >= CONNECT_DAILY_LIMIT) throw new ConnectError("You can send 5 requests in 24 hours.", 429);
+  const cap = scaledLimit(CONNECT_DAILY_LIMIT, pace);
+  if (sent >= cap) {
+    await logUniverseEvent(requesterId, "limit_hit", targetId, "request");
+    await evaluateFlags(requesterId);
+    throw new ConnectError(`You can send ${cap} requests in 24 hours.`, 429);
+  }
   const pending = await prisma.profileConnectRequest.findFirst({
     where: {
       status: "PENDING",
@@ -262,6 +270,7 @@ export async function createConnectRequest(requesterId: string, targetId: string
   await prisma.profileConnectRequest.create({
     data: { requesterId, targetId, note: note || null, status: "PENDING" },
   });
+  await logUniverseEvent(requesterId, "request_sent", targetId);
 }
 
 export class ConnectError extends Error {
@@ -289,6 +298,7 @@ export async function acceptConnectRequest(actorId: string, requestId: string): 
     where: { id: row.id },
     data: { status: "ACCEPTED", decidedAt: new Date() },
   });
+  await logUniverseEvent(actorId, "request_accept", row.requesterId);
 }
 
 export async function ignoreConnectRequest(actorId: string, requestId: string): Promise<void> {
@@ -297,6 +307,8 @@ export async function ignoreConnectRequest(actorId: string, requestId: string): 
     where: { id: row.id },
     data: { status: "IGNORED", decidedAt: new Date() },
   });
+  await logUniverseEvent(actorId, "request_ignore", row.requesterId);
+  await evaluateFlags(row.requesterId);
 }
 
 export async function blockConnectRequest(actorId: string, requestId: string): Promise<void> {
@@ -305,6 +317,8 @@ export async function blockConnectRequest(actorId: string, requestId: string): P
     where: { id: row.id },
     data: { status: "BLOCKED", decidedAt: new Date() },
   });
+  await logUniverseEvent(actorId, "request_block", row.requesterId);
+  await evaluateFlags(row.requesterId);
 }
 
 export async function removeFriendship(actorId: string, otherId: string): Promise<void> {

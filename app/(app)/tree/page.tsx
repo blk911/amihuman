@@ -5,7 +5,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { loadTreeViewPrefsSafe, loadTrustUnitsSafe } from "@/lib/tree/safe-data";
 import { TreePine } from "lucide-react";
-import { TreeList, type FlatNode } from "@/components/TreeList";
+import type { FlatNode } from "@/components/TreeList";
+import { UniverseWheel } from "@/components/universe/UniverseWheel";
 import { TreePageClient } from "@/components/network/TreePageClient";
 import { TrustCirclesPageSection } from "@/components/trust/TrustCirclesPageSection";
 import { listSentInvitesForSender } from "@/lib/invite/sentForSender";
@@ -219,12 +220,7 @@ export default async function TreePage() {
   return (
     <TreePageClient rail={railProps}>
       <div className="app-page-body">
-        <TreeList
-          items={flat}
-          currentUserId={currentUser.id}
-          initialPrefs={treePrefsInitial}
-          privacyNote="none"
-        />
+        <UniverseWheel />
         <TrustCirclesPageSection trustUnits={trustUnits as never} currentUserId={currentUser.id} />
       </div>
     </TreePageClient>

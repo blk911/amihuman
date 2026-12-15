@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type { FlatNode } from "@/components/TreeList";
 import type { TuModalRequest } from "@/components/dashboard/TrustUnitFormationModal";
+import Link from "next/link";
 import { DashboardActivityCtaStrip } from "@/components/dashboard/DashboardActivityCtaStrip";
 import { DashboardHubColumns } from "@/components/dashboard/DashboardHubColumns";
 import type { SerializedDashboardPost } from "@/components/dashboard/DashboardPostsPanel";
@@ -95,6 +96,11 @@ export function DashboardMemberLayout({
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
+      <div className="flex justify-end">
+        <Link href="/tree" className="rounded-full bg-stone-900 px-3 py-1.5 text-xs font-bold text-white no-underline">
+          Connect
+        </Link>
+      </div>
       <DashboardActivityCtaStrip
         activeTab={tab}
         onSelectTab={handleTabChange}

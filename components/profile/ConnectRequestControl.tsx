@@ -54,7 +54,7 @@ export function ConnectRequestControl({
       ) : null}
       {state === "friends" ? (
         <button type="button" disabled={busy} onClick={() => void removeFriend()} style={quietBtn}>
-          Remove friendship
+          Remove connection
         </button>
       ) : state === "requested" ? (
         <button type="button" disabled style={quietBtn}>Requested</button>
