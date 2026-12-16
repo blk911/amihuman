@@ -48,18 +48,41 @@ export async function getNetworkSize(): Promise<number> {
 }
 
 /**
- * Find a user by their handle (derived from name for now)
- * TODO: Add a dedicated handle/username field to User model
+ * Find a user by their handle.
+ * First tries the dedicated handle field, then falls back to firstName-lastName pattern.
  */
 export async function findUserByHandle(handle: string) {
-  // For now, handle is constructed from firstName-lastName lowercased
-  // This is a simplified approach; a real implementation would have a dedicated field
+  const normalizedHandle = handle.toLowerCase().replace(/[^a-z0-9-]/g, "");
+  
+  // First, try to find by dedicated handle field (exact match, case-insensitive)
+  const byHandle = await prisma.user.findFirst({
+    where: {
+      status: "active",
+      handle: { equals: normalizedHandle, mode: "insensitive" },
+    },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      handle: true,
+      photoUrl: true,
+      createdAt: true,
+      invitedById: true,
+      isFounder: true,
+      profile: { select: { isPublicInTree: true } },
+    },
+  });
+  
+  if (byHandle) return byHandle;
+  
+  // Fallback: try firstName-lastName pattern (for users without a custom handle)
   const users = await prisma.user.findMany({
     where: { status: "active" },
     select: {
       id: true,
       firstName: true,
       lastName: true,
+      handle: true,
       photoUrl: true,
       createdAt: true,
       invitedById: true,
@@ -68,19 +91,28 @@ export async function findUserByHandle(handle: string) {
     },
   });
 
-  const normalizedHandle = handle.toLowerCase().replace(/[^a-z0-9-]/g, "");
-  
   return users.find((u) => {
-    const userHandle = `${u.firstName}-${u.lastName}`.toLowerCase().replace(/[^a-z0-9-]/g, "");
-    return userHandle === normalizedHandle;
+    const nameHandle = `${u.firstName}-${u.lastName}`.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    return nameHandle === normalizedHandle;
   });
 }
 
 /**
- * Generate a handle from a user's name
+ * Generate a handle from a user's name (fallback when no custom handle is set)
  */
-export function generateHandle(firstName: string, lastName: string): string {
+export function generateHandleFromName(firstName: string, lastName: string): string {
   return `${firstName}-${lastName}`.toLowerCase().replace(/[^a-z0-9-]/g, "");
+}
+
+/**
+ * Get the handle to display for a user.
+ * Uses custom handle if set, otherwise generates from name.
+ */
+export function getDisplayHandle(user: { handle?: string | null; firstName: string; lastName: string }): string {
+  if (user.handle && user.handle.trim()) {
+    return user.handle.toLowerCase();
+  }
+  return generateHandleFromName(user.firstName, user.lastName);
 }
 
 /**
@@ -92,6 +124,7 @@ type InviterInfo = {
     id: string;
     firstName: string;
     lastName: string;
+    handle: string | null;
     photoUrl: string | null;
     isFounder: boolean;
     profile: { isPublicInTree: boolean } | null;
@@ -113,6 +146,7 @@ async function getLineage(userId: string, maxDepth = 20): Promise<LedgerLineageN
             id: true,
             firstName: true,
             lastName: true,
+            handle: true,
             photoUrl: true,
             isFounder: true,
             profile: { select: { isPublicInTree: true } },
@@ -129,7 +163,7 @@ async function getLineage(userId: string, maxDepth = 20): Promise<LedgerLineageN
 
     depth++;
     lineage.push({
-      handle: visibility === "public" ? generateHandle(inviter.firstName, inviter.lastName) : null,
+      handle: visibility === "public" ? getDisplayHandle(inviter) : null,
       displayName: visibility === "public" ? `${inviter.firstName} ${inviter.lastName}` : null,
       photoUrl: visibility === "public" ? inviter.photoUrl : null,
       visibility,
@@ -164,6 +198,7 @@ async function getUserTrustUnits(userId: string): Promise<LedgerTrustUnit[]> {
                   id: true,
                   firstName: true,
                   lastName: true,
+                  handle: true,
                   photoUrl: true,
                   profile: { select: { isPublicInTree: true } },
                 },
@@ -180,7 +215,7 @@ async function getUserTrustUnits(userId: string): Promise<LedgerTrustUnit[]> {
     members: m.trustUnit.members.map((member) => {
       const visibility = getVisibility(member.user.profile);
       return {
-        handle: visibility === "public" ? generateHandle(member.user.firstName, member.user.lastName) : null,
+        handle: visibility === "public" ? getDisplayHandle(member.user) : null,
         displayName: visibility === "public" ? `${member.user.firstName} ${member.user.lastName}` : null,
         photoUrl: visibility === "public" ? member.user.photoUrl : null,
         visibility,
@@ -202,6 +237,7 @@ async function getInvitees(userId: string): Promise<LedgerInvitee[]> {
       id: true,
       firstName: true,
       lastName: true,
+      handle: true,
       photoUrl: true,
       createdAt: true,
       profile: { select: { isPublicInTree: true } },
@@ -216,7 +252,7 @@ async function getInvitees(userId: string): Promise<LedgerInvitee[]> {
     const trustUnitCount = await getTrustUnitCount(user.id);
 
     results.push({
-      handle: visibility === "public" ? generateHandle(user.firstName, user.lastName) : null,
+      handle: visibility === "public" ? getDisplayHandle(user) : null,
       displayName: visibility === "public" ? `${user.firstName} ${user.lastName}` : null,
       photoUrl: visibility === "public" ? user.photoUrl : null,
       visibility,
@@ -241,7 +277,7 @@ export async function getLedgerProfile(handle: string): Promise<LedgerProfile | 
   const networkSize = await getNetworkSize();
 
   const member: LedgerMember = {
-    handle: visibility === "public" ? generateHandle(user.firstName, user.lastName) : null,
+    handle: visibility === "public" ? getDisplayHandle(user) : null,
     displayName: visibility === "public" ? `${user.firstName} ${user.lastName}` : null,
     photoUrl: visibility === "public" ? user.photoUrl : null,
     visibility,
@@ -279,12 +315,14 @@ export async function searchLedger(query: string, limit = 10): Promise<LedgerSea
       OR: [
         { firstName: { contains: query, mode: "insensitive" } },
         { lastName: { contains: query, mode: "insensitive" } },
+        { handle: { contains: query, mode: "insensitive" } },
       ],
     },
     select: {
       id: true,
       firstName: true,
       lastName: true,
+      handle: true,
       photoUrl: true,
     },
     take: limit,
@@ -295,7 +333,7 @@ export async function searchLedger(query: string, limit = 10): Promise<LedgerSea
   for (const user of users) {
     const trustUnitCount = await getTrustUnitCount(user.id);
     results.push({
-      handle: generateHandle(user.firstName, user.lastName),
+      handle: getDisplayHandle(user),
       displayName: `${user.firstName} ${user.lastName}`,
       photoUrl: user.photoUrl,
       isDoxed: trustUnitCount >= DOXED_THRESHOLD,

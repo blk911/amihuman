@@ -20,6 +20,7 @@ model User {
   passwordHash  String
   firstName     String
   lastName      String
+  handle        String?   @unique  // e.g. "blk911" — unique public identifier for ledger URLs
   dateOfBirth   DateTime?
   photoUrl      String?   // stored in /public/uploads or S3
   role          String    @default("member") // "founder" | "admin" | "member"
