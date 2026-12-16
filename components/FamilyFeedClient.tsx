@@ -4,12 +4,7 @@ import { useMemo, useRef, useState, useEffect } from "react";
 import { Image as ImageIcon, Plus, X, Globe, Lock } from "lucide-react";
 import { PostCard } from "@/components/PostCard";
 import { postScopeShareLabel } from "@/lib/posts/scope-labels";
-import { checkBrowserPostMediaFile } from "@/lib/media/image-sniff";
-import {
-  BROWSER_POST_MEDIA_ACCEPT,
-  MAX_IMAGE_UPLOAD_BYTES,
-  MAX_VIDEO_UPLOAD_BYTES,
-} from "@/lib/media/upload-limits";
+import { POST_PHOTO_ACCEPT, POST_PHOTO_MAX_BYTES, prepareComposerPhoto } from "@/lib/posts/compress-post-photo";
 import { preparePostMediaForSubmit } from "@/lib/posts/upload-post-media-client";
 
 type Member = { id: string; firstName: string; lastName: string; photoUrl: string | null };
@@ -88,15 +83,15 @@ export function FamilyFeedClient({ currentUserId, posts }: { currentUserId: stri
   const handleImageSelect = (file: File) => {
     setError("");
     void (async () => {
-      const r = await checkBrowserPostMediaFile(file);
+      const r = await prepareComposerPhoto(file);
       if (!r.ok) {
         setError(r.error);
         clearImage();
         return;
       }
-      setImageFile(file);
+      setImageFile(r.file);
       if (imagePreview) URL.revokeObjectURL(imagePreview);
-      setImagePreview(URL.createObjectURL(file));
+      setImagePreview(URL.createObjectURL(r.file));
     })();
   };
 
@@ -117,7 +112,7 @@ export function FamilyFeedClient({ currentUserId, posts }: { currentUserId: stri
 
   const handleCreatePost = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!body.trim()) return;
+    if (!body.trim() && !imageFile && !imageUrl.trim()) return;
 
     setSubmitting(true);
     setError("");
@@ -186,9 +181,7 @@ export function FamilyFeedClient({ currentUserId, posts }: { currentUserId: stri
       }
       if (!res.ok) {
         if (res.status === 413) {
-          setError(
-            `That attachment is too large for the server (images max ${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB, videos max ${MAX_VIDEO_UPLOAD_BYTES / (1024 * 1024)} MB).`,
-          );
+          setError(`That photo is too large for the server (max ${POST_PHOTO_MAX_BYTES / (1024 * 1024)} MB).`);
         } else if (data?.code === "NOT_ALLOWED_FOR_SCOPE") {
           setError("You don't have access to post in that space.");
         } else {
@@ -346,23 +339,24 @@ export function FamilyFeedClient({ currentUserId, posts }: { currentUserId: stri
               )}
               <input
                 ref={imageInputRef}
+                id="family-feed-post-photo"
                 type="file"
-                accept={BROWSER_POST_MEDIA_ACCEPT}
-                className="hidden"
+                accept={POST_PHOTO_ACCEPT}
+                style={{ position: "absolute", left: "-9999px", opacity: 0, width: "1px", height: "1px" }}
                 onChange={(event) => event.target.files?.[0] && handleImageSelect(event.target.files[0])}
               />
               <button
                 type="button"
                 onClick={() => imageInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700"
+                className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-violet-700"
               >
                 <ImageIcon className="h-4 w-4" />
-                Photo / video
+                Add photo
               </button>
             </div>
             <button
               type="submit"
-              disabled={submitting || !body.trim()}
+              disabled={submitting || (!body.trim() && !imageFile && !imageUrl.trim())}
               className="rounded-xl bg-stone-950 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? "Posting..." : "Post"}

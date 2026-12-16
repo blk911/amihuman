@@ -8,7 +8,7 @@ import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/db/prisma";
 
 const updatePostSchema = z.object({
-  body: z.string().trim().min(1),
+  body: z.string().trim(),
   title: z.string().nullable().optional(),
 });
 
@@ -25,7 +25,7 @@ export async function PATCH(req: NextRequest, routeCtx: RouteCtx) {
 
     const parsed = updatePostSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
-      return NextResponse.json({ error: "Post must include some text." }, { status: 400 });
+      return NextResponse.json({ error: "Invalid post." }, { status: 400 });
     }
 
     const post = await prisma.post.findUnique({
@@ -39,6 +39,10 @@ export async function PATCH(req: NextRequest, routeCtx: RouteCtx) {
 
     if (post.profile.userId !== user.id) {
       return NextResponse.json({ error: "Only the author can edit this post." }, { status: 403 });
+    }
+
+    if (!parsed.data.body && !post.imageUrl) {
+      return NextResponse.json({ error: "Post must include some text." }, { status: 400 });
     }
 
     const title =

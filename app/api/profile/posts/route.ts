@@ -18,14 +18,19 @@ export const maxDuration = 60;
 
 const scopeEnum = z.enum(["FAMILY", "BUSINESS", "CLUB", "CHURCH", "PRIVATE"]);
 
-const createPostSchema = z.object({
-  body: z.string().trim().min(1),
-  title: z.string().trim().optional(),
-  imageUrl: z.string().optional(),
-  visibleTo: z.array(z.string()).optional(),
-  scope: scopeEnum.optional(),
-  spaceId: z.string().uuid().nullable().optional(),
-});
+const createPostSchema = z
+  .object({
+    body: z.string().trim(),
+    title: z.string().trim().optional(),
+    imageUrl: z.string().optional(),
+    visibleTo: z.array(z.string()).optional(),
+    scope: scopeEnum.optional(),
+    spaceId: z.string().uuid().nullable().optional(),
+  })
+  .refine((data) => data.body.length > 0 || Boolean(data.imageUrl?.trim()), {
+    message: "Add some text or a photo.",
+    path: ["body"],
+  });
 
 const postInclude = {
   profile: {
@@ -125,7 +130,7 @@ export async function POST(req: NextRequest) {
       if (!parsed.success) {
         const missingText = parsed.error.issues.some((issue) => issue.path[0] === "body");
         return NextResponse.json(
-          { error: missingText ? "Post must include some text." : "Invalid post." },
+          { error: missingText ? "Add some text or a photo." : "Invalid post." },
           { status: 400 },
         );
       }

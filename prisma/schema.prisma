@@ -49,6 +49,8 @@ model User {
   // Social activity
   likes           Like[]
   comments        Comment[]
+  postVotes       PostVote[]
+  postReplies     PostReply[]
   postVisibility  PostVisibility[]
   dashboardSpaceMemberships DashboardSpaceMember[]
 
@@ -396,6 +398,8 @@ model Post {
 
   likes      Like[]
   comments   Comment[]
+  votes      PostVote[]
+  replies    PostReply[]
   visibility PostVisibility[]
 
   @@map("posts")
@@ -437,6 +441,37 @@ model Comment {
   createdAt DateTime @default(now())
 
   @@map("comments")
+}
+
+// One up or down vote per viewer. value is +1 or -1.
+model PostVote {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  value     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@map("post_votes")
+}
+
+// One-level replies on a post. Separate from the older 500-character comments.
+model PostReply {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId, createdAt])
+  @@map("post_replies")
 }
 
 // ─────────────────────────────────────────────

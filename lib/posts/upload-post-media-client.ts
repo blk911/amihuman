@@ -13,6 +13,8 @@ export function extensionForPostUploadFile(file: File): string {
   if (n.endsWith(".gif") || t === "image/gif") return "gif";
   if (n.endsWith(".webp") || t === "image/webp") return "webp";
   if (n.endsWith(".png") || t === "image/png") return "png";
+  if (n.endsWith(".heic") || t === "image/heic") return "heic";
+  if (n.endsWith(".heif") || t === "image/heif") return "heif";
   return "jpg";
 }
 

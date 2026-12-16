@@ -9,12 +9,7 @@ import { PostCard } from "@/components/PostCard";
 import { formatDisplayInitials } from "@/lib/user/display-name";
 import { colors, radii, shadows, typography, transitions } from "@/lib/design/tokens";
 import { displayRecipientsFromVisibility } from "@/lib/posts/displayRecipients";
-import { checkBrowserPostMediaFile } from "@/lib/media/image-sniff";
-import {
-  BROWSER_POST_MEDIA_ACCEPT,
-  MAX_IMAGE_UPLOAD_BYTES,
-  MAX_VIDEO_UPLOAD_BYTES,
-} from "@/lib/media/upload-limits";
+import { POST_PHOTO_ACCEPT, POST_PHOTO_MAX_BYTES, prepareComposerPhoto } from "@/lib/posts/compress-post-photo";
 import { preparePostMediaForSubmit } from "@/lib/posts/upload-post-media-client";
 
 interface ProfileData {
@@ -146,21 +141,21 @@ export default function ProfilePage() {
 
   const handlePostImageSelect = (file: File) => {
     void (async () => {
-      const r = await checkBrowserPostMediaFile(file);
+      const r = await prepareComposerPhoto(file);
       if (!r.ok) {
         setPostError(r.error);
         return;
       }
       setPostError("");
-      setPostImageFile(file);
+      setPostImageFile(r.file);
       if (postImagePreview) URL.revokeObjectURL(postImagePreview);
-      setPostImagePreview(URL.createObjectURL(file));
+      setPostImagePreview(URL.createObjectURL(r.file));
     })();
   };
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPostBody.trim()) return;
+    if (!newPostBody.trim() && !postImageFile && !postImageUrl.trim()) return;
     setPostSubmitting(true);
     setPostError("");
 
@@ -217,9 +212,7 @@ export default function ProfilePage() {
 
       if (!res.ok) {
         if (res.status === 413) {
-          setPostError(
-            `That attachment is too large (images max ${MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024)} MB, videos max ${MAX_VIDEO_UPLOAD_BYTES / (1024 * 1024)} MB).`,
-          );
+          setPostError(`That photo is too large (max ${POST_PHOTO_MAX_BYTES / (1024 * 1024)} MB).`);
           return;
         }
         setPostError(data?.error ?? `Error ${res.status}`);
@@ -475,20 +468,20 @@ export default function ProfilePage() {
                 style={{ cursor: "pointer", display: "inline-flex", alignItems: "center" }}
               >
                 <ImageIcon className="w-3.5 h-3.5" />
-                Photo / video
+                Add photo
               </label>
               <input
                 id="post-image-input"
                 ref={postImageInputRef}
                 type="file"
-                accept={BROWSER_POST_MEDIA_ACCEPT}
+                accept={POST_PHOTO_ACCEPT}
                 style={{ position: "absolute", left: "-9999px", opacity: 0, width: "1px", height: "1px" }}
                 onChange={(e) => e.target.files?.[0] && handlePostImageSelect(e.target.files[0])}
               />
               <button
                 type="submit"
                 className="btn-primary text-xs px-4 py-2"
-                disabled={postSubmitting || !newPostBody.trim()}
+                disabled={postSubmitting || (!newPostBody.trim() && !postImageFile && !postImageUrl.trim())}
               >
                 {postSubmitting ? "Posting…" : "Post"}
               </button>
