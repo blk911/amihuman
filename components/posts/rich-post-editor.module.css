@@ -1,0 +1,96 @@
+.field :global(.ProseMirror) {
+  position: relative;
+  min-height: 9.5rem;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.field :global(.ProseMirror p) {
+  margin: 0.7em 0;
+}
+
+.field :global(.ProseMirror p:first-child) {
+  margin-top: 0;
+}
+
+.field :global(.ProseMirror p:last-child) {
+  margin-bottom: 0;
+}
+
+.field :global(.ProseMirror h1),
+.field :global(.ProseMirror h2),
+.field :global(.ProseMirror h3) {
+  margin: 0.85em 0 0.3em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: #1c1917;
+}
+
+.field :global(.ProseMirror h1) {
+  font-size: 1.25rem;
+}
+
+.field :global(.ProseMirror h2) {
+  font-size: 1.08rem;
+}
+
+.field :global(.ProseMirror h3) {
+  font-size: 1rem;
+}
+
+.field :global(.ProseMirror blockquote) {
+  margin: 0.75em 0;
+  padding-left: 0.8rem;
+  border-left: 2px solid #d6d3d1;
+  color: #57534e;
+}
+
+.field :global(.ProseMirror ul),
+.field :global(.ProseMirror ol) {
+  margin: 0.7em 0;
+  padding-left: 1.25rem;
+}
+
+.field :global(.ProseMirror ul) {
+  list-style: disc;
+}
+
+.field :global(.ProseMirror ol) {
+  list-style: decimal;
+}
+
+.field :global(.ProseMirror li) {
+  margin: 0.2em 0;
+}
+
+.field :global(.ProseMirror li p) {
+  margin: 0.15em 0;
+}
+
+.field :global(.ProseMirror a) {
+  color: #1c1917;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #d6d3d1;
+  text-underline-offset: 2px;
+}
+
+.field :global(.ProseMirror code) {
+  border-radius: 4px;
+  background: #f5f5f4;
+  padding: 0 0.2em;
+  font-size: 0.92em;
+}
+
+.field :global(.ProseMirror p.is-editor-empty:first-child::before) {
+  float: left;
+  height: 0;
+  color: #a8a29e;
+  pointer-events: none;
+  content: attr(data-placeholder);
+}

@@ -88,7 +88,7 @@ console.log("post paste and body markdown\n");
   assert.ok(cleaned.includes(treatiseJoined));
   assert.ok(cleaned.includes("- First point that wraps onto the next line\n- Second point"));
   assert.ok(cleaned.includes("1. Numbered\n2. Also numbered"));
-  assert.ok(cleaned.includes("Going to the store\nBack later"));
+  assert.ok(cleaned.includes("Going to the store\n\nBack later"));
   assert.equal(unwrapHardWraps("intelli-\ngence"), "intelligence");
 }
 

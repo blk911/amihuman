@@ -123,28 +123,39 @@ const NAMED_ENTITIES: Record<string, string> = {
   copy: "©",
 };
 
+export type HtmlToMarkdownOptions = {
+  /**
+   * Rejoin visual line wraps that are not real paragraph breaks.
+   * Editor serialization turns this off so saving a post does not rewrite its paragraphs.
+   */
+  reflow?: boolean;
+};
+
 /**
  * Convert pasted rich text (Word, Google Docs, webpages, chat) into portable Markdown.
  * Inline colors, fonts, and wrapper tags are dropped. Unsafe link URLs become plain text.
  */
-export function htmlToMarkdown(html: string): string {
+export function htmlToMarkdown(html: string, options?: HtmlToMarkdownOptions): string {
+  const reflow = options?.reflow !== false;
   const nodes = parseHtml(html);
-  const markdown = convertNodes(nodes, EMPTY_MARKS);
-  return reflowFragmentedParagraphs(tightenLists(markdown)).replace(/\n{3,}/g, "\n\n").trim();
+  const markdown = convertNodes(nodes, EMPTY_MARKS, reflow);
+  const tightened = tightenLists(markdown);
+  const shaped = reflow ? reflowFragmentedParagraphs(tightened) : tightened;
+  return shaped.replace(/\n{3,}/g, "\n\n").trim();
 }
 
 export function htmlHasSemanticFormatting(html: string): boolean {
   return /<\s*\/?\s*(?:p|div|br|h[1-6]|ul|ol|li|blockquote|pre|table|tr|a|b|strong|i|em|span|font)\b/i.test(html);
 }
 
-function convertNodes(nodes: HtmlNode[], marks: Marks): string {
+function convertNodes(nodes: HtmlNode[], marks: Marks, reflow = true): string {
   const chunks: string[] = [];
   let inline = "";
   const flushInline = () => {
     const cleaned = cleanupInline(mergeAdjacentMarks(inline));
     inline = "";
     if (!cleaned) return;
-    chunks.push(unwrapHardWraps(cleaned));
+    chunks.push(reflow ? unwrapHardWraps(cleaned) : cleaned);
   };
 
   for (const node of nodes) {
@@ -165,37 +176,37 @@ function convertNodes(nodes: HtmlNode[], marks: Marks): string {
     if (!BLOCK.has(node.tag)) {
       if (containsBlock(node.children)) {
         flushInline();
-        const nested = convertNodes(node.children, marksFor(node, marks)).trim();
+        const nested = convertNodes(node.children, marksFor(node, marks), reflow).trim();
         if (nested) chunks.push(nested);
       } else {
-        inline += convertInline(node, marks);
+        inline += convertInline(node, marks, reflow);
       }
       continue;
     }
     flushInline();
-    const block = convertBlock(node, marks).trim();
+    const block = convertBlock(node, marks, reflow).trim();
     if (block) chunks.push(block);
   }
   flushInline();
   return chunks.join("\n\n");
 }
 
-function convertBlock(el: El, parent: Marks): string {
+function convertBlock(el: El, parent: Marks, reflow = true): string {
   const marks = marksFor(el, parent);
   if (/^h[1-6]$/.test(el.tag)) {
     const level = Math.min(3, Number(el.tag[1]));
-    const text = cleanupInline(mergeAdjacentMarks(renderInline(el.children, marks))).replace(/\n+/g, " ").trim();
+    const text = cleanupInline(mergeAdjacentMarks(renderInline(el.children, marks, reflow))).replace(/\n+/g, " ").trim();
     return text ? `${"#".repeat(level)} ${text}` : "";
   }
   if (el.tag === "blockquote") {
-    const inner = convertNodes(el.children, marks).trim();
+    const inner = convertNodes(el.children, marks, reflow).trim();
     if (!inner) return "";
     return inner
       .split("\n")
       .map((line) => (line.trim() ? `> ${line}` : ">"))
       .join("\n");
   }
-  if (el.tag === "ul" || el.tag === "ol") return renderList(el, el.tag === "ol", "", marks);
+  if (el.tag === "ul" || el.tag === "ol") return renderList(el, el.tag === "ol", "", marks, reflow);
   if (el.tag === "pre") {
     const text = collectRawText(el).replace(/\n$/, "");
     return `\`\`\`\n${text}\n\`\`\``;
@@ -204,16 +215,16 @@ function convertBlock(el: El, parent: Marks): string {
   if (el.tag === "tr") {
     const cells = el.children.filter((child): child is El => child.type === "el" && (child.tag === "td" || child.tag === "th"));
     return cells
-      .map((cell) => convertNodes(cell.children, marks).trim())
+      .map((cell) => convertNodes(cell.children, marks, reflow).trim())
       .filter(Boolean)
       .join(" · ");
   }
-  const text = convertNodes(el.children, marks).trim();
+  const text = convertNodes(el.children, marks, reflow).trim();
   if (!text) return "";
   return listItemFromParagraph(el, text) ?? text;
 }
 
-function renderList(el: El, ordered: boolean, indent: string, parent: Marks): string {
+function renderList(el: El, ordered: boolean, indent: string, parent: Marks, reflow = true): string {
   const items = collectListItems(el);
   const lines: string[] = [];
   let index = 1;
@@ -222,7 +233,7 @@ function renderList(el: El, ordered: boolean, indent: string, parent: Marks): st
     index += 1;
     const nested = li.children.filter((child): child is El => child.type === "el" && (child.tag === "ul" || child.tag === "ol"));
     const rest = li.children.filter((child) => !(child.type === "el" && (child.tag === "ul" || child.tag === "ol")));
-    const text = convertNodes(rest, marksFor(li, parent))
+    const text = convertNodes(rest, marksFor(li, parent), reflow)
       .trim()
       .replace(/\n{2,}/g, "\n");
     const parts = text ? text.split("\n") : [""];
@@ -232,7 +243,7 @@ function renderList(el: El, ordered: boolean, indent: string, parent: Marks): st
       lines.push(`${indent}${" ".repeat(marker.length)}${extra}`);
     }
     for (const child of nested) {
-      const nestedMd = renderList(child, child.tag === "ol", `${indent}  `, marksFor(li, parent));
+      const nestedMd = renderList(child, child.tag === "ol", `${indent}  `, marksFor(li, parent), reflow);
       if (nestedMd) lines.push(nestedMd);
     }
   }
@@ -264,7 +275,7 @@ function listItemFromParagraph(el: El, text: string): string | null {
   return `- ${item}`;
 }
 
-function convertInline(el: El, parent: Marks): string {
+function convertInline(el: El, parent: Marks, reflow = true): string {
   if (el.tag === "img") {
     const alt = el.attrs.alt?.trim();
     return alt ? escapeInline(alt) : "";
@@ -275,15 +286,15 @@ function convertInline(el: El, parent: Marks): string {
   }
   const marks = marksFor(el, parent);
   if (marks.href && marks.href !== parent.href) {
-    const inner = cleanupInline(mergeAdjacentMarks(renderInline(el.children, { ...marks, href: undefined }))).trim();
+    const inner = cleanupInline(mergeAdjacentMarks(renderInline(el.children, { ...marks, href: undefined }, reflow))).trim();
     if (!inner) return "";
     const href = safePostHref(marks.href);
     return href ? `[${inner}](${href})` : inner;
   }
-  return renderInline(el.children, marks);
+  return renderInline(el.children, marks, reflow);
 }
 
-function renderInline(nodes: HtmlNode[], marks: Marks): string {
+function renderInline(nodes: HtmlNode[], marks: Marks, reflow = true): string {
   let out = "";
   for (const node of nodes) {
     if (node.type === "text") {
@@ -296,11 +307,11 @@ function renderInline(nodes: HtmlNode[], marks: Marks): string {
       continue;
     }
     if (BLOCK.has(node.tag) || containsBlock(node.children)) {
-      const block = convertBlock(node, marks).trim();
+      const block = convertBlock(node, marks, reflow).trim();
       if (block) out += `${out && !out.endsWith("\n") ? "\n" : ""}${block}`;
       continue;
     }
-    out += convertInline(node, marks);
+    out += convertInline(node, marks, reflow);
   }
   return out;
 }

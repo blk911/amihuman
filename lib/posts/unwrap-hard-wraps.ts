@@ -1,4 +1,11 @@
-import { isAllCapsHeader, isListItemLine, isStructuralMarkdownLine, looksLikeShortTitle } from "@/lib/posts/text-lines";
+import {
+  followingContinuesSentence,
+  isAllCapsHeader,
+  isListItemLine,
+  isMostlyAllCaps,
+  isStructuralMarkdownLine,
+  looksLikeStandaloneHeading,
+} from "@/lib/posts/text-lines";
 
 /**
  * Rejoin PDF / plaintext hard wraps that break a sentence in the middle,
@@ -95,7 +102,47 @@ function unwrapProse(input: string): string {
   }
   while (out.length && out[0] === "") out.shift();
   while (out.length && out[out.length - 1] === "") out.pop();
-  return out.join("\n");
+  return renderUnwrapped(out);
+}
+
+/** Separate rebuilt paragraphs with a blank line. List items keep a single newline. */
+function renderUnwrapped(parts: string[]): string {
+  const groups: string[][] = [];
+  let current: string[] = [];
+  const flush = () => {
+    if (!current.length) return;
+    groups.push(current);
+    current = [];
+  };
+  for (const part of parts) {
+    if (part === "") {
+      flush();
+      continue;
+    }
+    current.push(part);
+  }
+  flush();
+  return groups.map((group) => joinParagraphs(group)).join("\n\n");
+}
+
+function joinParagraphs(lines: string[]): string {
+  let out = "";
+  for (const line of lines) {
+    if (!out) {
+      out = line;
+      continue;
+    }
+    const prevLine = out.split("\n").pop() ?? "";
+    const glue = sameList(prevLine, line) ? "\n" : "\n\n";
+    out += glue + line;
+  }
+  return out;
+}
+
+function sameList(a: string, b: string): boolean {
+  if (!isListItemLine(a) || !isListItemLine(b)) return false;
+  const ordered = /^\s*\d{1,3}[.)]\s+/;
+  return ordered.test(a) === ordered.test(b);
 }
 
 function joinBlock(lines: string[]): string[] {
@@ -111,40 +158,57 @@ function joinBlock(lines: string[]): string[] {
 
     if (isListItemLine(trimmed)) {
       let item = trimmed;
+      let lastPhysical = trimmed;
       i += 1;
       while (i < lines.length) {
         const raw = lines[i];
         const nt = raw.trim();
-        if (isListItemLine(nt) || isAllCapsHeader(nt) || looksLikeShortTitle(nt)) break;
+        if (isListItemLine(nt) || isAllCapsHeader(nt) || isMostlyAllCaps(nt) || looksLikeStandaloneHeading(nt)) break;
         const indented = /^\s{2,}\S/.test(raw);
         const continues =
           indented ||
-          /^[a-z(“"']/.test(nt) ||
-          isFullLine(item, wrapWidth) ||
-          /[,:;]$/.test(item) ||
-          /[-‐‑—–]$/.test(item);
+          followingContinuesSentence(nt) ||
+          (isFullLine(lastPhysical, wrapWidth) && !endsSentence(lastPhysical)) ||
+          /[,:;]$/.test(lastPhysical) ||
+          /[-‐‑—–]$/.test(lastPhysical);
         if (!continues) break;
         item = joinWrappedLines(item, nt);
+        lastPhysical = nt;
         i += 1;
       }
       result.push(item);
       continue;
     }
 
-    if (isAllCapsHeader(trimmed) || (next && looksLikeShortTitle(trimmed, next) && !shouldJoinProse(trimmed, next, wrapWidth))) {
+    if (isAllCapsHeader(trimmed) || isMostlyAllCaps(trimmed)) {
+      let header = trimmed;
+      i += 1;
+      while (i < lines.length) {
+        const nt = lines[i].trim();
+        if (!isAllCapsHeader(nt) && !isMostlyAllCaps(nt) && !/^\d{2,4}$/.test(nt)) break;
+        header = `${header} ${nt}`;
+        i += 1;
+      }
+      result.push(header.replace(/\s+/g, " ").trim());
+      continue;
+    }
+
+    if (next && looksLikeStandaloneHeading(trimmed, next) && !shouldJoinProse(trimmed, next, wrapWidth)) {
       result.push(trimmed);
       i += 1;
       continue;
     }
 
     let buf = trimmed;
+    let lastPhysical = trimmed;
     i += 1;
     while (i < lines.length) {
       const nt = lines[i].trim();
-      if (isListItemLine(nt) || isAllCapsHeader(nt)) break;
-      if (looksLikeShortTitle(nt) && !/^[a-z]/.test(nt)) break;
-      if (!shouldJoinProse(buf, nt, wrapWidth)) break;
+      if (isListItemLine(nt) || isAllCapsHeader(nt) || isMostlyAllCaps(nt)) break;
+      if (looksLikeStandaloneHeading(nt) && !followingContinuesSentence(nt)) break;
+      if (!shouldJoinProse(lastPhysical, nt, wrapWidth)) break;
       buf = joinWrappedLines(buf, nt);
+      lastPhysical = nt;
       i += 1;
     }
     result.push(buf);
@@ -152,27 +216,43 @@ function joinBlock(lines: string[]): string[] {
   return result;
 }
 
+function endsSentence(line: string): boolean {
+  return /[.!?]["')”’\]]*$/.test(line.trim());
+}
+
 function isFullLine(line: string, wrapWidth: number): boolean {
   if (!Number.isFinite(wrapWidth)) return false;
   return line.trim().length >= wrapWidth - 8;
 }
 
-function shouldJoinProse(current: string, next: string, wrapWidth: number): boolean {
-  const a = current.trim();
+function shouldJoinProse(currentLine: string, next: string, wrapWidth: number): boolean {
+  const a = currentLine.trim();
   const b = next.trim();
   if (!a || !b) return false;
-  if (isListItemLine(b) || isAllCapsHeader(a) || isAllCapsHeader(b)) return false;
-  if (looksLikeShortTitle(a, b) || (looksLikeShortTitle(b) && !/^[a-z]/.test(b))) return false;
-  if (/^[a-z(]/.test(b) || /^[“"'][a-z]/.test(b)) {
-    if (isFullLine(a, wrapWidth) || a.length >= 48 || /[,:;–—-]$/.test(a)) return true;
-    if (a.length >= 32 && !/[.!?]["')\]]*$/.test(a)) return true;
-    return false;
-  }
+  if (isListItemLine(b) || isAllCapsHeader(a) || isAllCapsHeader(b) || isMostlyAllCaps(a) || isMostlyAllCaps(b)) return false;
+  if (looksLikeStandaloneHeading(a, b) || (looksLikeStandaloneHeading(b) && !followingContinuesSentence(b))) return false;
+  // A short line that already finished its sentence is a paragraph end. PDF viewers
+  // separate those with a single newline, the same mark they use for a visual wrap.
+  if (endsSentence(a) && isNoticeablyShorter(a, wrapWidth)) return false;
+  // A finished sentence followed by a capital is a new paragraph or a heading.
+  // Mid-sentence wraps still join: the next line starts with a lowercase letter.
+  if (endsSentence(a) && !followingContinuesSentence(b)) return false;
   if (/[,:;]["')”’\]]*$/.test(a)) return true;
   if (/[-‐‑]$/.test(a) && /^[a-z]/.test(b)) return true;
   if (/[—–]$/.test(a)) return true;
-  if (isFullLine(a, wrapWidth) && !looksLikeShortTitle(b)) return true;
+  if (followingContinuesSentence(b)) {
+    if (isFullLine(a, wrapWidth) || a.length >= 40 || /[,:;–—-]$/.test(a)) return true;
+    if (a.length >= 24 && !endsSentence(a)) return true;
+    return false;
+  }
+  if (!endsSentence(a) && isFullLine(a, wrapWidth)) return true;
   return false;
+}
+
+function isNoticeablyShorter(line: string, wrapWidth: number): boolean {
+  const length = line.trim().length;
+  if (!Number.isFinite(wrapWidth)) return length < 56;
+  return length <= wrapWidth - 12;
 }
 
 function shouldMergeParagraphFragments(prev: string, next: string): boolean {
@@ -181,8 +261,8 @@ function shouldMergeParagraphFragments(prev: string, next: string): boolean {
   if (!a || !b) return false;
   if (a.includes("\n") || b.includes("\n")) return false;
   if (isStructuralMarkdownLine(a) || isStructuralMarkdownLine(b)) return false;
-  if (isAllCapsHeader(a) || isAllCapsHeader(b)) return false;
-  if (looksLikeShortTitle(a, b) || looksLikeShortTitle(b)) return false;
+  if (isAllCapsHeader(a) || isAllCapsHeader(b) || isMostlyAllCaps(a) || isMostlyAllCaps(b)) return false;
+  if (looksLikeStandaloneHeading(a, b) || (looksLikeStandaloneHeading(b) && !followingContinuesSentence(b))) return false;
   if (/^[a-z(]/.test(b) || /^[“"'][a-z]/.test(b)) {
     if (/[.!?]["')”’\]]*$/.test(a)) return false;
     return true;

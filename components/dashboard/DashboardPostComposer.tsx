@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Image as ImageIcon, X } from "lucide-react";
-import { MarkdownComposerField } from "@/components/posts/MarkdownComposerField";
+import { FileText, Image as ImageIcon, X } from "lucide-react";
+import { MarkdownComposerField, type MarkdownComposerHandle } from "@/components/posts/MarkdownComposerField";
+import { DOCUMENT_ACCEPT } from "@/lib/posts/document-kind";
+import { importComposerFiles } from "@/lib/posts/import-document-client";
 import { POST_PHOTO_ACCEPT, POST_PHOTO_MAX_BYTES, prepareComposerPhoto } from "@/lib/posts/compress-post-photo";
 import { preparePostMediaForSubmit } from "@/lib/posts/upload-post-media-client";
 import { DASHBOARD } from "@/lib/product/communication-copy";
@@ -39,7 +41,12 @@ export function DashboardPostComposer({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [previewFailed, setPreviewFailed] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
+  const composerRef = useRef<MarkdownComposerHandle>(null);
+  const dragDepth = useRef(0);
 
   useEffect(() => {
     fetch("/api/members")
@@ -93,6 +100,25 @@ export function DashboardPostComposer({
       if (imagePreview) URL.revokeObjectURL(imagePreview);
       setImagePreview(URL.createObjectURL(r.file));
     })();
+  };
+
+  const acceptFiles = async (files: Iterable<File>) => {
+    const list = Array.from(files);
+    if (!list.length) return;
+    setImporting(true);
+    setError("");
+    try {
+      const imported = await importComposerFiles(list);
+      for (const item of imported) {
+        if (item.kind === "image") handleImageSelect(item.file);
+        else composerRef.current?.insertMarkdown(item.markdown);
+      }
+      composerRef.current?.focus();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't read that document.");
+    } finally {
+      setImporting(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -200,16 +226,54 @@ export function DashboardPostComposer({
     display: "block",
     marginBottom: 4,
   };
+  const attachButtonStyle: React.CSSProperties = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    padding: "7px 12px",
+    borderRadius: 8,
+    border: "1px solid #d6d3d1",
+    background: "#fff",
+    fontSize: 12,
+    fontWeight: 600,
+    color: "#44403c",
+    cursor: "pointer",
+  };
 
   return (
     <form
       onSubmit={handleSubmit}
+      onDragEnter={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        dragDepth.current += 1;
+        setDragOver(true);
+      }}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "copy";
+      }}
+      onDragLeave={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        dragDepth.current = Math.max(0, dragDepth.current - 1);
+        if (dragDepth.current === 0) setDragOver(false);
+      }}
+      onDrop={(event) => {
+        if (event.defaultPrevented) return;
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        dragDepth.current = 0;
+        setDragOver(false);
+        void acceptFiles(event.dataTransfer.files);
+      }}
       style={{
         marginBottom: 14,
         padding: "12px 14px",
         borderRadius: 10,
-        border: "1px solid #e7e5e4",
-        background: "#fafaf9",
+        border: dragOver ? "1px dashed #a8a29e" : "1px solid #e7e5e4",
+        background: dragOver ? "#f5f5f4" : "#fafaf9",
+        boxShadow: dragOver ? "inset 0 0 0 1px #e7e5e4" : undefined,
       }}
     >
       {onRequestClose ? (
@@ -251,12 +315,14 @@ export function DashboardPostComposer({
 
       <label style={labStyle}>What&apos;s on your mind?</label>
       <MarkdownComposerField
+        ref={composerRef}
         value={body}
         onChange={setBody}
         rows={8}
         ariaLabel="What's on your mind?"
         placeholder={DASHBOARD.postComposerPlaceholder}
         wrapperClassName="mb-2.5"
+        onPasteFiles={(files) => void acceptFiles(files)}
         style={{
           width: "100%",
           boxSizing: "border-box",
@@ -449,40 +515,50 @@ export function DashboardPostComposer({
           <button
             type="button"
             onClick={() => imageInputRef.current?.click()}
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "7px 12px",
-              borderRadius: 8,
-              border: "1px solid #d6d3d1",
-              background: "#fff",
-              fontSize: 12,
-              fontWeight: 600,
-              color: "#44403c",
-              cursor: "pointer",
-            }}
+            style={attachButtonStyle}
           >
             <ImageIcon style={{ width: 14, height: 14 }} />
             Add photo
           </button>
+          <input
+            ref={docInputRef}
+            id="dashboard-post-document"
+            type="file"
+            accept={DOCUMENT_ACCEPT}
+            style={{ position: "absolute", left: "-9999px", opacity: 0, width: "1px", height: "1px" }}
+            onChange={(ev) => {
+              const file = ev.target.files?.[0];
+              ev.target.value = "";
+              if (file) void acceptFiles([file]);
+            }}
+          />
+          <button
+            type="button"
+            onClick={() => docInputRef.current?.click()}
+            disabled={importing}
+            aria-label="Import document"
+            style={{ ...attachButtonStyle, opacity: importing ? 0.6 : 1 }}
+          >
+            <FileText style={{ width: 14, height: 14 }} />
+            {importing ? "Importing…" : "Import doc"}
+          </button>
           <span style={{ fontSize: 10, color: "#a8a29e", flex: "1 1 180px" }}>
-            JPG, PNG, WebP, or HEIC · max {POST_PHOTO_MAX_BYTES / (1024 * 1024)} MB
+            Photo, PDF, Word, Markdown, or text
           </span>
         </div>
 
         <button
           type="submit"
-          disabled={submitting || (!body.trim() && !imageFile && !imageUrl.trim())}
+          disabled={submitting || importing || (!body.trim() && !imageFile && !imageUrl.trim())}
           style={{
             padding: "8px 18px",
             borderRadius: 8,
             border: "none",
-            background: submitting || (!body.trim() && !imageFile && !imageUrl.trim()) ? "#d6d3d1" : "#1c1917",
+            background: submitting || importing || (!body.trim() && !imageFile && !imageUrl.trim()) ? "#d6d3d1" : "#1c1917",
             color: "#fff",
             fontSize: 13,
             fontWeight: 700,
-            cursor: submitting || (!body.trim() && !imageFile && !imageUrl.trim()) ? "not-allowed" : "pointer",
+            cursor: submitting || importing || (!body.trim() && !imageFile && !imageUrl.trim()) ? "not-allowed" : "pointer",
           }}
         >
           {submitting ? "Posting…" : "Post"}
