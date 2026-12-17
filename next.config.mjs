@@ -1,6 +1,14 @@
 ﻿/** @type {import('next').NextConfig} */
 const nextConfig = {
-  serverExternalPackages: ["playwright", "playwright-core"],
+  serverExternalPackages: ["playwright", "playwright-core", "unpdf", "mammoth"],
+  webpack: (config) => {
+    config.resolve.alias = {
+      ...(config.resolve.alias ?? {}),
+      canvas: false,
+      encoding: false,
+    };
+    return config;
+  },
   env: {
     NEXT_PUBLIC_ADMIN_TOOLS_FEATURES: "member-video-preview-v1",
   },
@@ -17,6 +25,7 @@ const nextConfig = {
     ];
   },
   experimental: {
+    serverComponentsExternalPackages: ["playwright", "playwright-core", "unpdf", "mammoth"],
     instrumentationHook: false,
     /** Route handlers still follow platform limits; this raises Server Actions caps if used later. */
     serverActions: {
