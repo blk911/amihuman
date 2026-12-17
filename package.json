@@ -42,6 +42,7 @@
     "verify:invite-intent": "tsx scripts/aihsafe/verify-invite-intent-enforcement.ts",
     "playwright:install-chromium": "playwright install chromium",
     "test:sola": "tsx scripts/test-sola.ts",
+    "test:posts": "tsx scripts/test-post-body-markdown.ts",
     "test:sola-source-url": "tsx scripts/test-sola-source-url-normalizer.ts",
     "test:sola-ingest-handoff": "tsx scripts/test-sola-ingest-handoff.ts",
     "test:vmb:parse": "tsx scripts/test-vmb-parse.ts",

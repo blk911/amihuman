@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Image as ImageIcon, X } from "lucide-react";
+import { MarkdownComposerField } from "@/components/posts/MarkdownComposerField";
 import { POST_PHOTO_ACCEPT, POST_PHOTO_MAX_BYTES, prepareComposerPhoto } from "@/lib/posts/compress-post-photo";
 import { preparePostMediaForSubmit } from "@/lib/posts/upload-post-media-client";
 import { DASHBOARD } from "@/lib/product/communication-copy";
@@ -249,11 +250,13 @@ export function DashboardPostComposer({
       ) : null}
 
       <label style={labStyle}>What&apos;s on your mind?</label>
-      <textarea
+      <MarkdownComposerField
         value={body}
-        onChange={(ev) => setBody(ev.target.value)}
+        onChange={setBody}
         rows={8}
+        ariaLabel="What's on your mind?"
         placeholder={DASHBOARD.postComposerPlaceholder}
+        wrapperClassName="mb-2.5"
         style={{
           width: "100%",
           boxSizing: "border-box",
@@ -264,7 +267,6 @@ export function DashboardPostComposer({
           padding: "8px 10px",
           fontSize: 14,
           lineHeight: 1.55,
-          marginBottom: 10,
           fontFamily: "inherit",
         }}
       />
