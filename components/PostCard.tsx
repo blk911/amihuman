@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Pencil, Send, Trash2, Users } from "lucide-react";
 import { isVideoAttachmentUrl } from "@/lib/media/upload-limits";
 import { updatePostClient } from "@/lib/feed/update-post-client";
+import { MarkdownComposerField } from "@/components/posts/MarkdownComposerField";
+import { PostBody } from "@/components/posts/PostBody";
 import { postBodyWordPreview } from "@/lib/posts/body-preview";
 
 type Reply = {
@@ -439,11 +441,11 @@ export function PostCard({
               className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm font-semibold text-stone-900 outline-none focus:border-stone-400"
             />
           ) : null}
-          <textarea
+          <MarkdownComposerField
             value={editBody}
-            onChange={(event) => setEditBody(event.target.value)}
+            onChange={setEditBody}
             rows={8}
-            aria-label="Post text"
+            ariaLabel="Post text"
             className="min-h-40 w-full resize-y rounded-xl border border-stone-200 px-3 py-2 text-sm leading-relaxed text-stone-800 outline-none focus:border-stone-400"
           />
           {editError ? (
@@ -473,22 +475,23 @@ export function PostCard({
             <p className={`break-words text-sm font-semibold text-stone-900 ${social ? "px-3.5" : ""}`}>{content.title}</p>
           ) : null}
           {content.body.trim() ? (
-          <p className={`break-words text-sm leading-relaxed text-stone-700 whitespace-pre-wrap [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>
-            {showFullBody ? content.body : bodyPreview.text}
-            {bodyPreview.truncated ? (
-              <>
-                {" "}
-                <button
-                  type="button"
-                  aria-expanded={bodyExpanded}
-                  onClick={() => setBodyExpanded((open) => !open)}
-                  className="inline cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 align-baseline text-sm font-semibold text-violet-700 hover:underline"
-                >
-                  {bodyExpanded ? "less" : "… more"}
-                </button>
-              </>
-            ) : null}
-          </p>
+          <div className={`min-w-0 break-words text-sm leading-relaxed text-stone-700 [overflow-wrap:anywhere] ${social ? "px-3.5" : ""}`}>
+            <PostBody
+              text={showFullBody ? content.body : bodyPreview.text}
+              trailing={
+                bodyPreview.truncated ? (
+                  <button
+                    type="button"
+                    aria-expanded={bodyExpanded}
+                    onClick={() => setBodyExpanded((open) => !open)}
+                    className="inline cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 align-baseline text-sm font-semibold text-violet-700 hover:underline"
+                  >
+                    {bodyExpanded ? "less" : "… more"}
+                  </button>
+                ) : null
+              }
+            />
+          </div>
           ) : null}
         </>
       )}
@@ -624,7 +627,9 @@ export function PostCard({
                       </div>
                     </form>
                   ) : (
-                    <p className="m-0 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-stone-700 [overflow-wrap:anywhere]">{reply.body}</p>
+                    <div className="min-w-0 break-words text-[13px] leading-relaxed text-stone-700 [overflow-wrap:anywhere]">
+                      <PostBody text={reply.body} />
+                    </div>
                   )}
                   {editingReplyId !== reply.id && (canEditReply || canDeleteReply) ? (
                     <div className="mt-0.5 flex gap-3">
